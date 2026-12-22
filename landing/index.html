@@ -258,13 +258,13 @@
     <div class="ck-block">
       <div class="ck-lbl" data-i18n="ck_s2">步骤 2 · 发送交易哈希 (TxID) 获取安装包与激活码</div>
       <div class="ck-code-row">
-        <div class="ck-code" id="ck-email-addr" translate="no">838867034@qq.com</div>
+        <div class="ck-code" id="ck-email-addr" translate="no">cezzv0816@gmail.com</div>
         <button type="button" class="ck-copy" id="ck-copy-email" data-i18n="ck_copy">复制</button>
       </div>
       <p class="ck-note" data-i18n="ck_note">转账后将「版本 + 交易哈希 (TxID) + 可选本机指纹」发至上方邮箱，确认到账后立刻交付商业完整包 + RSA-2048 双设备授权码 + 中英双语 PDF 手册。</p>
     </div>
     <div class="ck-actions">
-      <a class="btn-primary full" id="ck-mailto" href="mailto:838867034@qq.com" data-i18n="ck_mailto">一键打开邮件发送凭证 →</a>
+      <a class="btn-primary full" id="ck-mailto" href="mailto:cezzv0816@gmail.com" data-i18n="ck_mailto">一键打开邮件发送凭证 →</a>
     </div>
     <div class="ck-toast" id="ck-toast"></div>
   </div>
@@ -346,7 +346,7 @@
       ck_note: '转账后将「版本 + 交易哈希 (TxID) + 可选本机指纹」发至上方邮箱，确认到账后立刻交付商业完整包 + RSA-2048 双设备授权码 + 中英双语 PDF 手册。',
       ck_mailto: '一键打开邮件发送凭证 →',
       ck_copied_addr: '已复制 USDT 收款地址，请确认使用 Arbitrum / BEP20 / ERC20 网络',
-      ck_copied_email: '已复制联系邮箱 838867034@qq.com',
+      ck_copied_email: '已复制联系邮箱 cezzv0816@gmail.com',
       disclaimer: '<strong>免责声明：</strong>本工具仅用于行情数据可视化与风控辅助观测，不构成任何投资或财务建议。所有交易行为均由用户自有账户执行，风险自担。'
     },
     en: {
@@ -417,7 +417,7 @@
       ck_note: 'Send your selected edition + TxID (+ optional Machine ID) to the email above. Upon confirmation you receive the commercial bundle + RSA-2048 license key (2 devices) + bilingual PDF guide.',
       ck_mailto: 'Open Pre-Filled Email →',
       ck_copied_addr: 'USDT address copied — please send on Arbitrum / BEP20 / ERC20',
-      ck_copied_email: 'Email copied: 838867034@qq.com',
+      ck_copied_email: 'Email copied: cezzv0816@gmail.com',
       disclaimer: '<strong>Disclaimer:</strong> This tool is for informational and data visualization purposes only. It does not constitute financial advice. All trades are executed by the user\'s own API. Trade at your own risk.'
     }
   };
@@ -473,7 +473,7 @@
         ? 'Edition: ' + t.en + ' (' + t.price + ')\nNetwork (Arbitrum / BEP20 / ERC20): \nTxID: \nMachine ID (optional): \n'
         : '购买版本：' + t.zh + '（' + t.price + '）\n转账网络（Arbitrum / BEP20 / ERC20）：\n交易哈希 (TxID)：\n本机硬件指纹（可选）：\n'
     );
-    document.getElementById('ck-mailto').href = 'mailto:838867034@qq.com?subject=' + subj + '&body=' + body;
+    document.getElementById('ck-mailto').href = 'mailto:cezzv0816@gmail.com?subject=' + subj + '&body=' + body;
     ckToast.textContent = '';
     ckMask.classList.add('open');
   }
@@ -490,7 +490,7 @@
     ckToast.textContent = (DICT[curLang] || DICT.zh).ck_copied_addr;
   });
   document.getElementById('ck-copy-email').addEventListener('click', function () {
-    if (navigator.clipboard) navigator.clipboard.writeText('838867034@qq.com');
+    if (navigator.clipboard) navigator.clipboard.writeText('cezzv0816@gmail.com');
     ckToast.textContent = (DICT[curLang] || DICT.zh).ck_copied_email;
   });
 

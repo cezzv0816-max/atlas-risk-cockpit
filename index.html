@@ -434,13 +434,13 @@
       <div class="ck-block">
         <div class="ck-lbl" data-i18n="ck_s2">步骤 2 · 发送交易哈希 (TxID) 自动交付安装包与激活码</div>
         <div class="ck-code-row">
-          <div class="ck-code" id="ck-email-addr" translate="no">838867034@qq.com</div>
+          <div class="ck-code" id="ck-email-addr" translate="no">cezzv0816@gmail.com</div>
           <button type="button" class="ck-copy" id="ck-copy-email" data-i18n="ck_copy">复制</button>
         </div>
         <p class="ck-note" data-i18n="ck_note">转账后将「版本 + 交易哈希 (TxID) + 可选本机指纹」发至上方邮箱，系统自动核验到账并发送 v1.3 完整包（国内夸克网盘 + 全球 Google Drive）+ RSA-2048 双设备激活码 + 双语 PDF 手册。</p>
       </div>
       <div class="ck-actions">
-        <a class="btn-primary full" id="ck-mailto" href="mailto:838867034@qq.com" data-i18n="ck_mailto">一键打开邮件发送凭证 →</a>
+        <a class="btn-primary full" id="ck-mailto" href="mailto:cezzv0816@gmail.com" data-i18n="ck_mailto">一键打开邮件发送凭证 →</a>
       </div>
     </div>
 
@@ -690,7 +690,7 @@
       ck_note: '转账后将「版本 + 交易哈希 (TxID) + 可选本机指纹」发至上方邮箱，系统自动核验到账并发送 v1.3 完整包（国内夸克网盘 + 全球 Google Drive）+ RSA-2048 双设备激活码 + 双语 PDF 手册。',
       ck_mailto: '一键打开邮件发送凭证 →',
       ck_copied_addr: '已复制 USDT 收款地址，请确认使用 Arbitrum / BEP20 / ERC20 网络',
-      ck_copied_email: '已复制联系邮箱 838867034@qq.com',
+      ck_copied_email: '已复制联系邮箱 cezzv0816@gmail.com',
       ck_creem_ready: 'Creem 托管收银通道已就绪：支持支付宝、Visa / Mastercard 与 Apple Pay 结算，支付完成后自动发送 v1.3 完整安装包与 RSA-2048 双设备授权码。',
       ck_creem_wait: 'Creem（支付宝 / Visa / Mastercard）全球收银通道已在前端完成预留对接，商户审核完成后将立即开放一键直付。当前可直接切换到左侧「USDT 链上直付（7×24 自动发卡）」，或发邮件预约法币通道开通。',
       ck_creem_go: '前往 Creem 安全收银台 →',
@@ -808,7 +808,7 @@
       ck_note: 'Email your chosen edition + TxID (+ optional Machine ID) to the address above. Once confirmed on-chain, the issuer automatically emails the v1.3 bundle (Google Drive + Quark) + RSA-2048 2-device license key + bilingual PDF guide.',
       ck_mailto: 'Open Pre-Filled Email →',
       ck_copied_addr: 'USDT address copied — confirm Arbitrum / BEP20 / ERC20 network',
-      ck_copied_email: 'Email copied: 838867034@qq.com',
+      ck_copied_email: 'Email copied: cezzv0816@gmail.com',
       ck_creem_ready: 'Creem hosted checkout is active: pay securely with Alipay, Visa / Mastercard, or Apple Pay to receive your v1.3 bundle and RSA-2048 2-device license key.',
       ck_creem_wait: 'Creem (Alipay / Visa / Mastercard) checkout integration is pre-wired and activates as soon as merchant onboarding completes. Use the 24/7 automated USDT tab on the left for instant delivery, or email us to request a fiat invoice.',
       ck_creem_go: 'Continue to Creem Secure Checkout →',
@@ -987,7 +987,7 @@
     var actEl = document.getElementById('ck-creem-actions');
     var t = TIERS[curTierKey] || TIERS.macro;
     var subj = encodeURIComponent('[Atlas v1.3 Fiat/Creem Inquiry] ' + t.en + ' (' + t.price + ')');
-    var mailHref = 'mailto:838867034@qq.com?subject=' + subj;
+    var mailHref = 'mailto:cezzv0816@gmail.com?subject=' + subj;
     if (url) {
       descEl.textContent = d.ck_creem_ready;
       actEl.innerHTML = '<a class="btn-primary full" href="' + url + '" target="_blank" rel="noopener">' + d.ck_creem_go + '</a>';
@@ -1070,7 +1070,7 @@
         ? 'Edition: ' + t.en + ' (' + t.usdt + ')\nNetwork (Arbitrum / BEP20 / ERC20): \nTxID: \nMachine ID (optional): \n'
         : '购买版本：' + t.zh + '（' + t.usdt + '）\n转账网络（Arbitrum / BEP20 / ERC20）：\n交易哈希 (TxID)：\n本机硬件指纹（可选）：\n'
     );
-    document.getElementById('ck-mailto').href = 'mailto:838867034@qq.com?subject=' + subj + '&body=' + body;
+    document.getElementById('ck-mailto').href = 'mailto:cezzv0816@gmail.com?subject=' + subj + '&body=' + body;
     renderCreemPane();
     selectCkTab('usdt');
     ckToast.textContent = '';
@@ -1092,7 +1092,7 @@
     ckToast.textContent = (DICT[curLang] || DICT.zh).ck_copied_addr;
   });
   document.getElementById('ck-copy-email').addEventListener('click', function () {
-    if (navigator.clipboard) navigator.clipboard.writeText('838867034@qq.com');
+    if (navigator.clipboard) navigator.clipboard.writeText('cezzv0816@gmail.com');
     ckToast.textContent = (DICT[curLang] || DICT.zh).ck_copied_email;
   });
 
