@@ -12,10 +12,17 @@ from urllib.parse import parse_qs, urlsplit
 import copy
 import json
 import mimetypes
+import os
 import pathlib
 import random
+import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from atlas_risk_guard import GateConfig, PreTradeRiskGate, verify_audit_chain
+
 WEB_DIR = ROOT / 'web'
 BRANDING_PATH = ROOT / 'config' / 'branding.json'
 
@@ -164,7 +171,7 @@ def _build_status(pair_filter: str | None = None):
         captured_at=now_iso,
         mode='DEMO',
         display_only=True,
-        release={'release': 'atlas-risk-cockpit-v1.3', 'release_tag': 'v1.3-demo'},
+        release={'release': 'atlas-risk-cockpit-v1.4', 'release_tag': 'v1.4-demo'},
         service={'ActiveState': 'active', 'SubState': 'running', 'MainPID': 'DEMO', 'NRestarts': 0},
         collection_timing={
             'total_ms': 420.0,
@@ -325,6 +332,8 @@ def _build_news():
 
 
 class DemoHandler(BaseHTTPRequestHandler):
+    gate: PreTradeRiskGate = None  # attached by create_server()
+
     def log_message(self, fmt, *args):
         pass
 
@@ -333,14 +342,74 @@ class DemoHandler(BaseHTTPRequestHandler):
         self.send_response(code)
         self.send_header('Content-Type', 'application/json; charset=utf-8')
         self.send_header('Cache-Control', 'no-store')
+        self.send_header('X-Content-Type-Options', 'nosniff')
         self.send_header('Content-Length', str(len(body)))
         self.end_headers()
         self.wfile.write(body)
+
+    def _send_text(self, text: str, ctype: str = 'text/plain; charset=utf-8', code: int = 200):
+        body = text.encode('utf-8')
+        self.send_response(code)
+        self.send_header('Content-Type', ctype)
+        self.send_header('Cache-Control', 'no-store')
+        self.send_header('X-Content-Type-Options', 'nosniff')
+        self.send_header('Content-Length', str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+    def do_POST(self):
+        sp = urlsplit(self.path)
+        if sp.path != '/api/v1/pre-trade-check':
+            return self._send_json({'ok': False, 'error': 'NOT_FOUND'}, code=404)
+        try:
+            length = int(self.headers.get('Content-Length') or '0')
+        except ValueError:
+            return self._send_json({'ok': False, 'error': 'INVALID_CONTENT_LENGTH'}, code=400)
+        if length <= 0 or length > 65536:
+            return self._send_json({'ok': False, 'error': 'PAYLOAD_SIZE_OUT_OF_RANGE'}, code=400)
+        try:
+            payload = json.loads(self.rfile.read(length).decode('utf-8'))
+        except Exception as exc:
+            return self._send_json({'ok': False, 'error': f'INVALID_JSON: {exc}'}, code=400)
+        if not isinstance(payload, dict):
+            return self._send_json({'ok': False, 'error': 'JSON_OBJECT_REQUIRED'}, code=400)
+        verdict = self.gate.evaluate(payload)
+        http_code = 503 if verdict.get('outcome_type') == 'SYSTEM_ERROR' else 200
+        return self._send_json(verdict, code=http_code)
 
     def do_GET(self):
         sp = urlsplit(self.path)
         path = sp.path
         qs = parse_qs(sp.query)
+        if path in ('/health', '/status', '/api/health'):
+            snap = self.gate.health_snapshot()
+            snap['mode_env'] = 'DEMO'
+            snap['display_only'] = True
+            return self._send_json(snap, code=200 if snap.get('ok') else 503)
+        if path == '/metrics':
+            return self._send_text(
+                self.gate.prometheus_metrics(),
+                ctype='text/plain; version=0.0.4; charset=utf-8',
+                code=200,
+            )
+        if path == '/api/v1/pre-trade-check/history':
+            try:
+                lim = int((qs.get('limit') or ['50'])[0])
+            except ValueError:
+                lim = 50
+            acct = (qs.get('account_id') or qs.get('tenant_id') or [None])[0]
+            strat = (qs.get('strategy_id') or [None])[0]
+            rows = self.gate.history(lim, account_id=acct, strategy_id=strat)
+            return self._send_json({
+                'schema': 'atlas_pre_trade_history_v1',
+                'count': len(rows),
+                'account_id': acct,
+                'strategy_id': strat,
+                'rows': rows,
+            })
+        if path == '/api/v1/pre-trade-check/verify':
+            res = verify_audit_chain(self.gate.audit_path)
+            return self._send_json(res, code=200 if res.get('ok') else 409)
         if path == '/api/branding':
             return self._send_json(json.loads(BRANDING_PATH.read_text(encoding='utf-8')))
         if path == '/api/status':
@@ -353,8 +422,6 @@ class DemoHandler(BaseHTTPRequestHandler):
         if path == '/api/commission-coverage':
             n = len(DEMO_PAIRS)
             return self._send_json({'commission_coverage': {'status': 'COMPLETE', 'complete': True, 'covered': n, 'requested': n, 'total': n, 'completed_at': datetime.now(timezone.utc).isoformat()}})
-        if path == '/api/health':
-            return self._send_json({'status': 'READY', 'mode': 'DEMO', 'display_only': True})
 
         rel = 'index.html' if path == '/' else path.lstrip('/')
         target = (WEB_DIR / rel).resolve()
@@ -370,7 +437,42 @@ class DemoHandler(BaseHTTPRequestHandler):
         self.wfile.write(data)
 
 
+def create_server(
+    host: str | None = None,
+    port: int | None = None,
+    *,
+    data_dir: pathlib.Path | str | None = None,
+    config: GateConfig | None = None,
+    config_path: pathlib.Path | str | None = None,
+) -> ThreadingHTTPServer:
+    eff_host = host if host is not None else os.environ.get('ATLAS_HOST', '127.0.0.1')
+    eff_port = port if port is not None else int(os.environ.get('ATLAS_PORT', '8899'))
+    eff_data = pathlib.Path(data_dir or os.environ.get('ATLAS_DATA_DIR') or (ROOT / 'data'))
+    eff_cfg_path = config_path or os.environ.get('ATLAS_CONFIG_PATH') or None
+    eff_cfg = config
+    if eff_cfg is None and eff_cfg_path is None:
+        env_mode = os.environ.get('ATLAS_GATE_MODE', 'enforce').strip().lower()
+        eff_cfg = GateConfig(mode=env_mode if env_mode in ('enforce', 'shadow') else 'enforce')
+
+    gate = PreTradeRiskGate(
+        data_dir=eff_data,
+        config=eff_cfg,
+        config_path=eff_cfg_path,
+        context_provider=lambda: (_build_status(), _build_news()),
+    )
+
+    class _BoundHandler(DemoHandler):
+        pass
+
+    _BoundHandler.gate = gate
+    srv = ThreadingHTTPServer((eff_host, eff_port), _BoundHandler)
+    srv.gate = gate  # type: ignore[attr-defined]
+    return srv
+
+
 if __name__ == '__main__':
-    srv = ThreadingHTTPServer(('127.0.0.1', 8899), DemoHandler)
-    print('Atlas Terminal Demo running at http://127.0.0.1:8899/ (#console for main view)')
+    srv = create_server()
+    addr, bound_port = srv.server_address[:2]
+    mode = srv.gate.active_config().mode
+    print(f'Atlas Risk Cockpit v1.4 running at http://{addr}:{bound_port}/ (gate_mode={mode}, #console for main view)')
     srv.serve_forever()

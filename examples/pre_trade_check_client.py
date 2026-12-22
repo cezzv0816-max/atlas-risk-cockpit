@@ -1,48 +1,79 @@
 #!/usr/bin/env python3
-"""Minimal client example: query Atlas Local Pre-Trade Risk Gate before opening a trade.
+"""Minimal v1.4 client example: probe /health and query Atlas Pre-Trade Risk Gate.
 
-Works with any Freqtrade, CCXT, or AI-generated Python strategy (zero third-party deps).
-Your strategy stays 100% private on your own machine; Atlas only evaluates strategy-agnostic
-risk guardrails (stop width, risk %, open-position stop coverage, sector caps, FOMC/earnings,
-and news catalyst veto) on localhost.
+Zero third-party dependencies (Python 3.10+ stdlib only).
+Demonstrates:
+  1. Startup /health availability probe before trading.
+  2. Explicit 1.0s timeout + Fail-Closed degradation contract.
+  3. Tenant/strategy tagging (`account_id`, `strategy_id`).
+  4. `enforce` vs `shadow` (advisory) mode comparison.
 """
 import json
 import os
-import urllib.request
+import pathlib
+import sys
 
-ATLAS_URL = os.environ.get('ATLAS_URL', 'http://127.0.0.1:8899').rstrip('/')
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from atlas_risk_guard import AtlasGuardClient
 
 
-def pre_trade_check(symbol: str, side: str, entry_price: float, stop_price: float,
-                    notional_usdt: float, equity_usdt: float | None = None) -> dict:
-    payload = {
-        'symbol': symbol,
-        'side': side,
-        'entry_price': entry_price,
-        'stop_price': stop_price,
-        'notional_usdt': notional_usdt,
-    }
-    if equity_usdt is not None:
-        payload['equity_usdt'] = equity_usdt
-    req = urllib.request.Request(
-        f'{ATLAS_URL}/api/v1/pre-trade-check',
-        data=json.dumps(payload).encode('utf-8'),
-        headers={'Content-Type': 'application/json'},
-        method='POST',
+def main() -> None:
+    client = AtlasGuardClient(
+        base_url=os.environ.get("ATLAS_URL", "http://127.0.0.1:8899"),
+        timeout=1.0,
+        fail_closed=True,
+        account_id=os.environ.get("ATLAS_ACCOUNT_ID", "main-usdm"),
+        strategy_id="demo-breakout-v1",
     )
-    with urllib.request.urlopen(req, timeout=4.0) as resp:
-        return json.loads(resp.read().decode('utf-8'))
 
+    health = client.health()
+    print("=== 1. /health PROBE ===")
+    print(json.dumps(health, ensure_ascii=False, indent=2))
+    if not health.get("ok"):
+        print("Gate not healthy — refusing to trade (Fail-Closed).")
+        return
 
-if __name__ == '__main__':
-    verdict = pre_trade_check(
-        symbol='NVDA/USDT:USDT',
-        side='LONG',
-        entry_price=135.20,
-        stop_price=129.80,
-        notional_usdt=250.0,
+    print("\n=== 2. ENFORCE MODE — WIDE-STOP CHASE REJECTION (NBIS 8.22% > 6.0%) ===")
+    denied = client.check(
+        symbol="NBIS/USDT:USDT",
+        side="SHORT",
+        entry_price=84.88,
+        stop_price=91.86,
+        notional_usdt=120.0,
         equity_usdt=1000.0,
+        mode="enforce",
     )
-    print(json.dumps(verdict, ensure_ascii=False, indent=2))
-    if not verdict.get('allow'):
-        print('BLOCKED BY ATLAS RISK GATE:', verdict.get('blocked_by'))
+    print(json.dumps(denied, ensure_ascii=False, indent=2))
+
+    print("\n=== 3. SHADOW MODE — ADVISORY LOGGING WITHOUT BLOCKING ===")
+    shadow = client.check(
+        symbol="NBIS/USDT:USDT",
+        side="SHORT",
+        entry_price=84.88,
+        stop_price=91.86,
+        notional_usdt=120.0,
+        equity_usdt=1000.0,
+        mode="shadow",
+    )
+    print(f"allow={shadow['allow']} would_block={shadow['would_block']} "
+          f"decision={shadow['decision']} shadow_blocked_by={shadow['shadow_blocked_by']}")
+
+    print("\n=== 4. ENFORCE MODE — COMPLIANT BTC ENTRY ===")
+    allowed = client.check(
+        symbol="BTC/USDT:USDT",
+        side="LONG",
+        entry_price=94200.0,
+        stop_price=90500.0,
+        notional_usdt=200.0,
+        equity_usdt=1000.0,
+        mode="enforce",
+    )
+    print(f"allow={allowed['allow']} decision={allowed['decision']} "
+          f"seq={allowed['audit']['seq']} latency_ms={allowed['latency_ms']}")
+
+
+if __name__ == "__main__":
+    main()

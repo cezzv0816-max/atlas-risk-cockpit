@@ -13,16 +13,24 @@ Usage:
 from datetime import datetime, timezone
 import argparse
 import json
+import os
 import urllib.request
 
 FAPI_BASE = "https://fapi.binance.com"
 
 
-def _get_json(path: str):
+def _get_json(path: str, proxy: str | None = None):
     req = urllib.request.Request(
         f"{FAPI_BASE}{path}",
-        headers={"User-Agent": "atlas-risk-cockpit-open-feed/1.0"},
+        headers={"User-Agent": "atlas-risk-cockpit-open-feed/1.4"},
     )
+    eff_proxy = proxy or os.environ.get("EXCHANGE_PROXY") or os.environ.get("HTTPS_PROXY")
+    if eff_proxy:
+        opener = urllib.request.build_opener(
+            urllib.request.ProxyHandler({"http": eff_proxy, "https": eff_proxy})
+        )
+        with opener.open(req, timeout=8) as resp:
+            return json.loads(resp.read().decode("utf-8"))
     with urllib.request.urlopen(req, timeout=8) as resp:
         return json.loads(resp.read().decode("utf-8"))
 
@@ -37,8 +45,8 @@ def _ema(values, period: int):
     return val
 
 
-def fetch_symbol_context(sym: str):
-    k4 = _get_json(f"/fapi/v1/klines?symbol={sym}&interval=4h&limit=210")
+def fetch_symbol_context(sym: str, proxy: str | None = None):
+    k4 = _get_json(f"/fapi/v1/klines?symbol={sym}&interval=4h&limit=210", proxy=proxy)
     closes = [float(x[4]) for x in k4]
     highs = [float(x[2]) for x in k4]
     lows = [float(x[3]) for x in k4]
@@ -66,10 +74,11 @@ def main():
     ap = argparse.ArgumentParser(description="Live public Binance Futures feed for Atlas Risk Cockpit")
     ap.add_argument("--symbols", default="BTCUSDT,ETHUSDT,SOLUSDT", help="Comma-separated Binance Futures symbols")
     ap.add_argument("--out", default="atlas_public_market.json", help="Output JSON snapshot path")
+    ap.add_argument("--proxy", default=None, help="Optional HTTP/HTTPS proxy URL (or set EXCHANGE_PROXY env var)")
     args = ap.parse_args()
 
     symbols = [s.strip().upper() for s in args.symbols.split(",") if s.strip()]
-    rows = [fetch_symbol_context(s) for s in symbols]
+    rows = [fetch_symbol_context(s, proxy=args.proxy) for s in symbols]
     payload = {
         "schema": "atlas_public_market_v1",
         "captured_at": datetime.now(timezone.utc).isoformat(),

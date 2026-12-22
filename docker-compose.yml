@@ -4,16 +4,23 @@ services:
     container_name: atlas-risk-cockpit
     restart: unless-stopped
     ports:
-      # Loopback-only by default for security (change to "8899:8899" only behind HTTPS reverse proxy)
+      # Loopback-only by default (NEVER expose unauthenticated port to public internet)
       - "127.0.0.1:8899:8899"
     environment:
       - ATLAS_HOST=0.0.0.0
       - ATLAS_PORT=8899
+      # Switch to "shadow" to log would-be blocks without blocking live orders during initial onboarding
+      - ATLAS_GATE_MODE=enforce
+      - ATLAS_DATA_DIR=/app/data
+      # Optional: mount a JSON config file and point ATLAS_CONFIG_PATH=/app/config/gate.json
+      # Optional: set EXCHANGE_PROXY=http://host.docker.internal:7890 for proxy-routed public feeds
     volumes:
+      # Persist tamper-evident pre_trade_audit.jsonl across container restarts
+      - ./data:/app/data
       # Drop your own background image/MP4 in ./web/media to customize without rebuilding
       - ./web/media:/app/web/media:ro
     healthcheck:
-      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8899/api/status', timeout=3)"]
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8899/health', timeout=2)"]
       interval: 30s
       timeout: 5s
       retries: 3

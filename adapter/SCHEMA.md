@@ -1,55 +1,76 @@
-# Atlas Adapter Schema v1 & Local Pre-Trade Risk Gate API
+# Atlas Adapter Schema v1 & Pre-Trade Risk Gate API Contract (v1.4)
 
-Any Python, Freqtrade, CCXT, or AI-generated strategy can connect to **Atlas Risk Cockpit** locally over HTTP+JSON with zero external cloud dependencies.
+Any Freqtrade, CCXT, Binance SDK, or AI-generated Python strategy can integrate locally over loopback HTTP+JSON (`127.0.0.1:8899`) with zero external runtime dependencies.
 
-## 1. Read-Only Cockpit Endpoints (Open-Source UI Adapter)
+## 1. Operational & Observability Endpoints
 
-| Endpoint | Purpose | Required Fields |
+| Endpoint | Purpose | Contract |
 |---|---|---|
-| `GET /api/branding` | White-label & Demo mode config | `schema: "atlas_terminal_branding_v1"`, `brand_name`, `brand_badge`, `demo_mode`, `footer_disclaimer` |
-| `GET /api/status` | Multi-asset board, 4h EMA200 regime & positions | `schema: "atlas_next_console_v1"`, `captured_at`, `market_series.rows`, `analysis.rows`, `operator_summary.position_exposure` |
-| `GET /api/analytics` | Strategy hard metrics, `%` equity curve & PnL review | `schema: "atlas_console_analytics_v1"`, `metrics` (`cum_return_pct`, `max_drawdown_pct`, `win_rate_pct`, `payoff_ratio`, `profit_factor`, `fee_cost_pct`), `equity_curve`, `closed_trades` |
-| `GET /api/news-workbench` | Fresh macro/earnings calendar & catalyst events | `schema: "atlas_news_workbench_v1"`, `events`, `calendar`, `counts` |
+| `GET /health` / `GET /status` | Startup readiness probe | HTTP `200` when config healthy (`503` when `DEGRADED_FAIL_CLOSED`): `{"ok": true, "status": "READY", "version": "1.4.0", "mode": "enforce", "uptime_seconds": 12.4, "last_audit_ts": "..."}` |
+| `GET /metrics` | Prometheus metrics exposition | `atlas_pre_trade_check_requests_total`, `atlas_pre_trade_check_rejects_total`, `atlas_pre_trade_check_errors_total`, `atlas_pre_trade_check_latency_seconds` histogram, `atlas_gate_uptime_seconds`, `atlas_gate_config_healthy` |
+| `GET /api/v1/pre-trade-check/history` | Tenant-filtered audit log | Query params: `?limit=50&account_id=main&strategy_id=donchian` |
+| `GET /api/v1/pre-trade-check/verify` | Tamper-evident hash chain verification | HTTP `200` (`ok: true`) or `409` if any line/seq/SHA-256 was altered |
 
-## 2. Strategy-Agnostic Pre-Trade Risk Gate (`POST /api/v1/pre-trade-check`)
+## 2. Pre-Trade Risk Gate (`POST /api/v1/pre-trade-check`)
 
-Available in the commercial self-hosted server (`server.py`). Call before opening any position; returns an auditable Fail-Closed `allow / deny` receipt logged locally in `data/pre_trade_audit.jsonl`:
-
+### Request Body
 ```json
-// Request: POST http://127.0.0.1:8899/api/v1/pre-trade-check
 {
-  "symbol": "NVDA/USDT:USDT",
-  "side": "LONG",
-  "entry_price": 135.20,
-  "stop_price": 129.80,
-  "notional_usdt": 250.0,
+  "account_id": "main-usdm",
+  "strategy_id": "donchian-4h",
+  "mode": "enforce",
+  "symbol": "NBIS/USDT:USDT",
+  "side": "SHORT",
+  "entry_price": 84.88,
+  "stop_price": 91.86,
+  "notional_usdt": 120.0,
   "equity_usdt": 1000.0
 }
 ```
+- `mode` (optional): `"enforce"` (default, blocks violations) or `"shadow"` (logs violations and sets `would_block=true`, `decision="SHADOW_ALLOW"`, `allow=true` for zero-risk onboarding).
+- `account_id` / `strategy_id` (optional): Defaults to `"default"`; tagged on every audit receipt and Prometheus metric.
 
+### Response Body (`200 OK` for `ALLOW` / `DENY` / `SHADOW_ALLOW`, `503` for `SYSTEM_ERROR`)
 ```json
-// Response (200 OK)
 {
   "schema": "atlas_pre_trade_check_v1",
   "request_id": "ptc_9a81f2c0d31e",
-  "rule_version": "atlas-pretrade-v1.3",
-  "allow": true,
-  "blocked_by": [],
-  "checks": [
-    {"rule": "STOP_LOSS_REQUIRED", "passed": true, "code": "OK", "detail": "stop distance 3.99%"},
-    {"rule": "MAX_STOP_DISTANCE", "passed": true, "code": "OK", "detail": "3.99% <= 6.0%"},
-    {"rule": "EXISTING_STOP_COVERAGE", "passed": true, "code": "OK", "detail": "0 open positions verified"},
-    {"rule": "MACRO_BLACKOUT", "passed": true, "code": "OK", "detail": "fomc_window=4h clear"}
-  ]
+  "rule_version": "atlas-pretrade-v1.4",
+  "checked_at": "2026-12-23T00:00:00+00:00",
+  "latency_ms": 0.42,
+  "mode": "enforce",
+  "account_id": "main-usdm",
+  "strategy_id": "donchian-4h",
+  "symbol": "NBIS",
+  "side": "SHORT",
+  "sector": "ai_software",
+  "allow": false,
+  "would_block": true,
+  "decision": "DENY",
+  "outcome_type": "BUSINESS_REJECT",
+  "fail_mode": "fail_closed",
+  "blocked_by": ["FINAL_STOP_DISTANCE_INVALID"],
+  "shadow_blocked_by": [],
+  "violations": [
+    {
+      "policy": "MAX_STOP_DISTANCE",
+      "code": "FINAL_STOP_DISTANCE_INVALID",
+      "reason": "stop width 8.22% exceeds 6.00% ceiling (ai_software)",
+      "details": {"stop_pct": 8.2234, "max_stop_pct": 6.0, "sector": "ai_software"}
+    }
+  ],
+  "checks": [...],
+  "audit": {
+    "seq": 42,
+    "prev_sha256": "...",
+    "entry_sha256": "..."
+  }
 }
 ```
 
-Inspect recent audit receipts anytime via `GET /api/v1/pre-trade-check/history?limit=50`.
+### Stable Reason & Error Enums
+- **Business Rejections (`outcome_type: "BUSINESS_REJECT"`)**: `INVALID_SYMBOL_OR_SIDE`, `STOP_PRICE_MISSING`, `STOP_DIRECTION_INVALID`, `FINAL_STOP_DISTANCE_INVALID`, `TRADE_RISK_EXCEEDS_LIMIT`, `EXISTING_POSITION_UNPROTECTED`, `POSITION_SLOT_FULL`, `SECTOR_CORRELATION_CAP`, `LEVERAGE_EXCEEDS_LIMIT`, `FOMC_MACRO_BLACKOUT_ACTIVE`, `EARNINGS_WINDOW_24H_PROTECTION`, `CATALYST_VETO_ACTIVE`.
+- **System Errors (`outcome_type: "SYSTEM_ERROR"`, always Fail-Closed)**: `CONFIG_INVALID_FAIL_CLOSED`, `CONTEXT_PROVIDER_ERROR_FAIL_CLOSED`, `GATE_UNREACHABLE_FAIL_CLOSED` (client-side timeout/transport failure; default `timeout=1.0s`, `fail_closed=True`).
 
-## Quickstart (30 Seconds)
-
-```bash
-python adapter/demo_server.py
-# Open http://127.0.0.1:8899/        (Spatial Portal)
-# Open http://127.0.0.1:8899/#console (TradingView Risk Console)
-```
+## 3. Read-Only Cockpit Endpoints
+- `GET /api/branding`, `GET /api/status`, `GET /api/analytics`, `GET /api/news-workbench`, `GET /api/commission-coverage`.

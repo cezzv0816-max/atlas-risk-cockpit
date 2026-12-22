@@ -1,0 +1,38 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "atlas-risk-guard"
+version = "1.4.0"
+description = "Strategy-agnostic Fail-Closed local Pre-Trade Risk Gate, Freqtrade Mixin, and @atlas_guard decorator (zero dependencies)"
+readme = "README.md"
+license = {text = "MIT"}
+requires-python = ">=3.10"
+authors = [
+    {name = "Atlas Risk Cockpit Contributors"}
+]
+keywords = ["trading", "quant", "risk-management", "freqtrade", "ccxt", "pre-trade", "fail-closed"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Financial and Insurance Industry",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Office/Business :: Financial :: Investment",
+]
+dependencies = []
+
+[project.urls]
+Homepage = "https://cezzv0816-max.github.io/atlas-risk-cockpit/"
+Repository = "https://github.com/cezzv0816-max/atlas-risk-cockpit"
+Issues = "https://github.com/cezzv0816-max/atlas-risk-cockpit/issues"
+
+[project.scripts]
+atlas-verify-audit = "atlas_risk_guard.verify_audit:main"
+
+[tool.setuptools.packages.find]
+include = ["atlas_risk_guard*"]

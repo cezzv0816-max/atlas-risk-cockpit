@@ -2,6 +2,19 @@
 
 All notable changes to **Atlas Risk Cockpit** are documented here.
 
+## [1.4.0] - 2026-12-23
+
+### Added
+- **Open-Source `atlas_risk_guard` SDK (`pyproject.toml`, PyPI-ready, zero runtime dependencies)**:
+  - Wired the real 7-layer Fail-Closed `PreTradeRiskGate` directly into `adapter/demo_server.py` (`POST /api/v1/pre-trade-check`), fixing `501 Unsupported method` on the open-source server.
+  - **`shadow` | `enforce` Modes**: Global (`ATLAS_GATE_MODE`) or per-request advisory `shadow` mode returning `allow=true`, `would_block=true`, `decision="SHADOW_ALLOW"` for zero-risk onboarding.
+  - **Defensive `AtlasGuardMixin` & `@atlas_guard` Decorator**: Automatically wraps Freqtrade `confirm_trade_entry` via `__init_subclass__` without requiring `super()`, eliminating silent risk-gate bypasses.
+  - **Structured Rejection & Failure Contracts**: Machine-parseable `violations: [{policy, code, reason, details}]`, explicit separation of `BUSINESS_REJECT` vs `SYSTEM_ERROR`, strict fail-closed on missing/corrupted config (`CONFIG_INVALID_FAIL_CLOSED`), and documented client `timeout=1.0s` + `fail_closed=True` contract.
+  - **Multi-Tenant Audit Hash Chain & Verifier**: Added `account_id` and `strategy_id` tagging, monotonic `seq` + `prev_sha256` / `entry_sha256` tamper-evident hash chain, filtered `GET /api/v1/pre-trade-check/history?account_id=...`, `GET /api/v1/pre-trade-check/verify`, and CLI `python -m atlas_risk_guard.verify_audit`.
+  - **Prometheus `/metrics` & `/health` Readiness**: Added zero-dep Prometheus exposition (`requests_total`, `rejects_total`, `errors_total`, `latency_seconds` histogram, `uptime_seconds`, `config_healthy`) and minimal `/health` + `/status` endpoints.
+  - **Reproducible Ablation Study (`examples/ablation_stop_ceiling.py`)**, proxy support (`EXCHANGE_PROXY`) in `examples/binance_public_feed.py`, and full stdlib unit/integration test suite (`tests/test_atlas_risk_guard.py`).
+- **Docker & Security Hardening**: Honored `ATLAS_HOST`/`ATLAS_PORT`/`ATLAS_GATE_MODE`/`ATLAS_DATA_DIR` in `demo_server.py`, updated `Dockerfile` + `docker-compose.yml` to persist `./data`, and expanded `SECURITY.md` with loopback-only and fail-closed boundaries.
+
 ## [1.3.0] - 2026-12-22
 
 ### Added
