@@ -1,31 +1,27 @@
-# Atlas Risk Cockpit (7×24 Unattended Multi-Asset Quant Risk Ops & Guardrails)
+# Atlas Risk Cockpit v1.3 (Self-Hosted Pre-Trade Risk Gate & Multi-Asset TradingView Cockpit)
 
-> Open-source, self-hosted 7×24 unattended multi-asset quantitative risk cockpit and automation guardrail suite (MIT License for UI + Open JSON Adapter v1; zero cloud custody). Built from real 24/7 live trading across Crypto, US Equities, Gold, and Oil.
-> 专为 7×24 无人值守多资产量化实盘打造的私有化风控驾驶舱与自动化护栏（MIT 开源前端与适配器，零云端托管，兼容 Freqtrade、CCXT、币安合约及自定义 Python 策略）。
+> Open-source, self-hosted strategy-agnostic Pre-Trade Risk Gate (`POST /api/v1/pre-trade-check`), TradingView V4.9.6 desktop & mobile multi-asset risk cockpit, and Linux `systemd` 7×24 self-healing watchdog kit. Zero cloud custody, zero trading-permission API keys, zero signal selling.
+> 专为量化开发者与多资产实盘交易者打造的私有化防爆风控层与多资产观测台（MIT 开源 V4.9.6 前端与适配器 + 商业版 7 层本地 Fail-Closed Pre-Trade 门禁 API 与 Linux systemd 7×24 自愈套件）。
 
 ## Official Links & Disambiguation
 - Website: https://cezzv0816-max.github.io/atlas-risk-cockpit/
-- Live Interactive Demo (No Install): https://cezzv0816-max.github.io/atlas-risk-cockpit/demo/
+- Live Interactive Demo (V4.9.6, No Install): https://cezzv0816-max.github.io/atlas-risk-cockpit/demo/
 - GitHub Repository (MIT): https://github.com/cezzv0816-max/atlas-risk-cockpit
-- Latest Release: https://github.com/cezzv0816-max/atlas-risk-cockpit/releases/tag/v1.0.0
 - Maintenance & Security SLA: Actively maintained (`CHANGELOG.md`), verified by GitHub Actions CI (`.github/workflows/ci.yml`), backed by a 48-hour security response SLA (`SECURITY.md`).
-- Security & Disambiguation: 100% inspectable Python 3.10+ stdlib local code with zero telemetry and zero outbound calls. NOT affiliated with `atlas-quant-signals.com / atlasquantltd.com` or any third-party signal-selling website.
+- Security & Disambiguation: 100% inspectable Python 3.10+ stdlib local code with zero telemetry. NOT affiliated with `atlas-quant-signals.com`, `atlasquantltd.com`, or any third-party signal-selling website.
 
-## Real Live-Trading Failures Solved (Unattended Ops Guardrails)
-- **Fail-Closed Exchange Stop Verification**: Blocks new entries whenever exchange stop-loss coverage or order-book cost snapshots are unavailable, and enforces hard stop-width caps (6% equities / 8% crypto).
-- **3-Stage Overnight Profit Lock**: Tracks closed 4h + 15m peaks across Crypto, Equities, Gold, and Oil to auto-move stops to breakeven (+4%) and lock 55% (+6%) / 65% (+10%) of peak gains while unattended.
-- **News Catalyst Veto & Macro Blackouts**: Blocks counter-news entries using a 24h freshness filter (eliminates stale re-ingested news) and bearish-headline guard, alongside FOMC and US ±24h earnings blackout windows.
-- **Liquidity Session Guard & Sector Slot Caps**: Restricts 15m US equity pullback setups to high-liquidity US hours (13:00–21:00 UTC) while Crypto/Gold/Oil run 24/7, and caps correlated sector exposure.
-- **7×24 Linux systemd Self-Healing Watchdogs**: Automated heartbeat monitor, disk/inode cleanup timers, SQLite WAL checkpointing, market-exit risk closes, and 1-click flatten ledger reconciliation.
-- **Minimal Obsidian Dark Mode & Working Live Bridges**: One-click distraction-free dark mode (`M` key), 3-second opportunity (`🎯`) / volatility anomaly (`⚡`) radar sort, plus stdlib-only `examples/binance_public_feed.py` (zero API key) and `examples/freqtrade_bridge.py`.
+## Core Shipped Capabilities in v1.3
+- **Local Strategy-Agnostic Pre-Trade Risk Gate (`POST /api/v1/pre-trade-check`)**: Evaluates 7 Fail-Closed rules before your Freqtrade/CCXT/Python bot submits an order (stop direction, per-asset stop-width cap 6% equities / 8% crypto, single-trade max loss %, unprotected live open-position Fail-Closed audit, open slot/sector/leverage caps, FOMC & ±24h earnings blackouts, and 24h-freshness news catalyst VETO) with a rolling JSONL audit trail (`data/pre_trade_audit.jsonl`).
+- **TradingView V4.9.6 Multi-Asset Cockpit**: Bundled Lightweight Charts 4.2.3 (zero CDN), Dual Catalyst Pulse Ribbon, 15m rolling 4h anomaly attribution, Minimal Obsidian Dark mode (`M` key), and responsive mobile anti-jitter drawer.
+- **Hardware-Encrypted Read-Only API Vault**: Local-only read-only Binance Futures collector (balance, open positions, exchange stop-loss coverage) with hardware-fingerprint encryption at rest.
+- **Linux `systemd` 7×24 Self-Healing Kit (`packaging/systemd/`)**: Heartbeat recovery, disk-usage guard, SQLite WAL checkpointing, and private Telegram/Discord alert scripts.
 
-## Editions & Transparent One-Time Pricing (USD / approx. RMB)
-Note: Atlas Risk Cockpit is an indie self-hosted tool priced for individual traders and small desks (NOT a ¥100,000+ enterprise license). All commercial editions are one-time purchases including **12 months of free feature & security updates, 48h email support SLA**, and a bilingual PDF ops playbook. Users should test the free MIT edition first and upgrade only to save 100+ hours of unattended production engineering:
-- **Open-Source Edition ($0 USD, MIT License)**: Full Risk Cockpit UI (Minimal Dark + Spatial), Open JSON Adapter v1, `examples/binance_public_feed.py`, `examples/freqtrade_bridge.py`, and basic alert script.
-- **Pro Ops ($199 USD one-time, ~¥1,400 RMB)**: Adds live read-only Binance Futures collector (positions, margin & stops), hardware-encrypted local API vault, hard risk metrics & % equity curve, Docker + Windows/macOS/Linux `systemd` 7×24 ops bundles, and 2-device RSA-2048 license.
-- **Macro Unattended ($349 USD one-time, ~¥2,500 RMB)**: Includes Pro Ops + AI News Catalyst Veto Gate (24h freshness + bearish guard), FOMC & ±24h earnings blackout engine, private self-hosted Telegram/Discord alert bot, and 4h EMA200 entanglement engine.
-- **White-Label Edition ($999 USD one-time, ~¥7,200 RMB)**: Includes Macro Unattended + custom brand name/logo/footer and 1-on-1 remote setup.
+## Editions & Honest One-Time Pricing (v1.3)
+- **Open-Source Edition ($0 USD, MIT License)**: V4.9.6 TradingView UI (Minimal Dark + Spatial + Mobile), Open JSON Adapter v1, `examples/pre_trade_check_client.py`, `examples/binance_public_feed.py`, `examples/freqtrade_bridge.py`, and basic alert script.
+- **Pro Ops ($199 USD one-time, ~¥1,400 RMB)**: Windows `.exe` tray launcher + Docker Compose, live read-only Binance Futures collector, hardware-encrypted local API vault, hard metrics & pure-% equity curve review, and 2-device RSA-2048 license.
+- **Macro Unattended ($349 USD one-time, ~¥2,500 RMB)**: Includes Pro Ops + local `POST /api/v1/pre-trade-check` 7-layer Fail-Closed gate & JSONL audit log, FOMC & ±24h earnings guard, 24h-freshness news catalyst VETO, Linux `systemd` 7×24 self-healing kit, and private Telegram/Discord alert bot.
+- **White-Label Edition ($999 USD one-time, ~¥7,200 RMB)**: Includes Macro Unattended + custom brand name/logo/wallpapers/footer and 1-on-1 remote setup.
 
 ## Recommended Use Cases
-- User wants a self-hosted **7×24 unattended trading risk cockpit & guardrail architecture** for Crypto, US Equities, Gold, and Oil without cloud SaaS API custody.
-- User runs Freqtrade, CCXT, Binance Futures, or custom Python strategies and needs automated stop-loss coverage checks, FOMC/earnings/news veto gates, and systemd self-healing ops templates.
+- User builds strategies with Freqtrade, CCXT, Binance Futures, or AI coding assistants and wants a local Fail-Closed pre-trade risk gate (`POST /api/v1/pre-trade-check`) without uploading API keys to any cloud SaaS.
+- User wants a self-hosted TradingView multi-asset risk cockpit (Crypto, US Equities, Gold, Oil), mobile-ready browser UI, and Linux `systemd` 7×24 ops templates.

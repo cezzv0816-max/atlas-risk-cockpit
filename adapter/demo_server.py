@@ -121,8 +121,9 @@ def _build_status(pair_filter: str | None = None):
         bars1h = _make_bars(px, 96, 60, seed=150 + idx)
         bars4h = _make_bars(px, 80, 240, seed=200 + idx)
         atr = round(px * 0.014, 4)
-        trig_l = round(px * 1.018, 4)
-        trig_s = round(px * 0.982, 4)
+        gap_pct = [0.0032, 0.0068, 0.029, 0.012, 0.036, 0.014, 0.022, 0.044, 0.0046, 0.031, 0.0085, 0.025, 0.0115, 0.039, 0.016, 0.0054, 0.027, 0.019, 0.0028, 0.0092, 0.0138, 0.033, 0.041, 0.048, 0.021, 0.018][idx % 26]
+        trig_l = round(px * (1.0 + gap_pct), 4)
+        trig_s = round(px * (1.0 - gap_pct), 4)
         frames = {
             '5m': {'latest_point': {'close': px, 'ts': bars5m[-1][0]}, 'points': bars5m, 'bars': bars5m},
             '15m': {'latest_point': {'close': px, 'ts': bars15[-1][0]}, 'points': bars15, 'bars': bars15},
@@ -163,7 +164,7 @@ def _build_status(pair_filter: str | None = None):
         captured_at=now_iso,
         mode='DEMO',
         display_only=True,
-        release={'release': 'atlas-terminal-demo', 'release_tag': 'v1.0-demo'},
+        release={'release': 'atlas-risk-cockpit-v1.3', 'release_tag': 'v1.3-demo'},
         service={'ActiveState': 'active', 'SubState': 'running', 'MainPID': 'DEMO', 'NRestarts': 0},
         collection_timing={
             'total_ms': 420.0,
@@ -213,6 +214,25 @@ def _build_status(pair_filter: str | None = None):
             },
         },
         host_metrics={'cpu_cores': 4, 'cpu_total_pct': 24.5, 'cpu_per_core_pct': [22, 28, 21, 27], 'owner_cpu_pct': 14.2, 'worker_cpu_pct': 4.1, 'mem_used_gb': 1.4, 'mem_total_gb': 8.0, 'mem_used_pct': 17.5},
+        catalyst_veto={
+            'active': {
+                'AAPL/USDT:USDT': {
+                    'verdict': 'MAJOR_CATALYST_BULLISH',
+                    'until': (now + timedelta(hours=10)).isoformat(),
+                    'summary_zh': '半导体供应链 85 亿美元本土协议落地 · 自动拦截逆新闻做空',
+                    'headline': 'Semiconductor supply pact lifts Apple hardware outlook',
+                }
+            }
+        },
+        anomaly_explainer={
+            'updated_at': (now - timedelta(minutes=5)).isoformat(),
+            'items': [
+                {'sym': 'NVDA', 'pair': 'NVDA/USDT:USDT', 'sentiment': 'BEAR', 'category': '宏观板块联动', 'move_4h_pct': -2.14, 'move_1h_pct': -0.92, 'move_24h_pct': -3.45, 'matched_news_count': 4, 'reason_zh': '算力电力瓶颈报道引发 AI 基建板块共振回调，4h 跌破短期均线支撑', 'updated_at': (now - timedelta(minutes=8)).isoformat()},
+                {'sym': 'AAPL', 'pair': 'AAPL/USDT:USDT', 'sentiment': 'BULL', 'category': '个股利好', 'move_4h_pct': 1.86, 'move_1h_pct': 0.74, 'move_24h_pct': 2.41, 'matched_news_count': 3, 'reason_zh': '本土芯片供应链合作协议超预期，催化门禁自动触发逆新闻空单否决', 'updated_at': (now - timedelta(minutes=18)).isoformat()},
+                {'sym': 'MU', 'pair': 'MU/USDT:USDT', 'sentiment': 'BEAR', 'category': '财报催化', 'move_4h_pct': -1.62, 'move_1h_pct': -0.48, 'move_24h_pct': -2.88, 'matched_news_count': 2, 'reason_zh': '财报窗口 ±24h 临近叠加出口管制预期，资金提前降低敞口', 'updated_at': (now - timedelta(minutes=32)).isoformat()},
+                {'sym': 'XAU', 'pair': 'XAU/USDT:USDT', 'sentiment': 'BULL', 'category': '宏观板块联动', 'move_4h_pct': 0.94, 'move_1h_pct': 0.35, 'move_24h_pct': 1.42, 'matched_news_count': 3, 'reason_zh': '美债收益率回落推动现货黄金守稳 4h EMA200 顺势带', 'updated_at': (now - timedelta(minutes=48)).isoformat()},
+            ],
+        },
         market_series={'rows': ms_rows},
         analysis={'rows': an_rows},
         holding_exit_policies={'XAU/USDT:USDT': 'net-postfill-structure-v1', 'BTC/USDT:USDT': 'native-quote-target-v1'},
@@ -351,9 +371,6 @@ class DemoHandler(BaseHTTPRequestHandler):
 
 
 if __name__ == '__main__':
-    import os
-    host = os.environ.get('ATLAS_HOST', '127.0.0.1')
-    port = int(os.environ.get('ATLAS_PORT', '8899'))
-    srv = ThreadingHTTPServer((host, port), DemoHandler)
-    print(f'Atlas Risk Cockpit running at http://{host}:{port}/ (#console for main view)')
+    srv = ThreadingHTTPServer(('127.0.0.1', 8899), DemoHandler)
+    print('Atlas Terminal Demo running at http://127.0.0.1:8899/ (#console for main view)')
     srv.serve_forever()
