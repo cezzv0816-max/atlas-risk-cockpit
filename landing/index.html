@@ -4,212 +4,382 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <meta name="google" content="notranslate" />
-<title>Atlas 量化风控终端 — 私有化多资产情报与风控观测中枢</title>
-<link rel="stylesheet" href="/landing.css" />
+<title>Atlas Risk Cockpit v1.4 — Self-Hosted Fail-Closed Pre-Trade Risk Gate SDK &amp; V5.0 Multi-Asset Cockpit | 私有化量化风控门禁与多资产终端</title>
+<meta name="description" content="Self-hosted strategy-agnostic Fail-Closed Pre-Trade Risk Gate SDK (v1.4 MIT: shadow/enforce mode, AtlasGuardMixin, @atlas_guard, Prometheus /metrics, SHA-256 hash-chained audit) and V5.0 multi-asset TradingView cockpit with 31-contract derivatives pulse, pure SVG top-trader gauge, and 2x4 risk cluster matrix." />
+<meta name="keywords" content="pre-trade risk gate, quant risk cockpit, algorithmic trading guardrails, self-hosted trading terminal, freqtrade risk mixin, ccxt risk decorator, prometheus trading metrics, tradingview lightweight charts, 量化风控门禁, 私有化交易终端, 多资产风险观测台" />
+<meta name="robots" content="index, follow" />
+<link rel="canonical" href="https://cezzv0816-max.github.io/atlas-risk-cockpit/" />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://cezzv0816-max.github.io/atlas-risk-cockpit/" />
+<meta property="og:site_name" content="Atlas Risk Cockpit" />
+<meta property="og:title" content="Atlas Risk Cockpit v1.4 — AI Writes Your Strategy. Atlas Watches Your Night Shift." />
+<meta property="og:description" content="Open-source MIT 7-layer Fail-Closed Pre-Trade Risk Gate SDK (shadow/enforce, AtlasGuardMixin, @atlas_guard, /metrics, SHA-256 audit) + V5.0 multi-asset TradingView cockpit. Zero cloud custody." />
+<meta property="og:image" content="https://cezzv0816-max.github.io/atlas-risk-cockpit/web/media/preview-console.png" />
+<meta property="og:image:alt" content="Atlas Risk Cockpit v1.4 V5.0 Multi-Asset Console" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="Atlas Risk Cockpit v1.4 — Local Pre-Trade Risk Gate SDK &amp; V5.0 Desk" />
+<meta name="twitter:description" content="Self-hosted Fail-Closed Pre-Trade Risk Gate SDK (shadow/enforce, /metrics, SHA-256 audit) + V5.0 TradingView Cockpit. Zero cloud custody." />
+<meta name="twitter:image" content="https://cezzv0816-max.github.io/atlas-risk-cockpit/web/media/preview-console.png" />
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "Atlas Risk Cockpit",
+  "softwareVersion": "1.4.0",
+  "applicationCategory": "FinanceApplication",
+  "operatingSystem": "Windows, macOS, Linux, Web (Desktop & Mobile)",
+  "url": "https://cezzv0816-max.github.io/atlas-risk-cockpit/",
+  "screenshot": "https://cezzv0816-max.github.io/atlas-risk-cockpit/web/media/preview-console.png",
+  "description": "Self-hosted strategy-agnostic Fail-Closed Pre-Trade Risk Gate SDK (shadow/enforce, AtlasGuardMixin, @atlas_guard, Prometheus /metrics, SHA-256 hash-chained audit) and V5.0 multi-asset TradingView risk cockpit.",
+  "offers": [
+    {"@type": "Offer", "name": "Open-Source Edition v1.4 (MIT)", "price": "0", "priceCurrency": "USD"},
+    {"@type": "Offer", "name": "Pro Ops Edition", "price": "199", "priceCurrency": "USD"},
+    {"@type": "Offer", "name": "Macro Unattended Edition", "price": "349", "priceCurrency": "USD"},
+    {"@type": "Offer", "name": "White-Label Edition", "price": "999", "priceCurrency": "USD"}
+  ]
+}
+</script>
+<link rel="stylesheet" href="/landing.css?v=5.0.0" />
 </head>
-<body>
-<div class="bg-glow"></div>
-<div class="bg-grid"></div>
+<body data-media-prefix="/media/">
+<div class="ambient-canvas" aria-hidden="true"></div>
+<div class="ambient-grid" aria-hidden="true"></div>
+<div class="ambient-photo" aria-hidden="true"></div>
 
 <header class="top-nav">
   <div class="nav-inner">
-    <a class="logo" href="/" translate="no">
+    <a class="logo" href="./" translate="no">
       <img src="/media/atlas-avatar-512.png" alt="Atlas" />
-      <span>ATLAS <b data-i18n="brand_sub">量化终端</b></span>
+      <span>ATLAS <b data-i18n="brand_sub">风控驾驶舱</b></span>
+      <span class="ver-tag">v1.4 · V5.0</span>
     </a>
     <nav class="links">
-      <a href="#preview" data-i18n="nav_prev">实机预览</a>
-      <a href="#features" data-i18n="nav_feat">核心能力</a>
-      <a href="#pricing" data-i18n="nav_price">授权方案</a>
+      <a href="#stage" data-i18n="nav_prev">实机终端</a>
+      <a href="#architecture" data-i18n="nav_arch">v1.4 风控门禁</a>
+      <a href="#incidents" data-i18n="nav_inc">运维日志</a>
+      <a href="#pricing" data-i18n="nav_price">版本与买断</a>
+      <a href="#faq" data-i18n="nav_faq">FAQ</a>
       <div class="lang-toggle" role="group" aria-label="Language">
-        <button type="button" class="lang-btn active" data-lang="zh">中文</button>
+        <button type="button" class="lang-btn active" data-lang="zh">中</button>
         <button type="button" class="lang-btn" data-lang="en">EN</button>
       </div>
-      <a href="/#console" class="nav-cta" data-i18n="nav_demo">在线体验 →</a>
+      <a href="/?tour=1" class="nav-cta" data-i18n="nav_demo">体验 V5.0 Demo →</a>
     </nav>
   </div>
 </header>
 
 <main>
-  <section class="hero">
-    <div class="hero-pill"><i></i><span data-i18n="hero_pill">私有化自托管 · 零云端托管风险 · 机构级风控可视化</span></div>
-    <h1 data-i18n-html="hero_h1">告别情绪化盯盘<br />构建你的私有量化风控中枢</h1>
-    <p class="hero-sub" data-i18n-html="hero_sub">
-      <strong>宏观门禁 · 结构止损 · 自由扩展多资产合约池</strong><br />
-      将加密、美股、贵金属与大宗商品行情统一纳入本地观测台，只读 API 密钥经硬件指纹加密落盘，真正做到数据自主、纪律先行。
-    </p>
-    <div class="hero-actions">
-      <a class="btn-primary" href="/#console" data-i18n="cta_demo">立即进入在线体验 →</a>
-      <a class="btn-ghost" href="#pricing" data-i18n="cta_price">查看买断授权方案</a>
-    </div>
-    <div class="hero-metrics">
-      <div><b>∞</b><span data-i18n="m1">自由扩展合约池 · 跨资产全市场</span></div>
-      <div><b>24/7</b><span data-i18n="m2">宏观事件黑窗与结构止损全天候巡检</span></div>
-      <div><b>100%</b><span data-i18n="m3">私有化本地运行 · 壁纸与主题自由定制</span></div>
-    </div>
-  </section>
-
-  <section class="preview-band" id="preview">
-    <div class="section-kicker" data-i18n="kicker_prev">LIVE INTERFACE SHOWCASE</div>
-    <div class="preview-note">
-      <span class="wp-pill" data-i18n="wp_pill">支持自由更换任意壁纸与极简主题</span>
-      <span data-i18n="wp_desc">以下为默认主题实机画面（点击可放大高清细节）；部署后可一键替换为任意个人图片、动态视频或纯黑机构风背景。</span>
-    </div>
-    <div class="preview-grid">
-      <div class="preview-card">
-        <div class="pc-top">
-          <span class="pc-dots"><i></i><i></i><i></i></span>
-          <span class="pc-label" data-i18n="p1_lbl">01 · 全息空间入口（壁纸可自由更换）</span>
-        </div>
-        <div class="pc-frame" data-zoom="/media/preview-portal.png?v=1">
-          <img src="/media/preview-portal.png?v=1" alt="Atlas Galaxy Portal" />
-          <span class="pc-zoom-tip" data-i18n="zoom_tip">点击放大</span>
-        </div>
-        <p data-i18n="p1_desc">一屏总览全市场态势、持仓状态、新闻催化门禁、财报日程与主机负载遥测。</p>
+  <!-- 1. Asymmetric Institutional Hero + Proof Telemetry + V5.0 Showcase Stage -->
+  <section class="hero-section" id="stage">
+    <div class="hero-top">
+      <div class="hero-left">
+        <div class="hero-eyebrow"><i></i><span data-i18n="hero_pill">私有化自托管 · 零交易权限 · 本地 Fail-Closed 风控层 (v1.4 MIT + 商业套件)</span></div>
+        <h1 data-i18n-html="hero_h1">AI 能替你写策略，<br />但没人替你盯止损、值夜班。</h1>
       </div>
-      <div class="preview-card">
-        <div class="pc-top">
-          <span class="pc-dots"><i></i><i></i><i></i></span>
-          <span class="pc-label" data-i18n="p2_lbl">02 · 多资产风险主控制台（壁纸可自由更换）</span>
+      <div class="hero-right">
+        <p data-i18n-html="hero_sub">
+          <strong>不卖黑盒策略、不碰下单权限、不承诺收益。</strong>MIT 开源本地 <strong>7 层 Pre-Trade 风控门禁 SDK</strong>（<code>shadow/enforce</code>、<code>AtlasGuardMixin</code>、<code>@atlas_guard</code>、<code>/metrics</code> 与 SHA-256 哈希链审计）+ <strong>V5.0 多资产 TradingView 驾驶舱</strong>。
+        </p>
+        <div class="hero-actions">
+          <a class="btn-primary" href="/?tour=1" data-i18n="cta_demo">进入 V5.0 在线 Demo →</a>
+          <a class="btn-ghost" href="#pricing" data-i18n="cta_price">对比开源与商业版</a>
+          <a class="btn-link" href="https://github.com/cezzv0816-max/atlas-risk-cockpit" target="_blank" rel="noopener" data-i18n="cta_gh">GitHub v1.4 (MIT) ↗</a>
         </div>
-        <div class="pc-frame" data-zoom="/media/preview-console.png?v=1">
-          <img src="/media/preview-console.png?v=1" alt="Atlas Risk Console" />
-          <span class="pc-zoom-tip" data-i18n="zoom_tip">点击放大</span>
-        </div>
-        <p data-i18n="p2_desc">实时多周期 K 线、4h EMA200 顺势门禁、大盘基准对照、FOMC 宏观看门狗与纯比例复盘舱。</p>
       </div>
     </div>
+
+    <div class="proof-strip">
+      <div class="proof-cell">
+        <span class="proof-k" data-i18n="p1_k">7 层 Fail-Closed</span>
+        <span class="proof-v" data-i18n="p1_v">配置损坏、超时或旧仓漏挂止损均默认拒单，区分业务拒绝与系统异常</span>
+      </div>
+      <div class="proof-cell">
+        <span class="proof-k ice" data-i18n="p2_k">Shadow → Enforce</span>
+        <span class="proof-v" data-i18n="p2_v">支持先开影子模式只记录不拦截，核验拦截明细与指标后再切换强拦</span>
+      </div>
+      <div class="proof-cell">
+        <span class="proof-k teal" data-i18n="p3_k">SHA-256 + /metrics</span>
+        <span class="proof-v" data-i18n="p3_v">每笔校验写入防篡改哈希链 JSONL 审计日志，内置原生 Prometheus 指标</span>
+      </div>
+      <div class="proof-cell">
+        <span class="proof-k" data-i18n="p4_k">31 合约 · 零托管</span>
+        <span class="proof-v" data-i18n="p4_v">100% 本地运行，31 合约衍生品脉冲 + 纯 SVG 多空仪 + 2×4 风险簇矩阵</span>
+      </div>
+    </div>
+
+    <div class="stage-shell" id="stage-shell">
+      <div class="stage-bar">
+        <div class="stage-tabs" role="tablist">
+          <button type="button" class="stage-tab active playing" data-shot="console"><span data-i18n="tab_console">机构极简暗黑</span><i class="tab-prog"></i></button>
+          <button type="button" class="stage-tab" data-shot="wallpaper"><span data-i18n="tab_wall">空间壁纸模式</span><i class="tab-prog"></i></button>
+          <button type="button" class="stage-tab" data-shot="intel"><span data-i18n="tab_intel">情报归因 &amp; 纯比例曲线</span><i class="tab-prog"></i></button>
+          <button type="button" class="stage-tab" data-shot="gate"><span data-i18n="tab_gate">v1.4 门禁 &amp; 哈希链</span><i class="tab-prog"></i></button>
+          <button type="button" class="stage-tab" data-shot="portal"><span data-i18n="tab_portal">全息空间引导页</span><i class="tab-prog"></i></button>
+        </div>
+        <div class="stage-tools">
+          <button type="button" class="stage-ctrl-btn" id="btn-stage-play" title="暂停/恢复自动轮播">⏸ <span data-i18n="auto_on">轮播中</span></button>
+          <button type="button" class="stage-ctrl-btn" id="btn-stage-zoom" data-i18n="zoom_btn">全屏放大</button>
+        </div>
+      </div>
+
+      <div class="stage-viewport" id="stage-viewport">
+        <img class="stage-img-layer visible" id="stage-img-a" src="/media/preview-console.png?v=5.0.0" alt="Atlas Risk Cockpit v1.4 V5.0 Console" />
+        <img class="stage-img-layer" id="stage-img-b" src="" alt="Atlas Risk Cockpit v1.4 V5.0 Preview" />
+      </div>
+
+      <div class="stage-caption-bar">
+        <span id="stage-caption"></span>
+        <code id="stage-counter">01 / 05 · v1.4 · V5.0</code>
+      </div>
+    </div>
   </section>
 
-  <section class="trust-strip">
-    <article class="trust-item">
-      <div class="trust-num">01 / ZERO CLOUD CUSTODY</div>
-      <h3 data-i18n="tr1_t">密钥绝不离开你的设备</h3>
-      <p data-i18n="tr1_d">全栈运行于你自己的电脑或私有 VPS，API 密钥以本机硬件指纹加密存储且永不回显，彻底杜绝第三方 SaaS 泄露风险。</p>
-    </article>
-    <article class="trust-item">
-      <div class="trust-num">02 / UNLIMITED UNIVERSE</div>
-      <h3 data-i18n="tr2_t">合约池按需自由增删</h3>
-      <p data-i18n="tr2_d">内置主流跨资产默认配置，更支持通过配置文件自由添加任意币安永续合约或自定义数据源标的，不受固定数量限制。</p>
-    </article>
-    <article class="trust-item">
-      <div class="trust-num">03 / CUSTOM AESTHETICS</div>
-      <h3 data-i18n="tr3_t">壁纸与视觉风格随心切换</h3>
-      <p data-i18n="tr3_d">不喜欢默认壁纸？支持零代码替换入口与控制台背景图、动态视频或极简纯黑模式，打造专属于你的交易驾驶舱。</p>
-    </article>
+  <!-- 2. Interactive v1.4 Pre-Trade Risk Gate Split Workbench -->
+  <section class="section-block" id="architecture">
+    <div class="sec-head">
+      <div>
+        <h2 data-i18n="arch_title">1 行装饰器或 Mixin，给任何量化策略装上本地防爆气囊</h2>
+        <p data-i18n="arch_sub">不侵入策略核心、不交出下单密钥。先以 shadow 模式零风险试跑，观察 /metrics 拦截统计与 SHA-256 审计链后再切 enforce 严格拦单。</p>
+      </div>
+      <span class="sec-meta">atlas_risk_guard v1.4 · MIT</span>
+    </div>
+
+    <div class="workbench" id="gate-workbench">
+      <div class="wb-left">
+        <div class="wb-pane-head">
+          <span class="wb-pane-title" data-i18n="wb_l_title">7 层 Fail-Closed 校验链路（自动轮播 · 悬停暂停）</span>
+          <span class="wb-verdict-pill deny" id="wb-verdict-pill">DENY · BUSINESS_REJECT</span>
+        </div>
+        <ul class="rule-list" id="rule-list"></ul>
+        <div class="wb-flow-foot">
+          <span data-i18n="wb_flow">私有策略 (仅本地环回调用) → 7 层门禁校验</span>
+          <b>SHA-256 pre_trade_audit.jsonl</b>
+        </div>
+      </div>
+
+      <div class="wb-right">
+        <div class="wb-pane-head">
+          <div class="wb-sdk-tabs" role="tablist">
+            <button type="button" class="sdk-tab active" data-sdk-tab="mixin">AtlasGuardMixin</button>
+            <button type="button" class="sdk-tab" data-sdk-tab="decorator">@atlas_guard</button>
+            <button type="button" class="sdk-tab" data-sdk-tab="http">HTTP + /metrics</button>
+          </div>
+          <div class="wb-head-actions">
+            <button type="button" class="code-copy-btn" id="btn-gate-play" title="暂停/恢复自动轮播">⏸ <span data-i18n="auto_on">轮播中</span></button>
+            <button type="button" class="code-copy-btn" id="btn-copy-code" data-i18n="code_copy">复制代码</button>
+          </div>
+        </div>
+        <pre class="code-pre" id="pre-trade-snippet"></pre>
+
+        <div class="resp-bar">
+          <div class="resp-tabs">
+            <button type="button" class="resp-tab active playing deny" data-case="nbis"><span data-i18n="rc_nbis">DENY · NBIS 宽止损</span><i class="tab-prog"></i></button>
+            <button type="button" class="resp-tab shadow" data-case="shadow"><span data-i18n="rc_shadow">SHADOW · 影子试跑</span><i class="tab-prog"></i></button>
+            <button type="button" class="resp-tab deny" data-case="aapl"><span data-i18n="rc_aapl">DENY · AAPL VETO</span><i class="tab-prog"></i></button>
+            <button type="button" class="resp-tab allow" data-case="btc"><span data-i18n="rc_btc">ALLOW · BTC 放行</span><i class="tab-prog"></i></button>
+          </div>
+          <a class="resp-demo-link" href="/?tour=1#settings" data-i18n="try_gate_link">去 Demo 亲自实测 →</a>
+        </div>
+        <pre class="resp-pre" id="pre-trade-resp"></pre>
+      </div>
+    </div>
   </section>
 
-  <section class="features" id="features">
-    <div class="section-kicker" data-i18n="kicker_feat">CORE ARCHITECTURE</div>
-    <h2 data-i18n="feat_title">为严格风控与长期一致性而生</h2>
-    <div class="feat-grid">
-      <article class="feat-card">
-        <span class="feat-tag">REGIME ENGINE</span>
-        <h3 data-i18n="f1_t">4h EMA200 顺势与缠绕震荡识别</h3>
-        <p data-i18n="f1_d">自动识别市场是否处于均线缠绕期，量化距触发带比例与逆势拦截状态，帮你过滤低胜率震荡磨损。</p>
+  <!-- 3. Production Post-Mortem Ledger + Reproducible Ablation Study -->
+  <section class="section-block" id="incidents">
+    <div class="sec-head">
+      <div>
+        <h2 data-i18n="inc_title">每一条红线，都沉淀自真实 7×24 运维日志与可复现消融实验</h2>
+        <p data-i18n="inc_disc">以下记录已隐去账户绝对金额，仅披露风控拦截与自愈工程机制，不构成任何盈利展示或收益承诺。</p>
+      </div>
+      <span class="sec-meta">DESENSITIZED OPS LEDGER</span>
+    </div>
+
+    <div class="ledger-table">
+      <div class="ledger-row">
+        <div class="ledger-left">
+          <span class="log-badge coral">CATALYST_VETO_ACTIVE</span>
+          <span class="log-sym">AAPL · US EQUITY · 15m 2.5× VOL</span>
+        </div>
+        <div class="ledger-mid">
+          <h3 data-i18n="inc1_t">突发 85 亿美元本土供应协议，自动拦下逆新闻空单</h3>
+          <p data-i18n="inc1_d">AAPL 距 4h 触发线仅 0.66%、15m 波动骤增至常态 2.5 倍时，催化模块捕获供应链重磅利多并判定 MAJOR_CATALYST_BULLISH，自动拒绝逆新闻做空。</p>
+        </div>
+        <div class="ledger-right">
+          atlas_risk_guard/gate.py
+          <span data-i18n="inc1_f">24h 新鲜度 + 逆催化 VETO</span>
+        </div>
+      </div>
+
+      <div class="ledger-row">
+        <div class="ledger-left">
+          <span class="log-badge gold">FINAL_STOP_DISTANCE_INVALID</span>
+          <span class="log-sym">NBIS · HIGH BETA · 8.22% &gt; 6.0%</span>
+        </div>
+        <div class="ledger-mid">
+          <h3 data-i18n="inc2_t">高波动标的止损宽达 8.22%，触发美股 6% 硬上限拒单</h3>
+          <p data-i18n="inc2_d">NBIS 触发 84.88 时结构止损位于 91.86（止损宽 8.22% 超出美股 6.0% 上限），门禁按 Fail-Closed 原则直接拒单并写入防篡改哈希链审计。</p>
+        </div>
+        <div class="ledger-right">
+          atlas_risk_guard/gate.py
+          <span data-i18n="inc2_f">分资产止损天花板 (6% / 8%)</span>
+        </div>
+      </div>
+
+      <div class="ledger-row">
+        <div class="ledger-left">
+          <span class="log-badge teal">SYSTEMD + WAL GUARD</span>
+          <span class="log-sym">LINUX VPS · 7×24 UNATTENDED</span>
+        </div>
+        <div class="ledger-mid">
+          <h3 data-i18n="inc3_t">根治长期运行下的 SQLite WAL 膨胀与旧闻重推误杀</h3>
+          <p data-i18n="inc3_d">多周无人值守暴露出 WAL 堆积致磁盘告急、以及新闻源重推 &gt;24h 旧闻引发误杀两类隐蔽故障，已沉淀为开箱即用的 systemd 巡检套件与 24h 新鲜度硬过滤。</p>
+        </div>
+        <div class="ledger-right">
+          packaging/systemd/
+          <span data-i18n="inc3_f">心跳自愈 / 磁盘 / WAL 巡检</span>
+        </div>
+      </div>
+
+      <div class="ledger-row ablation-row">
+        <div class="ledger-left">
+          <span class="log-badge ice">REPRODUCIBLE ABLATION</span>
+          <span class="log-sym">GATE OFF VS GATE ON · 3 SECONDS</span>
+        </div>
+        <div class="ledger-mid">
+          <h3 data-i18n="inc4_t">3 秒本地可复现：止损天花板门禁 OFF vs ON 消融脚本</h3>
+          <p data-i18n-html="inc4_d">运行 <code>python examples/ablation_stop_ceiling.py</code>，在完全相同的 60 笔合成高 Beta 数据集上对比门禁关闭与开启时的单笔最大亏损、最大回撤与拦截统计（零第三方依赖）。</p>
+        </div>
+        <div class="ledger-right">
+          examples/ablation_stop_ceiling.py
+          <span data-i18n="inc4_f">零依赖 · 60 笔合成集实测</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. Honest Shipped Capabilities Grid -->
+  <section class="section-block" id="features">
+    <div class="sec-head">
+      <div>
+        <h2 data-i18n="feat_title">所见即所得：v1.4 SDK 与 V5.0 驾驶舱全部实装可验证</h2>
+        <p data-i18n="feat_sub">拒绝画饼与未实装承诺。以下 6 个模块均对应具体源码与测试，可直接本地运行或在线 Demo 体验。</p>
+      </div>
+      <span class="sec-meta">SHIPPED IN v1.4.0 · V5.0</span>
+    </div>
+
+    <div class="bento-grid">
+      <article class="bento-cell">
+        <span class="bento-k">atlas_risk_guard/ · MIT SDK</span>
+        <h3 data-i18n="f1_t">零依赖 v1.4 风控门禁 SDK（MIT 开源）</h3>
+        <p data-i18n="f1_d">内置 7 层 Fail-Closed 校验、shadow/enforce 双模式、防御式 Freqtrade AtlasGuardMixin（防漏写 super()）与 @atlas_guard 装饰器。</p>
       </article>
-      <article class="feat-card">
-        <span class="feat-tag">PERFORMANCE TELEMETRY</span>
-        <h3 data-i18n="f2_t">纯比例资金曲线与策略硬指标</h3>
-        <p data-i18n="f2_d">聚焦累计收益率 %、最大回撤、胜率、盈亏比、盈利因子与手续费损耗，屏蔽绝对金额干扰并保护隐私。</p>
+      <article class="bento-cell">
+        <span class="bento-k">verify_audit.py + /metrics</span>
+        <h3 data-i18n="f2_t">防篡改 SHA-256 哈希链 &amp; Prometheus /metrics</h3>
+        <p data-i18n="f2_d">多租户（account_id / strategy_id）审计留痕，配套 verify_audit 完整性校验 CLI、/health 探针与原生 Prometheus 延迟直方图。</p>
       </article>
-      <article class="feat-card">
-        <span class="feat-tag">EXPECTATION REVIEW</span>
-        <h3 data-i18n="f3_t">预期管理复盘与新闻归因</h3>
-        <p data-i18n="f3_d">清晰区分「试错成本」与「单边捕获」，并将历史平仓记录与当时的宏观/新闻催化精准关联复盘。</p>
+      <article class="bento-cell">
+        <span class="bento-k">web/app.js · V5.0 Cockpit</span>
+        <h3 data-i18n="f3_t">V5.0 31 合约衍生品脉冲 &amp; CSP 纯 SVG 多空仪</h3>
+        <p data-i18n="f3_d">实时监控全盘 31 合约资金费率、4h OI 与大户多空异动，展开可排序全景矩阵；右栏纯 SVG 比例仪与 TradingView 4.2.3 K 线全严格 CSP 兼容。</p>
       </article>
-      <article class="feat-card">
-        <span class="feat-tag">EVENT RISK GATES</span>
-        <h3 data-i18n="f4_t">FOMC 黑窗与财报 ±24h 避险门禁</h3>
-        <p data-i18n="f4_d">内置美联储议息会前风控黑窗、财报窗口倒计时，以及 Telegram / Discord 私有情报推送机器人。</p>
+      <article class="bento-cell">
+        <span class="bento-k">web/terminal.css · Governance</span>
+        <h3 data-i18n="f4_t">组合风控治理栏 &amp; 2×4 跨资产风险簇矩阵</h3>
+        <p data-i18n="f4_d">同屏监控大盘体制状态、滚动 Beta 敞口帽、跨资产同向风险上限与三灯防退化监控，8 大风险簇限仓与静默原因一目了然。</p>
       </article>
-      <article class="feat-card">
-        <span class="feat-tag">ENCRYPTED VAULT</span>
-        <h3 data-i18n="f5_t">本地硬件加密 API 保险箱</h3>
-        <p data-i18n="f5_d">只读接入币安期货、AI 催化模型与新闻源接口；密钥经本机指纹加密落盘，前端只写不回显。</p>
+      <article class="bento-cell">
+        <span class="bento-k">core/vault.py + live_collector.py</span>
+        <h3 data-i18n="f5_t">硬件指纹加密只读保险箱 &amp; 纯比例资金复盘</h3>
+        <p data-i18n="f5_d">商业版只读同步币安期货余额、持仓与交易所挂单止损覆盖率；密钥经本机指纹加密落盘、前端永不回显，绝不索取下单或提现权限。</p>
       </article>
-      <article class="feat-card">
-        <span class="feat-tag">OPEN ADAPTER + THEMES</span>
-        <h3 data-i18n="f6_t">壁纸自由更换 &amp; 开放 JSON 适配器</h3>
-        <p data-i18n="f6_d">入口与控制台壁纸均可自由替换；同时提供标准只读 JSON 协议，几分钟即可接入你自己的量化脚本。</p>
+      <article class="bento-cell">
+        <span class="bento-k">intel_bot/ + packaging/systemd/</span>
+        <h3 data-i18n="f6_t">AI 催化 VETO 引擎、Windows 托盘包 &amp; systemd 套件</h3>
+        <p data-i18n="f6_d">商业版开箱即享自动 AI 异动归因、FOMC 黑窗与财报 ±24h 实时源、免黑框 Windows .exe 托盘启动器及 Linux 7×24 自愈看门狗。</p>
       </article>
     </div>
   </section>
 
-  <section class="pricing" id="pricing">
-    <div class="section-kicker" data-i18n="kicker_price">SELF-HOSTED LICENSING</div>
-    <h2 data-i18n="price_title">一次买断 · 私有化自托管授权</h2>
-    <p class="price-sub" data-i18n="price_sub">无高额月付云端订阅费，永久运行在自己的设备上；含首年全部更新（次年按需自愿续费）。</p>
+  <!-- 5. Honest v1.4 Licensing & Deliverable Matrix -->
+  <section class="section-block" id="pricing">
+    <div class="sec-head">
+      <div>
+        <h2 data-i18n="price_title">核心门禁 MIT 开源免费 · 商业运维套件一次买断</h2>
+        <p data-i18n="price_sub">先用免费 MIT 开源版 v1.4 SDK（含完整 7 层门禁与 V5.0 控制台前端）与在线 Demo 零成本验证，需要开箱即用的只读实盘采集、AI 催化引擎与 7×24 运维套件再按需买断。</p>
+      </div>
+      <span class="sec-meta">MIT + RSA-2048 · 2 DEVICES</span>
+    </div>
+
     <div class="price-grid">
-      <article class="price-card">
-        <div class="tier-tag" data-i18n="t0_tag">开源体验</div>
-        <h3 data-i18n="t0_name">情报机器人 &amp; 开源前端</h3>
-        <div class="price"><b>$0</b><span data-i18n="t0_unit"> / 免费开源</span></div>
+      <article class="price-col">
+        <div class="tier-tag mit" data-i18n="t0_tag">MIT 开源 · 核心门禁全开放</div>
+        <h3 data-i18n="t0_name">Open-Source v1.4</h3>
+        <div class="price"><b>$0</b><span data-i18n="t0_unit"> / 永久免费</span></div>
+        <div class="renew" data-i18n="t0_ren">Python 3.10+ 零依赖 · GitHub 代码全公开</div>
         <ul>
-          <li data-i18n="t0_1">GitHub 开源前端界面 + 标准 JSON 适配器</li>
-          <li data-i18n="t0_2">TG / Discord 基础宏观提醒脚本</li>
-          <li data-i18n="t0_3">壁纸与基础前端样式可自由替换</li>
-          <li class="no" data-i18n="t0_n1">不含币安实盘采集与加密 API 保险箱</li>
-          <li class="no" data-i18n="t0_n2">不含策略硬指标、纯比例曲线与风控门禁</li>
+          <li data-i18n="t0_1">完整本地 7 层 Pre-Trade 门禁 API（enforce &amp; shadow 双模式）</li>
+          <li data-i18n="t0_2">AtlasGuardMixin + @atlas_guard + SHA-256 哈希链验真 + /metrics</li>
+          <li data-i18n="t0_3">V5.0 TradingView 前端（衍生品脉冲 / 2×4 风险簇 / 极简暗黑）&amp; 消融脚本</li>
+          <li class="no" data-i18n="t0_n1">不含币安只读实盘采集、硬件加密保险箱与 Windows .exe 托盘包</li>
+          <li class="no" data-i18n="t0_n2">不含自动 AI 催化 VETO 情报源与 Linux systemd 7×24 自愈套件</li>
         </ul>
-        <a class="btn-ghost full" href="/#console" data-i18n="t0_btn">体验 Demo / 开源版</a>
+        <a class="btn-ghost full" href="https://github.com/cezzv0816-max/atlas-risk-cockpit" target="_blank" rel="noopener" data-i18n="t0_btn">体验 Demo / 下载 MIT 开源</a>
       </article>
 
-      <article class="price-card">
-        <div class="tier-tag" data-i18n="t1_tag">个人交易者</div>
-        <h3 data-i18n="t1_name">Pro 专业终端</h3>
+      <article class="price-col">
+        <div class="tier-tag" data-i18n="t1_tag">个人实盘只读观测</div>
+        <h3 data-i18n="t1_name">Pro Ops 专业版</h3>
         <div class="price"><b>$199</b><span data-i18n="one_time"> 买断</span></div>
-        <div class="renew" data-i18n="t1_ren">含首年更新 · 次年可选 $69/年</div>
+        <div class="renew" data-i18n="t1_ren">约 ¥1,400 · 含首年更新 · 次年可选 $69/年</div>
         <ul>
-          <li data-i18n="t1_1">Docker + Windows / macOS 一键启动包</li>
-          <li data-i18n="t1_2">币安只读实盘接入 + 策略硬指标 + 纯比例曲线</li>
-          <li data-i18n="t1_3">加密 API 保险箱 + 壁纸自由更换 + 2 设备授权</li>
-          <li class="no" data-i18n="t1_n1">不含新闻催化避雷、FOMC/财报自动风控引擎</li>
-          <li class="no" data-i18n="t1_n2">不含私有情报机器人与均线缠绕状态引擎</li>
+          <li data-i18n="t1_1">包含 MIT 开源版 v1.4 全部门禁 SDK 与 V5.0 控制台能力</li>
+          <li data-i18n="t1_2">币安期货只读实盘采集（余额 / 持仓 / 挂单硬止损核验 / 实时资金曲线）</li>
+          <li data-i18n="t1_3">本机硬件指纹加密 API 保险箱 + 可视化风控参数热更新面板</li>
+          <li data-i18n="t1_4">Windows .exe 托盘一键包 + Docker + 双语 PDF 手册 + RSA-2048 双设备授权</li>
+          <li class="no" data-i18n="t1_n1">不含自动 AI 催化 VETO / 15m 异动归因引擎与 systemd 7×24 自愈套件</li>
         </ul>
         <a class="btn-ghost full" href="#checkout-pro" data-checkout-tier="pro" data-i18n="t1_btn">获取 Pro 授权 ($199)</a>
       </article>
 
-      <article class="price-card featured">
-        <div class="tier-tag hot" data-i18n="t2_tag">最受欢迎</div>
-        <h3 data-i18n="t2_name">Macro 宏观情报版</h3>
+      <article class="price-col featured">
+        <div class="tier-tag hot" data-i18n="t2_tag">主力推荐 · 7×24 无人值守防爆</div>
+        <h3 data-i18n="t2_name">Macro 无人值守完整版</h3>
         <div class="price"><b>$349</b><span data-i18n="one_time"> 买断</span></div>
-        <div class="renew" data-i18n="t2_ren">含首年更新 · 次年可选 $99/年</div>
+        <div class="renew" data-i18n="t2_ren">约 ¥2,500 · 含首年更新 · 次年可选 $99/年</div>
         <ul>
-          <li data-i18n="t2_1">包含 Pro 专业终端全部功能</li>
-          <li data-i18n="t2_2">新闻催化门禁 + FOMC 与财报风控引擎</li>
-          <li data-i18n="t2_3">私有自托管 TG / Discord 实时情报机器人</li>
-          <li data-i18n="t2_4">均线缠绕状态引擎 &amp; 多账户只读视图</li>
-          <li class="no" data-i18n="t2_n1">不含白标去品牌定制与 1 对 1 远程部署</li>
+          <li data-i18n="t2_1">包含 Pro Ops 专业版全部功能（含 Windows 托盘包与只读实盘采集）</li>
+          <li data-i18n="t2_2">自动 AI 新闻催化 VETO + 15m 涨跌异动归因引擎 + FOMC/财报 ±24h 实时源</li>
+          <li data-i18n="t2_3">Linux systemd 7×24 自愈守护套件（心跳 / 磁盘 / SQLite WAL 检查点）</li>
+          <li data-i18n="t2_4">私有自托管 Telegram / Discord 实时告警 Bot + 48h 邮件技术支持</li>
+          <li class="no" data-i18n="t2_n1">不含白标去品牌定制与 1 对 1 远程 VPS 部署协助</li>
         </ul>
         <a class="btn-primary full" href="#checkout-macro" data-checkout-tier="macro" data-i18n="t2_btn">获取 Macro 完整版 ($349)</a>
       </article>
 
-      <article class="price-card">
-        <div class="tier-tag" data-i18n="t3_tag">机构 / KOL</div>
+      <article class="price-col">
+        <div class="tier-tag" data-i18n="t3_tag">工作室 / 社区 / 机构团队</div>
         <h3 data-i18n="t3_name">White-Label 白标版</h3>
         <div class="price"><b>$999</b><span data-i18n="one_time"> 买断</span></div>
-        <div class="renew" data-i18n="t3_ren">含首年更新 · 次年可选 $199/年</div>
+        <div class="renew" data-i18n="t3_ren">约 ¥7,200 · 含首年更新 · 次年可选 $199/年</div>
         <ul>
-          <li data-i18n="t3_1">包含 Macro 宏观情报版全部功能</li>
-          <li data-i18n="t3_2">专属品牌名、Logo、壁纸主题与页脚定制</li>
-          <li data-i18n="t3_3">完整私有化集群部署手册</li>
-          <li data-i18n="t3_4">1 对 1 远程部署辅导</li>
+          <li data-i18n="t3_1">包含 Macro 无人值守完整版全部功能</li>
+          <li data-i18n="t3_2">专属品牌名、Logo、壁纸主题与免责页脚全驱动白标定制</li>
+          <li data-i18n="t3_3">完整私有化部署手册、多租户配置模板与团队交付支持</li>
+          <li data-i18n="t3_4">1 对 1 远程 VPS 部署协助与私有策略门禁接入指导</li>
         </ul>
         <a class="btn-ghost full" href="#checkout-whitelabel" data-checkout-tier="whitelabel" data-i18n="t3_btn">获取白标定制版 ($999)</a>
       </article>
     </div>
-    <p class="delivery-note" data-i18n="delivery_note">支持 USDT / 国际银行卡 24 小时自动发卡交付：RSA-2048 硬件绑定激活码 + 中英双语 PDF 部署手册 + Docker / 本地一键包。</p>
+
+    <p class="delivery-note" data-i18n="delivery_note">支持 USDT（Arbitrum One / BEP20 / ERC20）7×24 自动核验交付（弹窗内已预留 Creem 支付宝 / 国际银行卡通道），交付 v1.4 完整商业安装包 + RSA-2048 双设备激活码 + 双语 PDF 手册。</p>
 
     <div class="compare-wrap">
-      <div class="compare-head">
-        <h3 data-i18n="cmp_title">各版本功能差异一览表（清晰标注含与不含）</h3>
-        <p data-i18n="cmp_sub">✓ 表示包含该功能，✕ 表示该版本不提供此能力，按需选择即可。</p>
-      </div>
       <table class="compare-table">
         <thead>
           <tr>
-            <th data-i18n="cmp_col0">功能模块</th>
+            <th data-i18n="cmp_col0">v1.4 · V5.0 真实代码交付模块</th>
             <th data-i18n="cmp_col1">开源版 ($0)</th>
             <th data-i18n="cmp_col2">Pro ($199)</th>
             <th class="col-hot" data-i18n="cmp_col3">Macro ($349)</th>
@@ -217,18 +387,57 @@
           </tr>
         </thead>
         <tbody>
-          <tr><td data-i18n="r1">空间入口 + 主控制台前端 UI &amp; 标准 JSON 适配器</td><td class="mk-yes">✓</td><td class="mk-yes">✓</td><td class="mk-yes col-hot">✓</td><td class="mk-yes">✓</td></tr>
-          <tr><td data-i18n="r2">自由更换图片 / 视频 / 极简纯黑壁纸</td><td class="mk-yes">✓</td><td class="mk-yes">✓</td><td class="mk-yes col-hot">✓</td><td class="mk-yes">✓</td></tr>
-          <tr><td data-i18n="r3">币安期货只读实盘接入（余额 / 持仓 / 止损实时同步）</td><td class="mk-no">✕</td><td class="mk-yes">✓</td><td class="mk-yes col-hot">✓</td><td class="mk-yes">✓</td></tr>
-          <tr><td data-i18n="r4">本地硬件指纹加密 API 保险箱 &amp; 风控参数面板</td><td class="mk-no">✕</td><td class="mk-yes">✓</td><td class="mk-yes col-hot">✓</td><td class="mk-yes">✓</td></tr>
-          <tr><td data-i18n="r5">自由扩展合约池 + 策略硬指标 + 纯比例资金曲线复盘</td><td class="mk-no">✕</td><td class="mk-yes">✓</td><td class="mk-yes col-hot">✓</td><td class="mk-yes">✓</td></tr>
-          <tr><td data-i18n="r6">Docker &amp; Windows / macOS 一键启动包 + 双语 PDF 手册</td><td class="mk-no">✕</td><td class="mk-yes">✓</td><td class="mk-yes col-hot">✓</td><td class="mk-yes">✓</td></tr>
-          <tr><td data-i18n="r7">新闻催化避雷门禁 + FOMC 黑窗 &amp; 财报 ±24h 风控引擎</td><td class="mk-no">✕</td><td class="mk-no">✕</td><td class="mk-yes col-hot">✓</td><td class="mk-yes">✓</td></tr>
-          <tr><td data-i18n="r8">私有托管 TG / Discord 实时情报机器人</td><td class="mk-note" data-i18n="r8_o">仅基础脚本</td><td class="mk-no">✕</td><td class="mk-yes col-hot">✓</td><td class="mk-yes">✓</td></tr>
-          <tr><td data-i18n="r9">4h EMA200 均线缠绕状态引擎 &amp; 多账户只读聚合</td><td class="mk-no">✕</td><td class="mk-no">✕</td><td class="mk-yes col-hot">✓</td><td class="mk-yes">✓</td></tr>
-          <tr><td data-i18n="r10">白标去品牌（定制品牌名 / Logo / 页脚）&amp; 1 对 1 远程部署</td><td class="mk-no">✕</td><td class="mk-no">✕</td><td class="mk-no col-hot">✕</td><td class="mk-yes">✓</td></tr>
+          <tr><td data-i18n="r1">本地 7 层 Fail-Closed Pre-Trade 门禁 API（enforce &amp; shadow 双模式）</td><td class="mk-yes">✓</td><td class="mk-yes">✓</td><td class="mk-yes col-hot">✓</td><td class="mk-yes">✓</td></tr>
+          <tr><td data-i18n="r2">Freqtrade AtlasGuardMixin + @atlas_guard 装饰器 + 零依赖 Python SDK</td><td class="mk-yes">✓</td><td class="mk-yes">✓</td><td class="mk-yes col-hot">✓</td><td class="mk-yes">✓</td></tr>
+          <tr><td data-i18n="r3">Prometheus /metrics、/health、多租户 SHA-256 哈希链审计与验真 CLI</td><td class="mk-yes">✓</td><td class="mk-yes">✓</td><td class="mk-yes col-hot">✓</td><td class="mk-yes">✓</td></tr>
+          <tr><td data-i18n="r4">V5.0 TradingView 终端（31 合约脉冲 / SVG 多空仪 / 2×4 风险簇 / 极简暗黑）</td><td class="mk-yes">✓</td><td class="mk-yes">✓</td><td class="mk-yes col-hot">✓</td><td class="mk-yes">✓</td></tr>
+          <tr><td data-i18n="r5">零密钥币安公开行情脚本、Freqtrade 桥接与 3 秒止损上限消融脚本</td><td class="mk-yes">✓</td><td class="mk-yes">✓</td><td class="mk-yes col-hot">✓</td><td class="mk-yes">✓</td></tr>
+          <tr><td data-i18n="r6">币安期货只读实盘采集（余额 / 持仓 / 交易所硬止损覆盖率核验）</td><td class="mk-no">—</td><td class="mk-yes">✓</td><td class="mk-yes col-hot">✓</td><td class="mk-yes">✓</td></tr>
+          <tr><td data-i18n="r7">本机硬件指纹加密 API 保险箱 &amp; 可视化风控参数热更新面板</td><td class="mk-no">—</td><td class="mk-yes">✓</td><td class="mk-yes col-hot">✓</td><td class="mk-yes">✓</td></tr>
+          <tr><td data-i18n="r8">Windows .exe 托盘一键包 + 双语 PDF 运维手册 + 48h 邮件支持</td><td class="mk-no">—</td><td class="mk-yes">✓</td><td class="mk-yes col-hot">✓</td><td class="mk-yes">✓</td></tr>
+          <tr><td data-i18n="r9">自动 AI 新闻催化 VETO、15m 异动归因引擎与 FOMC / 财报 ±24h 实时源</td><td class="mk-no">—</td><td class="mk-no">—</td><td class="mk-yes col-hot">✓</td><td class="mk-yes">✓</td></tr>
+          <tr><td data-i18n="r10">Linux systemd 7×24 自愈守护套件（心跳 / 磁盘 / SQLite WAL）+ 私有 Bot</td><td class="mk-note" data-i18n="r10_o">基础提醒脚本</td><td class="mk-no">—</td><td class="mk-yes col-hot">✓</td><td class="mk-yes">✓</td></tr>
+          <tr><td data-i18n="r11">白标去品牌（品牌名 / Logo / 页脚）&amp; 1 对 1 远程 VPS 部署接入指导</td><td class="mk-no">—</td><td class="mk-no">—</td><td class="mk-no col-hot">—</td><td class="mk-yes">✓</td></tr>
         </tbody>
       </table>
+    </div>
+  </section>
+
+  <!-- 6. Concise Technical & Security FAQ -->
+  <section class="section-block" id="faq">
+    <div class="sec-head">
+      <div>
+        <h2 data-i18n="faq_title">常见技术与安全问题</h2>
+        <p data-i18n="faq_sub">关于风控边界定位、shadow 零风险试运行、开源 vs 商业版差异与授权交付的直白回答。</p>
+      </div>
+      <span class="sec-meta">FAQ</span>
+    </div>
+
+    <div class="faq-grid">
+      <article class="faq-item">
+        <h3 data-i18n="fq1">Atlas 会替我自动下单或售卖交易策略吗？</h3>
+        <p data-i18n="fa1">不会。Atlas 是严格的本地交易前风控门禁与多资产只读观测终端，不售卖交易策略、不承诺任何收益，也绝不索取交易所的下单或提现权限。策略与执行权永远留在你自己的独立进程中。</p>
+      </article>
+      <article class="faq-item">
+        <h3 data-i18n="fq2">如何零风险接入我现有的 Freqtrade / CCXT / AI 策略？</h3>
+        <p data-i18n="fa2">在 v1.4 中，先将模式设为 shadow（影子模式）并引入 AtlasGuardMixin 或 1 行 @atlas_guard 装饰器。影子模式会完整记录「本应拦截」的违规明细与 /metrics 统计但绝不中断下单；观察数日确认无误后一键切换 enforce 即可。</p>
+      </article>
+      <article class="faq-item">
+        <h3 data-i18n="fq3">核心 7 层门禁都已经 MIT 开源了，Pro / Macro 商业版解决什么痛点？</h3>
+        <p data-i18n="fa3">开源版让你零门槛审查并跑通核心风控门禁与 V5.0 前端；Pro ($199) 提供开箱即用的币安只读实盘采集、硬件指纹加密保险箱、实时资金曲线与 Windows .exe 托盘包；Macro ($349) 进一步交付全自动 AI 新闻催化 VETO、15m 异动归因、FOMC/财报源与 Linux systemd 7×24 自愈看门狗套件，省去数周数据与运维搭建成本。</p>
+      </article>
+      <article class="faq-item">
+        <h3 data-i18n="fq4">防篡改 SHA-256 审计日志和 Prometheus /metrics 有什么用？</h3>
+        <p data-i18n="fa4">每次门禁决策都会写入带单调序号与前序哈希的 JSONL 凭证，运行 verify_audit 可秒级验证日志是否被事后篡改；/metrics 原生暴露请求量、拒单原因分布与延迟直方图，可直接接入 Grafana 监控大盘。</p>
+      </article>
+      <article class="faq-item">
+        <h3 data-i18n="fq5">需要把交易所 API 密钥上传到任何云端服务器吗？</h3>
+        <p data-i18n="fa5">完全不需要。Atlas 100% 运行在你的 Windows 电脑、Mac 或私有 Linux VPS 上，零云端托管。商业版仅需只读 API 权限，本机硬件指纹加密落盘且前端永不回显。</p>
+      </article>
+      <article class="faq-item">
+        <h3 data-i18n="fq6">购买商业版后如何交付？支持哪些支付方式？</h3>
+        <p data-i18n="fa6">支持 USDT（Arbitrum One / BEP20 / ERC20）7×24 链上核验并邮件交付 v1.4 完整商业包、双语 PDF 部署手册与 RSA-2048 双设备授权码；弹窗内同时预留 Creem（支付宝 / 国际银行卡）通道。</p>
+      </article>
     </div>
   </section>
 </main>
@@ -240,265 +449,61 @@
 <div class="ck-mask" id="ck-mask" role="dialog" aria-modal="true" aria-labelledby="ck-title">
   <div class="ck-modal">
     <div class="ck-head">
-      <h3 id="ck-title" data-i18n="ck_title">获取正版自托管授权</h3>
+      <h3 id="ck-title" data-i18n="ck_title">获取正版自托管授权（v1.4 · V5.0）</h3>
       <button type="button" class="ck-close" id="ck-close" aria-label="Close">×</button>
     </div>
     <div class="ck-summary">
-      <b id="ck-tier-name">Macro 宏观情报版</b>
-      <span id="ck-tier-price">$349 USDT</span>
+      <b id="ck-tier-name">Macro 无人值守完整版</b>
+      <span id="ck-tier-price">$349 USD</span>
     </div>
-    <div class="ck-block">
-      <div class="ck-lbl" data-i18n="ck_s1">步骤 1 · USDT 链上直付（独立 Web3 收款钱包）</div>
-      <div class="ck-net" data-i18n="ck_net">支持网络：Arbitrum One / BNB Smart Chain (BEP20) / Ethereum (ERC20) · 仅转 USDT</div>
-      <div class="ck-code-row">
-        <div class="ck-code" id="ck-usdt-addr" translate="no">0x0EE6Ce78e3f0e99b455D8050CC3a66D3C96e2ABB</div>
-        <button type="button" class="ck-copy" id="ck-copy-addr" data-i18n="ck_copy">复制</button>
+
+    <div class="ck-tabs" role="tablist">
+      <button type="button" class="ck-tab active" data-ck-tab="usdt" data-i18n="ck_tab_usdt">USDT 链上直付（7×24 自动发卡）</button>
+      <button type="button" class="ck-tab" data-ck-tab="creem" data-i18n="ck_tab_creem">支付宝 / 银行卡（Creem 预留通道）</button>
+    </div>
+
+    <div class="ck-pane active" id="ck-pane-usdt">
+      <div class="ck-block">
+        <div class="ck-lbl" data-i18n="ck_s1">步骤 1 · USDT 链上直付（独立 Web3 收款钱包）</div>
+        <div class="ck-net" data-i18n="ck_net">支持网络：Arbitrum One / BNB Smart Chain (BEP20) / Ethereum (ERC20) · 仅转 USDT</div>
+        <div class="ck-code-row">
+          <div class="ck-code" id="ck-usdt-addr" translate="no">0x0EE6Ce78e3f0e99b455D8050CC3a66D3C96e2ABB</div>
+          <button type="button" class="ck-copy" id="ck-copy-addr" data-i18n="ck_copy">复制</button>
+        </div>
+      </div>
+      <div class="ck-block">
+        <div class="ck-lbl" data-i18n="ck_s2">步骤 2 · 发送交易哈希 (TxID) 自动交付安装包与激活码</div>
+        <div class="ck-code-row">
+          <div class="ck-code" id="ck-email-addr" translate="no">cezzv0816@gmail.com</div>
+          <button type="button" class="ck-copy" id="ck-copy-email" data-i18n="ck_copy">复制</button>
+        </div>
+        <p class="ck-note" data-i18n="ck_note">转账后将「版本 + 交易哈希 (TxID) + 可选本机指纹」发至上方邮箱，核验到账后发送 v1.4 完整商业包（国内夸克网盘 + 全球 Google Drive）+ RSA-2048 双设备激活码 + 双语 PDF 手册。</p>
+      </div>
+      <div class="ck-actions">
+        <a class="btn-primary full" id="ck-mailto" href="mailto:cezzv0816@gmail.com" data-i18n="ck_mailto">一键打开邮件发送凭证 →</a>
       </div>
     </div>
-    <div class="ck-block">
-      <div class="ck-lbl" data-i18n="ck_s2">步骤 2 · 发送交易哈希 (TxID) 获取安装包与激活码</div>
-      <div class="ck-code-row">
-        <div class="ck-code" id="ck-email-addr" translate="no">cezzv0816@gmail.com</div>
-        <button type="button" class="ck-copy" id="ck-copy-email" data-i18n="ck_copy">复制</button>
+
+    <div class="ck-pane" id="ck-pane-creem">
+      <div class="ck-block">
+        <span class="ck-creem-pill">CREEM · ALIPAY / VISA / MASTERCARD</span>
+        <p class="ck-note ck-note-top" id="ck-creem-desc"></p>
       </div>
-      <p class="ck-note" data-i18n="ck_note">转账后将「版本 + 交易哈希 (TxID) + 可选本机指纹」发至上方邮箱，确认到账后立刻交付商业完整包 + RSA-2048 双设备授权码 + 中英双语 PDF 手册。</p>
+      <div class="ck-actions" id="ck-creem-actions"></div>
     </div>
-    <div class="ck-actions">
-      <a class="btn-primary full" id="ck-mailto" href="mailto:cezzv0816@gmail.com" data-i18n="ck_mailto">一键打开邮件发送凭证 →</a>
-    </div>
+
     <div class="ck-toast" id="ck-toast"></div>
   </div>
 </div>
 
 <footer class="site-footer">
-  <p data-i18n-html="disclaimer"><strong>免责声明：</strong>本工具仅用于行情数据可视化与风控辅助观测，不构成任何投资或财务建议。所有交易行为均由用户自有账户执行，风险自担。</p>
-  <small translate="no">© 2026 Atlas Quant Console · Self-Hosted Market Intelligence &amp; Risk Visualization</small>
+  <div class="footer-inner">
+    <p data-i18n-html="disclaimer"><strong>免责声明：</strong>本软件仅用于本地交易前风控参数校验、行情可视化与只读运维观测，不构成任何投资、财务或交易建议，亦不保证任何策略盈利。所有实盘操作均由用户自有账户与自有代码独立执行，风险自担。</p>
+    <p data-i18n-html="official_notice"><strong>官方唯一声明：</strong>本项目官方唯一地址为 <code>github.com/cezzv0816-max/atlas-risk-cockpit</code> 与 <code>cezzv0816-max.github.io/atlas-risk-cockpit</code>，与任何第三方喊单或代操网站无关。</p>
+    <small translate="no">© 2026 Atlas Risk Cockpit · Self-Hosted Pre-Trade Risk Gate &amp; Market Intelligence</small>
+  </div>
 </footer>
 
-<script>
-(function () {
-  var DICT = {
-    zh: {
-      title: 'Atlas 量化风控终端 — 私有化多资产情报与风控观测中枢',
-      brand_sub: '量化终端',
-      nav_feat: '核心能力', nav_prev: '实机预览', nav_price: '授权方案', nav_demo: '在线体验 →',
-      hero_pill: '私有化自托管 · 零云端托管风险 · 机构级风控可视化',
-      hero_h1: '告别情绪化盯盘<br />构建你的私有量化风控中枢',
-      hero_sub: '<strong>宏观门禁 · 结构止损 · 自由扩展多资产合约池</strong><br />将加密、美股、贵金属与大宗商品行情统一纳入本地观测台，只读 API 密钥经硬件指纹加密落盘，真正做到数据自主、纪律先行。',
-      cta_demo: '立即进入在线体验 →', cta_price: '查看买断授权方案',
-      m1: '自由扩展合约池 · 跨资产全市场',
-      m2: '宏观事件黑窗与结构止损全天候巡检',
-      m3: '私有化本地运行 · 壁纸与主题自由定制',
-      kicker_prev: '实机界面展示', kicker_feat: '核心架构能力', kicker_price: '自托管授权方案',
-      wp_pill: '支持自由更换任意壁纸与极简主题',
-      wp_desc: '以下为默认主题实机画面（点击可放大高清细节）；部署后可一键替换为任意个人图片、动态视频或纯黑机构风背景。',
-      zoom_tip: '点击放大',
-      p1_lbl: '01 · 全息空间入口（壁纸可自由更换）',
-      p1_desc: '一屏总览全市场态势、持仓状态、新闻催化门禁、财报日程与主机负载遥测。',
-      p2_lbl: '02 · 多资产风险主控制台（壁纸可自由更换）',
-      p2_desc: '实时多周期 K 线、4h EMA200 顺势门禁、大盘基准对照、FOMC 宏观看门狗与纯比例复盘舱。',
-      tr1_t: '密钥绝不离开你的设备',
-      tr1_d: '全栈运行于你自己的电脑或私有 VPS，API 密钥以本机硬件指纹加密存储且永不回显，彻底杜绝第三方 SaaS 泄露风险。',
-      tr2_t: '合约池按需自由增删',
-      tr2_d: '内置主流跨资产默认配置，更支持通过配置文件自由添加任意币安永续合约或自定义数据源标的，不受固定数量限制。',
-      tr3_t: '壁纸与视觉风格随心切换',
-      tr3_d: '不喜欢默认壁纸？支持零代码替换入口与控制台背景图、动态视频或极简纯黑模式，打造专属于你的交易驾驶舱。',
-      feat_title: '为严格风控与长期一致性而生',
-      f1_t: '4h EMA200 顺势与缠绕震荡识别', f1_d: '自动识别市场是否处于均线缠绕期，量化距触发带比例与逆势拦截状态，帮你过滤低胜率震荡磨损。',
-      f2_t: '纯比例资金曲线与策略硬指标', f2_d: '聚焦累计收益率 %、最大回撤、胜率、盈亏比、盈利因子与手续费损耗，屏蔽绝对金额干扰并保护隐私。',
-      f3_t: '预期管理复盘与新闻归因', f3_d: '清晰区分「试错成本」与「单边捕获」，并将历史平仓记录与当时的宏观/新闻催化精准关联复盘。',
-      f4_t: 'FOMC 黑窗与财报 ±24h 避险门禁', f4_d: '内置美联储议息会前风控黑窗、财报窗口倒计时，以及 Telegram / Discord 私有情报推送机器人。',
-      f5_t: '本地硬件加密 API 保险箱', f5_d: '只读接入币安期货、AI 催化模型与新闻源接口；密钥经本机指纹加密落盘，前端只写不回显。',
-      f6_t: '壁纸自由更换 & 开放 JSON 适配器', f6_d: '入口与控制台壁纸均可自由替换；同时提供标准只读 JSON 协议，几分钟即可接入你自己的量化脚本。',
-      price_title: '一次买断 · 私有化自托管授权',
-      price_sub: '无高额月付云端订阅费，永久运行在自己的设备上；含首年全部更新（次年按需自愿续费）。',
-      one_time: ' 买断',
-      t0_tag: '开源体验', t0_name: '情报机器人 & 开源前端', t0_unit: ' / 免费开源',
-      t0_1: 'GitHub 开源前端界面 + 标准 JSON 适配器', t0_2: 'TG / Discord 基础宏观提醒脚本', t0_3: '壁纸与基础前端样式可自由替换',
-      t0_n1: '不含币安实盘采集与加密 API 保险箱', t0_n2: '不含策略硬指标、纯比例曲线与风控门禁', t0_btn: '体验 Demo / 开源版',
-      t1_tag: '个人交易者', t1_name: 'Pro 专业终端', t1_ren: '含首年更新 · 次年可选 $69/年',
-      t1_1: 'Docker + Windows / macOS 一键启动包', t1_2: '币安只读实盘接入 + 策略硬指标 + 纯比例曲线', t1_3: '加密 API 保险箱 + 壁纸自由更换 + 2 设备授权',
-      t1_n1: '不含新闻催化避雷、FOMC/财报自动风控引擎', t1_n2: '不含私有情报机器人与均线缠绕状态引擎', t1_btn: '获取 Pro 授权 ($199)',
-      t2_tag: '最受欢迎', t2_name: 'Macro 宏观情报版', t2_ren: '含首年更新 · 次年可选 $99/年',
-      t2_1: '包含 Pro 专业终端全部功能', t2_2: '新闻催化门禁 + FOMC 与财报风控引擎', t2_3: '私有自托管 TG / Discord 实时情报机器人', t2_4: '均线缠绕状态引擎 & 多账户只读视图',
-      t2_n1: '不含白标去品牌定制与 1 对 1 远程部署', t2_btn: '获取 Macro 完整版 ($349)',
-      t3_tag: '机构 / KOL', t3_name: 'White-Label 白标版', t3_ren: '含首年更新 · 次年可选 $199/年',
-      t3_1: '包含 Macro 宏观情报版全部功能', t3_2: '专属品牌名、Logo、壁纸主题与页脚定制', t3_3: '完整私有化集群部署手册', t3_4: '1 对 1 远程部署辅导', t3_btn: '获取白标定制版 ($999)',
-      delivery_note: '支持 USDT / 国际银行卡 24 小时自动发卡交付：RSA-2048 硬件绑定激活码 + 中英双语 PDF 部署手册 + Docker / 本地一键包。',
-      cmp_title: '各版本功能差异一览表（清晰标注含与不含）',
-      cmp_sub: '✓ 表示包含该功能，✕ 表示该版本不提供此能力，按需选择即可。',
-      cmp_col0: '功能模块', cmp_col1: '开源版 ($0)', cmp_col2: 'Pro ($199)', cmp_col3: 'Macro ($349)', cmp_col4: 'White-Label ($999)',
-      r1: '空间入口 + 主控制台前端 UI & 标准 JSON 适配器',
-      r2: '自由更换图片 / 视频 / 极简纯黑壁纸',
-      r3: '币安期货只读实盘接入（余额 / 持仓 / 止损实时同步）',
-      r4: '本地硬件指纹加密 API 保险箱 & 风控参数面板',
-      r5: '自由扩展合约池 + 策略硬指标 + 纯比例资金曲线复盘',
-      r6: 'Docker & Windows / macOS 一键启动包 + 双语 PDF 手册',
-      r7: '新闻催化避雷门禁 + FOMC 黑窗 & 财报 ±24h 风控引擎',
-      r8: '私有托管 TG / Discord 实时情报机器人', r8_o: '仅基础脚本',
-      r9: '4h EMA200 均线缠绕状态引擎 & 多账户只读聚合',
-      r10: '白标去品牌（定制品牌名 / Logo / 页脚）& 1 对 1 远程部署',
-      ck_title: '获取正版自托管授权',
-      ck_s1: '步骤 1 · USDT 链上直付（独立 Web3 收款钱包）',
-      ck_net: '支持网络：Arbitrum One / BNB Smart Chain (BEP20) / Ethereum (ERC20) · 仅转 USDT',
-      ck_s2: '步骤 2 · 发送交易哈希 (TxID) 获取安装包与激活码',
-      ck_copy: '复制',
-      ck_note: '转账后将「版本 + 交易哈希 (TxID) + 可选本机指纹」发至上方邮箱，确认到账后立刻交付商业完整包 + RSA-2048 双设备授权码 + 中英双语 PDF 手册。',
-      ck_mailto: '一键打开邮件发送凭证 →',
-      ck_copied_addr: '已复制 USDT 收款地址，请确认使用 Arbitrum / BEP20 / ERC20 网络',
-      ck_copied_email: '已复制联系邮箱 cezzv0816@gmail.com',
-      disclaimer: '<strong>免责声明：</strong>本工具仅用于行情数据可视化与风控辅助观测，不构成任何投资或财务建议。所有交易行为均由用户自有账户执行，风险自担。'
-    },
-    en: {
-      title: 'Atlas Quant Console — Private Multi-Asset Intelligence & Risk Cockpit',
-      brand_sub: 'QUANT',
-      nav_feat: 'Capabilities', nav_prev: 'Live Preview', nav_price: 'Licensing', nav_demo: 'Interactive Demo →',
-      hero_pill: 'SELF-HOSTED · ZERO CLOUD CUSTODY · INSTITUTIONAL RISK TELEMETRY',
-      hero_h1: 'Trade with Discipline<br />Your Private Quant Risk Cockpit',
-      hero_sub: '<strong>Macro Gates · Structure Stops · Expandable Multi-Asset Watchlist</strong><br />Unify crypto, equities, metals, and energy inside your own private console — with hardware-encrypted read-only API keys that never leave your machine.',
-      cta_demo: 'Launch Interactive Demo →', cta_price: 'View One-Time Licenses',
-      m1: 'Expandable Watchlist · Crypto, Equities, Metals & Energy',
-      m2: '24/7 Macro Blackout Gates & Structure-Stop Telemetry',
-      m3: '100% Self-Hosted · Custom Wallpapers & Minimal Themes',
-      kicker_prev: 'LIVE INTERFACE SHOWCASE', kicker_feat: 'CORE ARCHITECTURE', kicker_price: 'SELF-HOSTED LICENSING',
-      wp_pill: 'Custom Photo / Video / Minimal Dark Wallpapers',
-      wp_desc: 'Default theme shown below (click any screen to zoom) — swap in your own image, video loop, or clean minimal obsidian backdrop in seconds.',
-      zoom_tip: 'Click to zoom',
-      p1_lbl: '01 · SPATIAL COMMAND PORTAL (CUSTOMIZABLE WALLPAPER)',
-      p1_desc: 'Bird\'s-eye view of market regime, live exposure, catalyst gates, earnings schedule, and host telemetry.',
-      p2_lbl: '02 · MULTI-ASSET RISK CONSOLE (CUSTOMIZABLE WALLPAPER)',
-      p2_desc: 'Multi-timeframe candlesticks, 4h EMA200 regime filter, index benchmarks, FOMC watchdog, and percentage-only review.',
-      tr1_t: 'Keys Never Leave Your Machine',
-      tr1_d: 'Runs entirely on your desktop or private VPS. API credentials are encrypted with your local hardware fingerprint and never echoed back.',
-      tr2_t: 'Expand Your Watchlist Freely',
-      tr2_d: 'Ships with a curated cross-asset universe and lets you add or remove any Binance perpetual or custom feed via simple JSON config.',
-      tr3_t: 'Make the Cockpit Visually Yours',
-      tr3_d: 'Prefer a clean dark institutional desk or your own artwork? Replace portal and console wallpapers with any image or video in one step.',
-      feat_title: 'Built for Disciplined Risk Management',
-      f1_t: '4h EMA200 Regime & Entanglement Monitor', f1_d: 'Automatically detects sideways chop and displays trigger gaps and counter-trend blocks so you skip low-quality whipsaws.',
-      f2_t: 'Strategy Hard Metrics & % Equity Curve', f2_d: 'Track cumulative return %, max drawdown, win rate, payoff ratio, profit factor, and fee drag — zero raw dollar clutter.',
-      f3_t: 'Expectation-Managed Trade Review', f3_d: 'Separates Trial Cost stop-outs from Trend Captured waves alongside matched historical macro & news catalysts.',
-      f4_t: 'Macro, FOMC & Earnings Risk Gates', f4_d: 'Dedicated ±24h earnings protection, configurable pre-FOMC blackout windows, and private Telegram/Discord intel alerts.',
-      f5_t: 'Encrypted Write-Only API Vault', f5_d: 'Connect read-only Binance, AI, News, and Notification APIs privately. Keys are hardware-encrypted at rest and never echoed back.',
-      f6_t: 'Swappable Wallpapers & Open JSON Adapter', f6_d: 'Replace portal and console backgrounds with any image, video, or minimal dark theme — plus plug in your own Python scripts via JSON v1.',
-      price_title: 'Simple, One-Time Self-Hosted Pricing',
-      price_sub: 'No heavy monthly cloud SaaS fees. Own your deployment privately with 1 year of updates included (optional annual renewal).',
-      one_time: ' one-time',
-      t0_tag: 'LEAD MAGNET', t0_name: 'Intel Bot & Open UI', t0_unit: ' / open-source',
-      t0_1: 'GitHub open-source Frontend UI + JSON Adapter', t0_2: 'Basic TG / Discord Macro Alert Script', t0_3: 'Swappable Wallpapers & Base Styling',
-      t0_n1: 'No live Binance collector or encrypted API Vault', t0_n2: 'No hard metrics, % equity curve, or risk gates', t0_btn: 'Try Demo / GitHub',
-      t1_tag: 'PERSONAL', t1_name: 'Pro Terminal', t1_ren: '1st year updates included · optional $69/yr',
-      t1_1: 'Docker + Windows / macOS 1-click launcher', t1_2: 'Live Binance Read-Only + Hard Metrics + % Curve', t1_3: 'Encrypted Vault + Custom Wallpapers + 2 Devices',
-      t1_n1: 'No News Catalyst Gate or FOMC / Earnings Engine', t1_n2: 'No private Intel Bot or Entanglement Engine', t1_btn: 'Buy Pro License ($199)',
-      t2_tag: 'MOST POPULAR', t2_name: 'Macro Intelligence', t2_ren: '1st year updates included · optional $99/yr',
-      t2_1: 'Everything in Pro Terminal', t2_2: 'News Catalyst Gate + FOMC & Earnings Risk Engine', t2_3: 'Self-Hosted Private TG / Discord Intel Bot', t2_4: 'Market Entanglement Engine & Multi-Account View',
-      t2_n1: 'No White-Label rebranding or 1-on-1 setup', t2_btn: 'Get Macro Intelligence ($349)',
-      t3_tag: 'AGENCY / KOL', t3_name: 'White-Label Edition', t3_ren: '1st year updates included · optional $199/yr',
-      t3_1: 'Everything in Macro Intelligence', t3_2: 'Custom Brand Name, Logo, Wallpapers & Footer', t3_3: 'Full Private Deployment Playbook', t3_4: '1-on-1 Guided Setup Session', t3_btn: 'Get White-Label ($999)',
-      delivery_note: 'Instant 24/7 automated delivery (USDT / Card): RSA-2048 Hardware-Bound License Key + Bilingual PDF Setup Guide + Docker / Local Bundle.',
-      cmp_title: 'Edition Comparison Matrix (Included vs. Not Included)',
-      cmp_sub: '✓ Included in edition · ✕ Not included — pick the tier that matches your workflow.',
-      cmp_col0: 'Capability', cmp_col1: 'Open ($0)', cmp_col2: 'Pro ($199)', cmp_col3: 'Macro ($349)', cmp_col4: 'White-Label ($999)',
-      r1: 'Spatial Portal + Risk Console UI & Open JSON Adapter v1',
-      r2: 'Custom Photo / Video / Minimal Dark Wallpapers',
-      r3: 'Live Read-Only Binance Futures Collector (Positions & Stops)',
-      r4: 'Hardware-Encrypted API Vault & Live Risk Parameter Panel',
-      r5: 'Expandable Watchlist + Hard Metrics + % Equity Curve Review',
-      r6: 'Docker + Windows / macOS 1-Click Launcher + Bilingual PDF Guide',
-      r7: 'News Catalyst Veto Gate + FOMC Blackout & ±24h Earnings Engine',
-      r8: 'Private Self-Hosted TG / Discord Real-Time Intel Bot', r8_o: 'Basic script',
-      r9: '4h EMA200 Entanglement Engine & Multi-Account Read-Only View',
-      r10: 'White-Label Rebranding (Logo/Name/Footer) & 1-on-1 Setup',
-      ck_title: 'Purchase Self-Hosted License',
-      ck_s1: 'Step 1 · Pay via USDT (Dedicated Web3 Wallet)',
-      ck_net: 'Networks: Arbitrum One / BNB Smart Chain (BEP20) / Ethereum (ERC20) · USDT Only',
-      ck_s2: 'Step 2 · Email Your TxID for Instant Delivery',
-      ck_copy: 'Copy',
-      ck_note: 'Send your selected edition + TxID (+ optional Machine ID) to the email above. Upon confirmation you receive the commercial bundle + RSA-2048 license key (2 devices) + bilingual PDF guide.',
-      ck_mailto: 'Open Pre-Filled Email →',
-      ck_copied_addr: 'USDT address copied — please send on Arbitrum / BEP20 / ERC20',
-      ck_copied_email: 'Email copied: cezzv0816@gmail.com',
-      disclaimer: '<strong>Disclaimer:</strong> This tool is for informational and data visualization purposes only. It does not constitute financial advice. All trades are executed by the user\'s own API. Trade at your own risk.'
-    }
-  };
-
-  var curLang = 'zh';
-  function applyLang(lang) {
-    curLang = lang === 'en' ? 'en' : 'zh';
-    var d = DICT[curLang] || DICT.zh;
-    document.documentElement.lang = curLang === 'en' ? 'en' : 'zh-CN';
-    document.title = d.title;
-    document.querySelectorAll('[data-i18n]').forEach(function (el) {
-      var k = el.getAttribute('data-i18n');
-      if (d[k] != null) el.textContent = d[k];
-    });
-    document.querySelectorAll('[data-i18n-html]').forEach(function (el) {
-      var k = el.getAttribute('data-i18n-html');
-      if (d[k] != null) el.innerHTML = d[k];
-    });
-    document.querySelectorAll('.lang-btn').forEach(function (b) {
-      b.classList.toggle('active', b.getAttribute('data-lang') === curLang);
-    });
-    try { localStorage.setItem('atlas_landing_lang', curLang); } catch (e) {}
-  }
-
-  document.querySelectorAll('.lang-btn').forEach(function (b) {
-    b.addEventListener('click', function () { applyLang(b.getAttribute('data-lang')); });
-  });
-
-  var lb = document.getElementById('lb-mask'), lbImg = document.getElementById('lb-img');
-  document.querySelectorAll('[data-zoom]').forEach(function (el) {
-    el.addEventListener('click', function () {
-      lbImg.src = el.getAttribute('data-zoom');
-      lb.classList.add('open');
-    });
-  });
-  lb.addEventListener('click', function () { lb.classList.remove('open'); });
-
-  var TIERS = {
-    pro: { zh: 'Pro 专业终端', en: 'Pro Terminal', price: '$199 USDT' },
-    macro: { zh: 'Macro 宏观情报版', en: 'Macro Intelligence', price: '$349 USDT' },
-    whitelabel: { zh: 'White-Label 白标版', en: 'White-Label Edition', price: '$999 USDT' }
-  };
-  var ckMask = document.getElementById('ck-mask');
-  var ckToast = document.getElementById('ck-toast');
-  function openCheckout(tierKey) {
-    var t = TIERS[tierKey] || TIERS.macro;
-    var name = curLang === 'en' ? t.en : t.zh;
-    document.getElementById('ck-tier-name').textContent = name;
-    document.getElementById('ck-tier-price').textContent = t.price;
-    var subj = encodeURIComponent('[Atlas Quant License] ' + t.en + ' (' + t.price + ')');
-    var body = encodeURIComponent(
-      curLang === 'en'
-        ? 'Edition: ' + t.en + ' (' + t.price + ')\nNetwork (Arbitrum / BEP20 / ERC20): \nTxID: \nMachine ID (optional): \n'
-        : '购买版本：' + t.zh + '（' + t.price + '）\n转账网络（Arbitrum / BEP20 / ERC20）：\n交易哈希 (TxID)：\n本机硬件指纹（可选）：\n'
-    );
-    document.getElementById('ck-mailto').href = 'mailto:cezzv0816@gmail.com?subject=' + subj + '&body=' + body;
-    ckToast.textContent = '';
-    ckMask.classList.add('open');
-  }
-  document.querySelectorAll('[data-checkout-tier]').forEach(function (btn) {
-    btn.addEventListener('click', function (ev) {
-      ev.preventDefault();
-      openCheckout(btn.getAttribute('data-checkout-tier'));
-    });
-  });
-  document.getElementById('ck-close').addEventListener('click', function () { ckMask.classList.remove('open'); });
-  ckMask.addEventListener('click', function (ev) { if (ev.target === ckMask) ckMask.classList.remove('open'); });
-  document.getElementById('ck-copy-addr').addEventListener('click', function () {
-    if (navigator.clipboard) navigator.clipboard.writeText('0x0EE6Ce78e3f0e99b455D8050CC3a66D3C96e2ABB');
-    ckToast.textContent = (DICT[curLang] || DICT.zh).ck_copied_addr;
-  });
-  document.getElementById('ck-copy-email').addEventListener('click', function () {
-    if (navigator.clipboard) navigator.clipboard.writeText('cezzv0816@gmail.com');
-    ckToast.textContent = (DICT[curLang] || DICT.zh).ck_copied_email;
-  });
-
-  var saved = null;
-  try { saved = localStorage.getItem('atlas_landing_lang'); } catch (e) {}
-  var init = saved || ((navigator.language || '').toLowerCase().indexOf('zh') === 0 ? 'zh' : 'en');
-  applyLang(init);
-})();
-</script>
+<script src="/landing.js?v=5.0.0" defer></script>
 </body>
 </html>

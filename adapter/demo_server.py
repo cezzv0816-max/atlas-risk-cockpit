@@ -36,12 +36,17 @@ DEMO_PAIRS = [
     ('BZ/USDT:USDT', 74.8, 75.4, 'EMA200_BLOCKED'),
     ('NATGAS/USDT:USDT', 3.42, 3.38, 'COOLING'),
     ('NVDA/USDT:USDT', 142.6, 138.4, 'WATCH_LONG'),
+    ('AVGO/USDT:USDT', 228.4, 214.0, 'WATCH_LONG'),
     ('AMD/USDT:USDT', 146.2, 148.0, 'COOLING'),
     ('MU/USDT:USDT', 108.4, 111.2, 'WATCH_SHORT'),
     ('SKHY/USDT:USDT', 136.0, 134.5, 'COOLING'),
     ('SNDK/USDT:USDT', 88.5, 96.0, 'WATCH_SHORT'),
     ('INTC/USDT:USDT', 24.8, 25.1, 'COOLING'),
     ('MRVL/USDT:USDT', 112.4, 109.8, 'HOLDING'),
+    ('CRWV/USDT:USDT', 68.4, 64.2, 'WATCH_LONG'),
+    ('NBIS/USDT:USDT', 84.88, 88.40, 'WATCH_SHORT'),
+    ('ORCL/USDT:USDT', 176.5, 171.2, 'COOLING'),
+    ('MINIMAX/USDT:USDT', 42.6, 40.8, 'COOLING'),
     ('AAPL/USDT:USDT', 238.5, 232.0, 'WATCH_LONG'),
     ('GOOGL/USDT:USDT', 184.2, 181.5, 'COOLING'),
     ('AMZN/USDT:USDT', 224.8, 226.0, 'HOLDING'),
@@ -51,9 +56,199 @@ DEMO_PAIRS = [
     ('TEM/USDT:USDT', 54.6, 55.2, 'COOLING'),
     ('MSTR/USDT:USDT', 385.0, 390.0, 'COOLING'),
     ('TENCENT/USDT:USDT', 54.2, 53.8, 'COOLING'),
-    ('QQQ/USDT:USDT', 524.0, 521.0, 'STANDBY'),
-    ('SPY/USDT:USDT', 606.0, 602.0, 'STANDBY'),
+    ('QQQ/USDT:USDT', 524.0, 506.8, 'STANDBY'),
+    ('SPY/USDT:USDT', 606.0, 588.5, 'STANDBY'),
 ]
+
+DEMO_CLUSTER_META = {
+    'BTC': ('crypto', 1.15, 1.0), 'ETH': ('crypto', 1.28, 1.0), 'SOL': ('crypto', 1.42, 1.0), 'MSTR': ('crypto', 1.75, 0.75),
+    'CL': ('energy', 0.48, 1.0), 'BZ': ('energy', 0.46, 1.0), 'NATGAS': ('energy', 0.55, 1.0),
+    'XAU': ('metals', 0.22, 1.0), 'XAG': ('metals', 0.44, 1.0),
+    'NVDA': ('ai_semis', 1.68, 0.75), 'AVGO': ('ai_semis', 1.54, 0.75), 'AMD': ('ai_semis', 1.62, 0.75),
+    'MU': ('ai_semis', 1.58, 0.75), 'MRVL': ('ai_semis', 1.49, 0.75), 'INTC': ('ai_semis', 1.18, 0.75),
+    'SNDK': ('ai_semis', 1.52, 0.75), 'SKHY': ('ai_semis', 1.44, 0.75),
+    'CRWV': ('ai_cloud', 1.88, 0.75), 'NBIS': ('ai_cloud', 2.18, 0.75), 'ORCL': ('ai_cloud', 1.16, 0.75), 'MINIMAX': ('ai_cloud', 1.72, 0.5),
+    'AAPL': ('megacap', 1.08, 0.75), 'AMZN': ('megacap', 1.24, 0.75), 'META': ('megacap', 1.32, 0.75), 'GOOGL': ('megacap', 1.14, 0.75),
+    'TSLA': ('high_beta', 1.92, 0.75), 'PLTR': ('high_beta', 1.84, 0.75),
+    'TEM': ('ai_frontier', 1.66, 0.5), 'TENCENT': ('ai_frontier', 0.96, 0.75),
+    'QQQ': ('index_bench', 1.0, 0.0), 'SPY': ('index_bench', 0.85, 0.0),
+}
+
+
+def _build_derivatives_payload() -> tuple[dict, dict]:
+    """Build 100% synthetic, desensitized 31-contract derivatives telemetry & anomaly radar."""
+    presets = {
+        'ETH': {
+            'top_position_ratio': 1.84, 'pos_ratio_change_4h_pct': 14.2,
+            'top_account_ratio': 1.52, 'acct_ratio_change_4h_pct': 8.4,
+            'oi_change_4h_pct': -6.8, 'funding_rate_pct': -0.042,
+            'gate_enforced': True, 'short_gate_reason': 'CRYPTO_FUNDING_CROWDED_SHORT_BLOCKED',
+            'anomaly_level': 'BLOCK', 'anomaly_score': 94, 'anomaly_tag': '负费拥挤·拦空',
+            'anomaly_detail': '8h 资金费率 -0.042% 且 4h OI 骤降 -6.8%，空头拥挤触发加密硬门禁拦空',
+            'flags': ['CRYPTO_GATE', 'NEG_FUNDING', 'OI_FLUSH'],
+        },
+        'BTC': {
+            'top_position_ratio': 1.62, 'pos_ratio_change_4h_pct': 8.5,
+            'top_account_ratio': 1.38, 'acct_ratio_change_4h_pct': 4.1,
+            'oi_change_4h_pct': 5.4, 'funding_rate_pct': 0.036,
+            'gate_enforced': True, 'anomaly_level': 'WARN', 'anomaly_score': 78,
+            'anomaly_tag': '费率偏热 · OI增仓',
+            'anomaly_detail': '资金费率升至 +0.036%（年化 +39%），4h 持仓量同步增加 +5.4%',
+            'flags': ['HIGH_FUNDING', 'OI_SURGE'],
+        },
+        'SOL': {
+            'top_position_ratio': 2.08, 'pos_ratio_change_4h_pct': 12.4,
+            'top_account_ratio': 1.74, 'acct_ratio_change_4h_pct': 9.2,
+            'oi_change_4h_pct': 7.1, 'funding_rate_pct': 0.022,
+            'gate_enforced': True, 'anomaly_level': 'WARN', 'anomaly_score': 74,
+            'anomaly_tag': '大户多头聚集',
+            'anomaly_detail': '大户资金比达 2.08 (+12.4%/4h)，关注短线多头拥挤度',
+            'flags': ['CROWD_LONG', 'OI_SURGE'],
+        },
+        'NVDA': {
+            'top_position_ratio': 1.48, 'pos_ratio_change_4h_pct': 6.1,
+            'top_account_ratio': 1.29, 'acct_ratio_change_4h_pct': 3.4,
+            'oi_change_4h_pct': 6.3, 'funding_rate_pct': 0.018,
+            'gate_enforced': False, 'anomaly_level': 'WARN', 'anomaly_score': 66,
+            'anomaly_tag': 'OI 放量异动',
+            'anomaly_detail': '4h 合约持仓量放大 +6.3%，叠加半导体板块共振波动',
+            'flags': ['OI_SURGE', 'WATCH_WHALE'],
+        },
+        'NBIS': {
+            'top_position_ratio': 0.72, 'pos_ratio_change_4h_pct': -11.4,
+            'top_account_ratio': 0.84, 'acct_ratio_change_4h_pct': -6.2,
+            'oi_change_4h_pct': 9.2, 'funding_rate_pct': -0.026,
+            'gate_enforced': False, 'anomaly_level': 'WARN', 'anomaly_score': 69,
+            'anomaly_tag': '空头增仓 · 高波',
+            'anomaly_detail': '高 Beta 标的 4h OI 飙升 +9.2% 且资金比下探 0.72，门禁严控止损上限',
+            'flags': ['CROWD_SHORT', 'WATCH_OI', 'WATCH_FUNDING'],
+        },
+        'AAPL': {
+            'top_position_ratio': 1.76, 'pos_ratio_change_4h_pct': 9.4,
+            'top_account_ratio': 1.42, 'acct_ratio_change_4h_pct': 4.8,
+            'oi_change_4h_pct': 3.8, 'funding_rate_pct': 0.011,
+            'gate_enforced': False, 'anomaly_level': 'WATCH', 'anomaly_score': 52,
+            'anomaly_tag': '大户多头吸筹',
+            'anomaly_detail': '大户资金比 4h 抬升 +9.4%，与新闻催化利多 VETO 方向一致',
+            'flags': ['WATCH_WHALE'],
+        },
+        'XAU': {
+            'top_position_ratio': 1.54, 'pos_ratio_change_4h_pct': 4.3,
+            'top_account_ratio': 1.24, 'acct_ratio_change_4h_pct': 2.1,
+            'oi_change_4h_pct': 2.9, 'funding_rate_pct': 0.010,
+            'gate_enforced': False, 'anomaly_level': 'WATCH', 'anomaly_score': 44,
+            'anomaly_tag': '避险资金流入',
+            'anomaly_detail': '黄金期货多空资金比稳定在 1.54，OI 温和抬升',
+            'flags': ['WATCH_OI'],
+        },
+        'TSLA': {
+            'top_position_ratio': 1.31, 'pos_ratio_change_4h_pct': 5.2,
+            'top_account_ratio': 0.94, 'acct_ratio_change_4h_pct': -3.1,
+            'oi_change_4h_pct': 4.1, 'funding_rate_pct': 0.019,
+            'gate_enforced': False, 'anomaly_level': 'WATCH', 'anomaly_score': 48,
+            'anomaly_tag': '多空分歧放大',
+            'anomaly_detail': '大户资金偏多 (1.31) 但账户人数比回落 (0.94)',
+            'flags': ['WATCH_FUNDING', 'WATCH_WHALE'],
+        },
+    }
+    dmap = {}
+    anomalies = []
+    block_cnt = 0
+    warn_cnt = 0
+    watch_cnt = 0
+    for idx, (pair, _px, _ema, _stg) in enumerate(DEMO_PAIRS):
+        sym = pair.split('/')[0]
+        rng = random.Random(3100 + idx)
+        p = presets.get(sym)
+        if p:
+            row = dict(p)
+        else:
+            pos_r = round(rng.uniform(0.86, 1.38), 2)
+            acct_r = round(max(0.75, pos_r + rng.uniform(-0.18, 0.16)), 2)
+            fr = round(rng.uniform(-0.008, 0.012), 4)
+            oi4 = round(rng.uniform(-2.2, 2.6), 1)
+            row = {
+                'top_position_ratio': pos_r,
+                'pos_ratio_change_4h_pct': round(rng.uniform(-3.2, 3.6), 1),
+                'top_account_ratio': acct_r,
+                'acct_ratio_change_4h_pct': round(rng.uniform(-2.8, 3.0), 1),
+                'oi_change_4h_pct': oi4,
+                'funding_rate_pct': fr,
+                'gate_enforced': sym in ('BTC', 'ETH', 'SOL'),
+                'anomaly_level': 'NORMAL',
+                'anomaly_score': int(abs(oi4) * 5 + abs(fr) * 400),
+                'anomaly_tag': '均衡',
+                'anomaly_detail': '资金费率、持仓量与大户多空比均处于常态区间',
+                'flags': [],
+            }
+        row['pair'] = pair
+        row['symbol'] = sym
+        row['annual_funding_pct'] = round(float(row['funding_rate_pct']) * 3.0 * 365.0, 1)
+        dmap[pair] = row
+        lv = row['anomaly_level']
+        if lv == 'BLOCK':
+            block_cnt += 1
+            anomalies.append(row)
+        elif lv == 'WARN':
+            warn_cnt += 1
+            anomalies.append(row)
+        elif lv == 'WATCH':
+            watch_cnt += 1
+            anomalies.append(row)
+    anomalies.sort(key=lambda r: (-int(r.get('anomaly_score') or 0), r['symbol']))
+    radar = {
+        'total_pairs': len(dmap),
+        'block_count': block_cnt,
+        'warn_count': warn_cnt,
+        'watch_count': watch_cnt,
+        'anomalies': anomalies,
+    }
+    return dmap, radar
+
+
+def _build_portfolio_governance() -> dict:
+    """Build desensitized portfolio-level risk governance metadata (regime, beta caps, stability watch)."""
+    symbol_betas = {}
+    for pair, _px, _ema, _stg in DEMO_PAIRS:
+        sym = pair.split('/')[0]
+        cluster, beta, risk_u = DEMO_CLUSTER_META.get(sym, ('other', 1.1, 0.75))
+        beta_single_u = round(risk_u * beta, 2)
+        symbol_betas[pair] = {
+            'symbol': sym,
+            'cluster': cluster,
+            'beta': beta,
+            'risk_u': risk_u,
+            'beta_single_u': beta_single_u,
+            'beta_over_cap': beta_single_u > 2.0,
+        }
+    return {
+        'benchmark_regime': {
+            'symbol': 'QQQ',
+            'regime': 'BULL',
+            'close': 524.0,
+            'sma100': 506.8,
+            'distance_pct': 3.39,
+            'days_in_regime': 18,
+            'policy_summary': '顺势多头放行 · 逆势空单收紧',
+        },
+        'exposure_caps': {
+            'equity_slots_used': 2,
+            'equity_slots_max': 2,
+            'total_slots_used': 3,
+            'total_slots_max': 5,
+            'beta_cap_u': 2.0,
+            'directional_cap_u': 3.0,
+        },
+        'stability_watch': {
+            'overall_light': 'NORMAL',
+            'passed_lights': 3,
+            'total_lights': 3,
+            'sample_trades': 34,
+            'target_trades': 50,
+            'checks': ['胜率分布稳态', '回撤斜率合规', '滑点损耗受控'],
+        },
+        'symbol_betas': symbol_betas,
+    }
 
 
 def _make_bars(base_price: float, n: int = 96, step_min: int = 15, seed: int = 42) -> list[list[float]]:
@@ -166,12 +361,14 @@ def _build_status(pair_filter: str | None = None):
         ))
 
     total_n = len(DEMO_PAIRS)
+    deriv_map, deriv_radar = _build_derivatives_payload()
+    portfolio_gov = _build_portfolio_governance()
     payload = dict(
         schema='atlas_next_console_v1',
         captured_at=now_iso,
         mode='DEMO',
         display_only=True,
-        release={'release': 'atlas-risk-cockpit-v1.4', 'release_tag': 'v1.4-demo'},
+        release={'release': 'atlas-risk-cockpit-v1.4', 'release_tag': 'v1.4.0'},
         service={'ActiveState': 'active', 'SubState': 'running', 'MainPID': 'DEMO', 'NRestarts': 0},
         collection_timing={
             'total_ms': 420.0,
@@ -242,6 +439,9 @@ def _build_status(pair_filter: str | None = None):
         },
         market_series={'rows': ms_rows},
         analysis={'rows': an_rows},
+        crypto_derivatives=deriv_map,
+        derivatives_radar=deriv_radar,
+        portfolio_governance=portfolio_gov,
         holding_exit_policies={'XAU/USDT:USDT': 'net-postfill-structure-v1', 'BTC/USDT:USDT': 'native-quote-target-v1'},
     )
     return filter_workspace_status(payload, pair_filter)

@@ -1,0 +1,789 @@
+/* Atlas Risk Cockpit v1.4 (V5.0) — Strict-CSP External Landing Runtime
+   Zero inline scripts, zero inline style attributes, zero style.setProperty. */
+(function () {
+  'use strict';
+
+  var bodyEl = document.body;
+  var MEDIA_PREFIX = (bodyEl && bodyEl.getAttribute('data-media-prefix')) || '/media/';
+  var ASSET_VER = '?v=5.0.0';
+  var CREEM_LINKS = { pro: '', macro: '', whitelabel: '' };
+
+  var TIERS = {
+    pro: { zh: 'Pro Ops 专业版', en: 'Pro Ops Edition', price: '$199 USD', usdt: '$199 USDT' },
+    macro: { zh: 'Macro 无人值守完整版', en: 'Macro Unattended Edition', price: '$349 USD', usdt: '$349 USDT' },
+    whitelabel: { zh: 'White-Label 白标版', en: 'White-Label Edition', price: '$999 USD', usdt: '$999 USDT' }
+  };
+
+  var SHOT_ORDER = ['console', 'wallpaper', 'intel', 'gate', 'portal'];
+  var SHOTS = {
+    console: {
+      file: 'preview-console.png',
+      lblZh: '机构极简暗黑控制页', lblEn: 'Obsidian Institutional Desk',
+      zh: '31 合约衍生品脉冲条、TradingView 4.2.3 K 线、CSP 纯 SVG 大户多空仪、组合治理栏与 2×4 风险簇矩阵，按 M 键秒切壁纸。',
+      en: '31-contract Derivatives Pulse Bar, bundled TradingView 4.2.3 chart, CSP-safe SVG top-trader gauge, Portfolio Governance & 2×4 Risk Clusters.'
+    },
+    wallpaper: {
+      file: 'preview-console-wallpaper.png',
+      lblZh: '空间壁纸模式', lblEn: 'Spatial Wallpaper Mode',
+      zh: '高对比度低饱和深海磨砂玻璃，零代码替换为任意个人图片或 MP4 视频循环背景。',
+      en: 'High-contrast translucent slate glass over ambient motion wallpaper — swap in any image or MP4 loop with zero code.'
+    },
+    intel: {
+      file: 'preview-intel.png',
+      lblZh: '情报归因 & 纯比例复盘', lblEn: 'AI Attribution & % Curve',
+      zh: '单页下滑直达 AI 异动归因、催化 VETO、决策拦截轨迹、纯比例资金曲线与主机心跳耗时。',
+      en: 'Scroll inline for AI anomaly attribution, active VETO feed, decision trail, pure-% equity curve & loop latency.'
+    },
+    gate: {
+      file: 'preview-gate.png',
+      lblZh: 'v1.4 门禁压测 & 哈希链', lblEn: 'v1.4 Gate & Audit Verify',
+      zh: '内置 enforce / shadow 双模式一键压测器、结构化 violations 拒绝枚举与 SHA-256 防篡改审计链校验。',
+      en: 'Built-in enforce/shadow tester with one-click presets, structured violations & tamper-evident SHA-256 chain verifier.'
+    },
+    portal: {
+      file: 'preview-portal.png',
+      lblZh: '全息空间引导页', lblEn: 'Spatial Portal',
+      zh: '5 维星图节点实时总览 31 合约态势与催化状态，配合底部脉搏 Dock 与 1-5 快捷键一键直达控制页。',
+      en: '5 interactive telemetry nodes with live pulse dock and 1-5 keyboard shortcuts directly into the risk console.'
+    }
+  };
+
+  var CASE_ORDER = ['nbis', 'shadow', 'aapl', 'btc'];
+  var GATE_CASES = {
+    nbis: {
+      tone: 'deny',
+      pillZh: 'DENY · BUSINESS_REJECT (enforce)', pillEn: 'DENY · BUSINESS_REJECT (enforce)',
+      rows: [
+        { st: 'pass', zh: '止损方向校验', en: 'Stop Direction Sanity', zhD: 'SHORT 止损 91.86 > 入场 84.88', enD: 'SHORT stop 91.86 > entry 84.88', m: 'OK' },
+        { st: 'fail', zh: '分资产止损宽上限', en: 'Per-Asset Stop Ceiling', zhD: 'NBIS 美股上限 6.0% · enforce 硬拒单', enD: 'NBIS equity ceiling 6.0% exceeded', m: '8.22% > 6.0%' },
+        { st: 'pass', zh: '单笔最大亏损 %', en: 'Max Single-Trade Loss', zhD: '估算止损亏损占总权益比例', enD: 'Projected stop loss vs equity', m: '0.99% <= 1.0%' },
+        { st: 'pass', zh: '裸奔旧仓 Fail-Closed', en: 'Unprotected Live Stop Audit', zhD: '在仓 3 笔均有交易所硬止损覆盖', enD: 'All 3 open positions have exchange stops', m: '3/3 VERIFIED' },
+        { st: 'pass', zh: '槽位 / 风险簇 / 杠杆帽', en: 'Slot / Cluster / Leverage Caps', zhD: 'AI 云算力 0/1 槽 · 估算总杠杆 0.42×', enD: 'AI Cloud 0/1 slot · proj. lev 0.42x', m: '0.42x <= 3.0x' },
+        { st: 'pass', zh: 'FOMC / 美股 ±24h 财报', en: 'FOMC & ±24h Earnings Blackout', zhD: 'FOMC 4h 窗口外 · 无财报冲突', enD: 'Outside FOMC 4h & ±24h earnings', m: 'CLEAR' },
+        { st: 'pass', zh: '24h 新鲜度新闻 VETO', en: '24h-Fresh News Catalyst VETO', zhD: '无针对 NBIS 的反向重磅利多', enD: 'No active counter-catalyst for NBIS', m: 'PASS' }
+      ],
+      jsonHtml:
+        '{\n' +
+        '  <span class="tk-key">"rule_version"</span>: <span class="tk-str">"atlas-pretrade-v1.4"</span>, <span class="tk-key">"mode"</span>: <span class="tk-str">"enforce"</span>,\n' +
+        '  <span class="tk-key">"account_id"</span>: <span class="tk-str">"desk-main"</span>, <span class="tk-key">"strategy_id"</span>: <span class="tk-str">"ai-breakout"</span>,\n' +
+        '  <span class="tk-key">"allow"</span>: <span class="tk-bad">false</span>, <span class="tk-key">"decision"</span>: <span class="tk-bad">"DENY"</span>, <span class="tk-key">"outcome_type"</span>: <span class="tk-bad">"BUSINESS_REJECT"</span>,\n' +
+        '  <span class="tk-key">"violations"</span>: [{<span class="tk-key">"policy"</span>: <span class="tk-str">"MAX_STOP_DISTANCE"</span>, <span class="tk-key">"code"</span>: <span class="tk-bad">"FINAL_STOP_DISTANCE_INVALID"</span>}],\n' +
+        '  <span class="tk-key">"audit"</span>: {<span class="tk-key">"seq"</span>: <span class="tk-num">42</span>, <span class="tk-key">"entry_sha256"</span>: <span class="tk-str">"7bb2ccf651e1..."</span>}\n' +
+        '}'
+    },
+    shadow: {
+      tone: 'shadow',
+      pillZh: 'SHADOW_ALLOW · 零风险影子记录', pillEn: 'SHADOW_ALLOW · NON-BLOCKING AUDIT',
+      rows: [
+        { st: 'pass', zh: '止损方向校验', en: 'Stop Direction Sanity', zhD: 'SHORT 止损 91.86 > 入场 84.88', enD: 'SHORT stop 91.86 > entry 84.88', m: 'OK' },
+        { st: 'shadow-fail', zh: '分资产止损宽上限', en: 'Per-Asset Stop Ceiling', zhD: 'shadow 模式记录违规但不中断原策略', enD: 'Logged in shadow_blocked_by without halting trade', m: 'WOULD_BLOCK' },
+        { st: 'pass', zh: '单笔最大亏损 %', en: 'Max Single-Trade Loss', zhD: '单笔估算风险位于预算内', enD: 'Projected single-trade risk within cap', m: '0.99% <= 1.0%' },
+        { st: 'pass', zh: '裸奔旧仓 Fail-Closed', en: 'Unprotected Live Stop Audit', zhD: '全盘在仓止损覆盖核验正常', enD: 'All open stops verified', m: '3/3 VERIFIED' },
+        { st: 'pass', zh: '槽位 / 风险簇 / 杠杆帽', en: 'Slot / Cluster / Leverage Caps', zhD: '跨资产簇与杠杆在限额内', enD: 'Cluster slots & gross leverage OK', m: '0.42x <= 3.0x' },
+        { st: 'pass', zh: 'FOMC / 美股 ±24h 财报', en: 'FOMC & ±24h Earnings Blackout', zhD: '无近期宏观与财报黑窗冲突', enD: 'No FOMC / earnings conflict', m: 'CLEAR' },
+        { st: 'pass', zh: '24h 新鲜度新闻 VETO', en: '24h-Fresh News Catalyst VETO', zhD: '无反向催化告警 · 写入 /metrics 统计', enD: 'Recorded to Prometheus /metrics', m: 'METRIC +1' }
+      ],
+      jsonHtml:
+        '{\n' +
+        '  <span class="tk-key">"rule_version"</span>: <span class="tk-str">"atlas-pretrade-v1.4"</span>, <span class="tk-key">"mode"</span>: <span class="tk-ice">"shadow"</span>,\n' +
+        '  <span class="tk-key">"allow"</span>: <span class="tk-ok">true</span>, <span class="tk-key">"would_block"</span>: <span class="tk-ice">true</span>, <span class="tk-key">"decision"</span>: <span class="tk-ice">"SHADOW_ALLOW"</span>,\n' +
+        '  <span class="tk-key">"blocked_by"</span>: [], <span class="tk-key">"shadow_blocked_by"</span>: [<span class="tk-ice">"FINAL_STOP_DISTANCE_INVALID"</span>],\n' +
+        '  <span class="tk-key">"outcome_type"</span>: <span class="tk-str">"BUSINESS_REJECT"</span>, <span class="tk-key">"audit"</span>: {<span class="tk-key">"seq"</span>: <span class="tk-num">43</span>, <span class="tk-key">"entry_sha256"</span>: <span class="tk-str">"9d09b9b381a0..."</span>}\n' +
+        '}'
+    },
+    aapl: {
+      tone: 'deny',
+      pillZh: 'DENY · 催化门禁否决', pillEn: 'DENY · CATALYST VETO',
+      rows: [
+        { st: 'pass', zh: '止损方向校验', en: 'Stop Direction Sanity', zhD: 'SHORT 止损 244.0 > 入场 238.5', enD: 'SHORT stop 244.0 > entry 238.5', m: 'OK' },
+        { st: 'pass', zh: '分资产止损宽上限', en: 'Per-Asset Stop Ceiling', zhD: 'AAPL 美股上限 6.0%', enD: 'AAPL equity ceiling 6.0%', m: '2.31% <= 6.0%' },
+        { st: 'pass', zh: '单笔最大亏损 %', en: 'Max Single-Trade Loss', zhD: '估算单笔风险在红线内', enD: 'Projected single-trade risk', m: '0.46% <= 1.0%' },
+        { st: 'pass', zh: '裸奔旧仓 Fail-Closed', en: 'Unprotected Live Stop Audit', zhD: '在仓 3 笔止损覆盖完整', enD: 'All 3 open stops verified', m: '3/3 VERIFIED' },
+        { st: 'pass', zh: '槽位 / 风险簇 / 杠杆帽', en: 'Slot / Cluster / Leverage Caps', zhD: '大科技簇 0/1 槽 · 杠杆合规', enD: 'Megacap 0/1 slot · lev OK', m: '0.50x <= 3.0x' },
+        { st: 'pass', zh: 'FOMC / 美股 ±24h 财报', en: 'FOMC & ±24h Earnings Blackout', zhD: '距离财报窗口 T+14d', enD: 'Next earnings T+14d', m: 'CLEAR' },
+        { st: 'fail', zh: '24h 新鲜度新闻 VETO', en: '24h-Fresh News Catalyst VETO', zhD: '18 分钟前捕获 $85 亿供应链重磅利多', enD: '$8.5B supply pact detected 18m ago', m: 'VETO · BULLISH' }
+      ],
+      jsonHtml:
+        '{\n' +
+        '  <span class="tk-key">"rule_version"</span>: <span class="tk-str">"atlas-pretrade-v1.4"</span>, <span class="tk-key">"mode"</span>: <span class="tk-str">"enforce"</span>,\n' +
+        '  <span class="tk-key">"symbol"</span>: <span class="tk-str">"AAPL"</span>, <span class="tk-key">"side"</span>: <span class="tk-str">"SHORT"</span>, <span class="tk-key">"allow"</span>: <span class="tk-bad">false</span>, <span class="tk-key">"decision"</span>: <span class="tk-bad">"DENY"</span>,\n' +
+        '  <span class="tk-key">"violations"</span>: [{<span class="tk-key">"policy"</span>: <span class="tk-str">"NEWS_CATALYST_VETO"</span>, <span class="tk-key">"code"</span>: <span class="tk-bad">"CATALYST_VETO_ACTIVE"</span>}],\n' +
+        '  <span class="tk-key">"audit"</span>: {<span class="tk-key">"seq"</span>: <span class="tk-num">44</span>, <span class="tk-key">"entry_sha256"</span>: <span class="tk-str">"c14e8fa2093d..."</span>}\n' +
+        '}'
+    },
+    btc: {
+      tone: 'allow',
+      pillZh: 'ALLOW · 7 层全部通过', pillEn: 'ALLOW · ALL 7 PASSED',
+      rows: [
+        { st: 'pass', zh: '止损方向校验', en: 'Stop Direction Sanity', zhD: 'LONG 止损 91800 < 入场 94200', enD: 'LONG stop 91800 < entry 94200', m: 'OK' },
+        { st: 'pass', zh: '分资产止损宽上限', en: 'Per-Asset Stop Ceiling', zhD: 'BTC 加密上限 8.0%', enD: 'BTC crypto ceiling 8.0%', m: '2.55% <= 8.0%' },
+        { st: 'pass', zh: '单笔最大亏损 %', en: 'Max Single-Trade Loss', zhD: '名义 300U · 单笔风险受控', enD: 'Notional 300U · risk controlled', m: '0.76% <= 1.0%' },
+        { st: 'pass', zh: '裸奔旧仓 Fail-Closed', en: 'Unprotected Live Stop Audit', zhD: '全部现有持仓止损已核验', enD: 'All open stops verified', m: '3/3 VERIFIED' },
+        { st: 'pass', zh: '槽位 / 风险簇 / 杠杆帽', en: 'Slot / Cluster / Leverage Caps', zhD: '加密簇 0/2 槽 · 总杠杆 0.60×', enD: 'Crypto 0/2 slots · lev 0.60x', m: '0.60x <= 3.0x' },
+        { st: 'pass', zh: 'FOMC / 美股 ±24h 财报', en: 'FOMC & ±24h Earnings Blackout', zhD: '非 FOMC 黑窗 · 加密无财报冲突', enD: 'No FOMC / earnings conflict', m: 'CLEAR' },
+        { st: 'pass', zh: '24h 新鲜度新闻 VETO', en: '24h-Fresh News Catalyst VETO', zhD: '近 24h 无反向重大利空催化', enD: 'No counter-news in last 24h', m: 'PASS' }
+      ],
+      jsonHtml:
+        '{\n' +
+        '  <span class="tk-key">"rule_version"</span>: <span class="tk-str">"atlas-pretrade-v1.4"</span>, <span class="tk-key">"mode"</span>: <span class="tk-str">"enforce"</span>,\n' +
+        '  <span class="tk-key">"symbol"</span>: <span class="tk-str">"BTC"</span>, <span class="tk-key">"side"</span>: <span class="tk-str">"LONG"</span>, <span class="tk-key">"allow"</span>: <span class="tk-ok">true</span>, <span class="tk-key">"decision"</span>: <span class="tk-ok">"ALLOW"</span>,\n' +
+        '  <span class="tk-key">"outcome_type"</span>: <span class="tk-ok">"PASS"</span>, <span class="tk-key">"violations"</span>: [], <span class="tk-key">"latency_ms"</span>: <span class="tk-num">0.48</span>,\n' +
+        '  <span class="tk-key">"audit"</span>: {<span class="tk-key">"seq"</span>: <span class="tk-num">45</span>, <span class="tk-key">"entry_sha256"</span>: <span class="tk-str">"a82f4e11d70c..."</span>}\n' +
+        '}'
+    }
+  };
+
+  var SDK_SNIPPETS = {
+    mixin: {
+      zh:
+        '<code><span class="tk-kw">from</span> atlas_risk_guard <span class="tk-kw">import</span> AtlasGuardMixin\n' +
+        '<span class="tk-kw">from</span> freqtrade.strategy <span class="tk-kw">import</span> IStrategy\n\n' +
+        '<span class="tk-kw">class</span> <span class="tk-fn">MyAIStrategy</span>(AtlasGuardMixin, IStrategy):\n' +
+        '    atlas_guard_url = <span class="tk-str">"http://127.0.0.1:8899"</span>\n' +
+        '    atlas_guard_account_id = <span class="tk-str">"main-usdm"</span>\n' +
+        '    atlas_guard_mode = <span class="tk-str">"shadow"</span>     <span class="tk-cm"># 先影子试跑，确认 /metrics 后切 enforce</span>\n' +
+        '    atlas_guard_timeout = <span class="tk-num">1.0</span>       <span class="tk-cm"># 超时/断连默认 Fail-Closed 拒单</span>\n\n' +
+        '    <span class="tk-kw">def</span> <span class="tk-fn">confirm_trade_entry</span>(self, pair, order_type, amount, rate, **kw):\n' +
+        '        <span class="tk-kw">return</span> <span class="tk-ok">True</span>  <span class="tk-cm"># __init_subclass__ 自动前置校验，永不因漏写 super() 绕过</span></code>',
+      en:
+        '<code><span class="tk-kw">from</span> atlas_risk_guard <span class="tk-kw">import</span> AtlasGuardMixin\n' +
+        '<span class="tk-kw">from</span> freqtrade.strategy <span class="tk-kw">import</span> IStrategy\n\n' +
+        '<span class="tk-kw">class</span> <span class="tk-fn">MyAIStrategy</span>(AtlasGuardMixin, IStrategy):\n' +
+        '    atlas_guard_url = <span class="tk-str">"http://127.0.0.1:8899"</span>\n' +
+        '    atlas_guard_account_id = <span class="tk-str">"main-usdm"</span>\n' +
+        '    atlas_guard_mode = <span class="tk-str">"shadow"</span>     <span class="tk-cm"># validate in shadow, then flip to enforce</span>\n' +
+        '    atlas_guard_timeout = <span class="tk-num">1.0</span>       <span class="tk-cm"># explicit timeout, fail_closed=True default</span>\n\n' +
+        '    <span class="tk-kw">def</span> <span class="tk-fn">confirm_trade_entry</span>(self, pair, order_type, amount, rate, **kw):\n' +
+        '        <span class="tk-kw">return</span> <span class="tk-ok">True</span>  <span class="tk-cm"># __init_subclass__ auto-wraps; missing super() cannot bypass</span></code>'
+    },
+    decorator: {
+      zh:
+        '<code><span class="tk-kw">from</span> atlas_risk_guard <span class="tk-kw">import</span> atlas_guard, RiskGateDenied\n\n' +
+        '<span class="tk-cm"># 1 行装饰器接入任意 AI / CCXT / 自定义 Python 下单函数（零第三方依赖）</span>\n' +
+        '@<span class="tk-fn">atlas_guard</span>(\n' +
+        '    url=<span class="tk-str">"http://127.0.0.1:8899"</span>,\n' +
+        '    account_id=<span class="tk-str">"ai-desk-1"</span>,\n' +
+        '    strategy_id=<span class="tk-str">"breakout-v1"</span>,\n' +
+        '    mode=<span class="tk-str">"enforce"</span>,\n' +
+        '    raise_on_deny=<span class="tk-ok">True</span>,\n' +
+        ')\n' +
+        '<span class="tk-kw">def</span> <span class="tk-fn">place_order</span>(symbol, side, entry_price, stop_price, notional_usdt, equity_usdt=<span class="tk-num">1000.0</span>):\n' +
+        '    <span class="tk-cm"># 仅在 7 层门禁全部通过（allow=True）时才执行真实下单</span>\n' +
+        '    <span class="tk-kw">return</span> exchange.create_order(symbol, side, entry_price)</code>',
+      en:
+        '<code><span class="tk-kw">from</span> atlas_risk_guard <span class="tk-kw">import</span> atlas_guard, RiskGateDenied\n\n' +
+        '<span class="tk-cm"># One-line guard for any AI-generated, CCXT, or custom Python execution script</span>\n' +
+        '@<span class="tk-fn">atlas_guard</span>(\n' +
+        '    url=<span class="tk-str">"http://127.0.0.1:8899"</span>,\n' +
+        '    account_id=<span class="tk-str">"ai-desk-1"</span>,\n' +
+        '    strategy_id=<span class="tk-str">"breakout-v1"</span>,\n' +
+        '    mode=<span class="tk-str">"enforce"</span>,\n' +
+        '    raise_on_deny=<span class="tk-ok">True</span>,\n' +
+        ')\n' +
+        '<span class="tk-kw">def</span> <span class="tk-fn">place_order</span>(symbol, side, entry_price, stop_price, notional_usdt, equity_usdt=<span class="tk-num">1000.0</span>):\n' +
+        '    <span class="tk-cm"># Only runs if all 7 Fail-Closed checks pass (allow=True)</span>\n' +
+        '    <span class="tk-kw">return</span> exchange.create_order(symbol, side, entry_price)</code>'
+    },
+    http: {
+      zh:
+        '<code><span class="tk-cm"># 1. 零依赖本地启动（支持 ATLAS_GATE_MODE=shadow 零风险试运行）</span>\n' +
+        'python adapter/demo_server.py\n\n' +
+        '<span class="tk-cm"># 2. 健康探针 + 原生 Prometheus /metrics 指标</span>\n' +
+        'curl -s http://127.0.0.1:8899/health\n' +
+        'curl -s http://127.0.0.1:8899/metrics | grep atlas_pre_trade\n\n' +
+        '<span class="tk-cm"># 3. 校验防篡改 SHA-256 哈希链审计日志（改动任意 1 字节立即报错）</span>\n' +
+        'python -m atlas_risk_guard.verify_audit data/pre_trade_audit.jsonl\n\n' +
+        '<span class="tk-cm"># 4. 3 秒可复现止损上限消融实证（Gate OFF vs Gate ON）</span>\n' +
+        'python examples/ablation_stop_ceiling.py</code>',
+      en:
+        '<code><span class="tk-cm"># 1. Zero-dependency local start (use ATLAS_GATE_MODE=shadow for dry runs)</span>\n' +
+        'python adapter/demo_server.py\n\n' +
+        '<span class="tk-cm"># 2. Readiness probe + native Prometheus /metrics exposition</span>\n' +
+        'curl -s http://127.0.0.1:8899/health\n' +
+        'curl -s http://127.0.0.1:8899/metrics | grep atlas_pre_trade\n\n' +
+        '<span class="tk-cm"># 3. Verify tamper-evident SHA-256 JSONL hash chain (1-byte edit fails)</span>\n' +
+        'python -m atlas_risk_guard.verify_audit data/pre_trade_audit.jsonl\n\n' +
+        '<span class="tk-cm"># 4. Reproducible 3-second stop-ceiling ablation study (Gate OFF vs ON)</span>\n' +
+        'python examples/ablation_stop_ceiling.py</code>'
+    }
+  };
+
+  var DICT = {
+    zh: {
+      title: 'Atlas Risk Cockpit v1.4 — 私有化 Fail-Closed 风控门禁 SDK 与 V5.0 多资产终端',
+      brand_sub: '风控驾驶舱',
+      nav_prev: '实机终端', nav_arch: 'v1.4 风控门禁', nav_inc: '运维日志', nav_price: '版本与买断', nav_faq: 'FAQ', nav_demo: '体验 V5.0 Demo →',
+      hero_pill: '私有化自托管 · 零交易权限 · 本地 Fail-Closed 风控层 (v1.4 MIT + 商业套件)',
+      hero_h1: 'AI 能替你写策略，<br />但没人替你盯止损、值夜班。',
+      hero_sub: '<strong>不卖黑盒策略、不碰下单权限、不承诺收益。</strong>MIT 开源本地 <strong>7 层 Pre-Trade 风控门禁 SDK</strong>（<code>shadow/enforce</code>、<code>AtlasGuardMixin</code>、<code>@atlas_guard</code>、<code>/metrics</code> 与 SHA-256 哈希链审计）+ <strong>V5.0 多资产 TradingView 驾驶舱</strong>。',
+      cta_demo: '进入 V5.0 在线 Demo →', cta_price: '对比开源与商业版', cta_gh: 'GitHub v1.4 (MIT) ↗',
+      p1_k: '7 层 Fail-Closed', p1_v: '配置损坏、超时或旧仓漏挂止损均默认拒单，区分业务拒绝与系统异常',
+      p2_k: 'Shadow → Enforce', p2_v: '支持先开影子模式只记录不拦截，核验拦截明细与指标后再切换强拦',
+      p3_k: 'SHA-256 + /metrics', p3_v: '每笔校验写入防篡改哈希链 JSONL 审计日志，内置原生 Prometheus 指标',
+      p4_k: '31 合约 · 零托管', p4_v: '100% 本地运行，31 合约衍生品脉冲 + 纯 SVG 多空仪 + 2×4 风险簇矩阵',
+      tab_console: '机构极简暗黑', tab_wall: '空间壁纸模式', tab_intel: '情报归因 & 纯比例曲线', tab_gate: 'v1.4 门禁 & 哈希链', tab_portal: '全息空间引导页',
+      auto_on: '轮播中', auto_off: '已暂停', zoom_btn: '全屏放大',
+      arch_title: '1 行装饰器或 Mixin，给任何量化策略装上本地防爆气囊',
+      arch_sub: '不侵入策略核心、不交出下单密钥。先以 shadow 模式零风险试跑，观察 /metrics 拦截统计与 SHA-256 审计链后再切 enforce 严格拦单。',
+      wb_l_title: '7 层 Fail-Closed 校验链路（自动轮播 · 悬停暂停）',
+      wb_flow: '私有策略 (仅本地环回调用) → 7 层门禁校验',
+      code_copy: '复制代码', code_copied: '已复制 ✓',
+      rc_nbis: 'DENY · NBIS 宽止损', rc_shadow: 'SHADOW · 影子试跑', rc_aapl: 'DENY · AAPL VETO', rc_btc: 'ALLOW · BTC 放行',
+      try_gate_link: '去 Demo 亲自实测 →',
+      inc_title: '每一条红线，都沉淀自真实 7×24 运维日志与可复现消融实验',
+      inc_disc: '以下记录已隐去账户绝对金额，仅披露风控拦截与自愈工程机制，不构成任何盈利展示或收益承诺。',
+      inc1_t: '突发 85 亿美元本土供应协议，自动拦下逆新闻空单',
+      inc1_d: 'AAPL 距 4h 触发线仅 0.66%、15m 波动骤增至常态 2.5 倍时，催化模块捕获供应链重磅利多并判定 MAJOR_CATALYST_BULLISH，自动拒绝逆新闻做空。',
+      inc1_f: '24h 新鲜度 + 逆催化 VETO',
+      inc2_t: '高波动标的止损宽达 8.22%，触发美股 6% 硬上限拒单',
+      inc2_d: 'NBIS 触发 84.88 时结构止损位于 91.86（止损宽 8.22% 超出美股 6.0% 上限），门禁按 Fail-Closed 原则直接拒单并写入防篡改哈希链审计。',
+      inc2_f: '分资产止损天花板 (6% / 8%)',
+      inc3_t: '根治长期运行下的 SQLite WAL 膨胀与旧闻重推误杀',
+      inc3_d: '多周无人值守暴露出 WAL 堆积致磁盘告急、以及新闻源重推 >24h 旧闻引发误杀两类隐蔽故障，已沉淀为开箱即用的 systemd 巡检套件与 24h 新鲜度硬过滤。',
+      inc3_f: '心跳自愈 / 磁盘 / WAL 巡检',
+      inc4_t: '3 秒本地可复现：止损天花板门禁 OFF vs ON 消融脚本',
+      inc4_d: '运行 <code>python examples/ablation_stop_ceiling.py</code>，在完全相同的 60 笔合成高 Beta 数据集上对比门禁关闭与开启时的单笔最大亏损、最大回撤与拦截统计（零第三方依赖）。',
+      inc4_f: '零依赖 · 60 笔合成集实测',
+      feat_title: '所见即所得：v1.4 SDK 与 V5.0 驾驶舱全部实装可验证',
+      feat_sub: '拒绝画饼与未实装承诺。以下 6 个模块均对应具体源码与测试，可直接本地运行或在线 Demo 体验。',
+      f1_t: '零依赖 v1.4 风控门禁 SDK（MIT 开源）',
+      f1_d: '内置 7 层 Fail-Closed 校验、shadow/enforce 双模式、防御式 Freqtrade AtlasGuardMixin（防漏写 super()）与 @atlas_guard 装饰器。',
+      f2_t: '防篡改 SHA-256 哈希链 & Prometheus /metrics',
+      f2_d: '多租户（account_id / strategy_id）审计留痕，配套 verify_audit 完整性校验 CLI、/health 探针与原生 Prometheus 延迟直方图。',
+      f3_t: 'V5.0 31 合约衍生品脉冲 & CSP 纯 SVG 多空仪',
+      f3_d: '实时监控全盘 31 合约资金费率、4h OI 与大户多空异动，展开可排序全景矩阵；右栏纯 SVG 比例仪与 TradingView 4.2.3 K 线全严格 CSP 兼容。',
+      f4_t: '组合风控治理栏 & 2×4 跨资产风险簇矩阵',
+      f4_d: '同屏监控大盘体制状态、滚动 Beta 敞口帽、跨资产同向风险上限与三灯防退化监控，8 大风险簇限仓与静默原因一目了然。',
+      f5_t: '硬件指纹加密只读保险箱 & 纯比例资金复盘',
+      f5_d: '商业版只读同步币安期货余额、持仓与交易所挂单止损覆盖率；密钥经本机指纹加密落盘、前端永不回显，绝不索取下单或提现权限。',
+      f6_t: 'AI 催化 VETO 引擎、Windows 托盘包 & systemd 套件',
+      f6_d: '商业版开箱即享自动 AI 异动归因、FOMC 黑窗与财报 ±24h 实时源、免黑框 Windows .exe 托盘启动器及 Linux 7×24 自愈看门狗。',
+      price_title: '核心门禁 MIT 开源免费 · 商业运维套件一次买断',
+      price_sub: '先用免费 MIT 开源版 v1.4 SDK（含完整 7 层门禁与 V5.0 控制台前端）与在线 Demo 零成本验证，需要开箱即用的只读实盘采集、AI 催化引擎与 7×24 运维套件再按需买断。',
+      one_time: ' 买断',
+      t0_tag: 'MIT 开源 · 核心门禁全开放', t0_name: 'Open-Source v1.4', t0_unit: ' / 永久免费', t0_ren: 'Python 3.10+ 零依赖 · GitHub 代码全公开',
+      t0_1: '完整本地 7 层 Pre-Trade 门禁 API（enforce & shadow 双模式）',
+      t0_2: 'AtlasGuardMixin + @atlas_guard + SHA-256 哈希链验真 + /metrics',
+      t0_3: 'V5.0 TradingView 前端（衍生品脉冲 / 2×4 风险簇 / 极简暗黑）& 消融脚本',
+      t0_n1: '不含币安只读实盘采集、硬件加密保险箱与 Windows .exe 托盘包',
+      t0_n2: '不含自动 AI 催化 VETO 情报源与 Linux systemd 7×24 自愈套件',
+      t0_btn: '体验 Demo / 下载 MIT 开源',
+      t1_tag: '个人实盘只读观测', t1_name: 'Pro Ops 专业版', t1_ren: '约 ¥1,400 · 含首年更新 · 次年可选 $69/年',
+      t1_1: '包含 MIT 开源版 v1.4 全部门禁 SDK 与 V5.0 控制台能力',
+      t1_2: '币安期货只读实盘采集（余额 / 持仓 / 挂单硬止损核验 / 实时资金曲线）',
+      t1_3: '本机硬件指纹加密 API 保险箱 + 可视化风控参数热更新面板',
+      t1_4: 'Windows .exe 托盘一键包 + Docker + 双语 PDF 手册 + RSA-2048 双设备授权',
+      t1_n1: '不含自动 AI 催化 VETO / 15m 异动归因引擎与 systemd 7×24 自愈套件',
+      t1_btn: '获取 Pro 授权 ($199)',
+      t2_tag: '主力推荐 · 7×24 无人值守防爆', t2_name: 'Macro 无人值守完整版', t2_ren: '约 ¥2,500 · 含首年更新 · 次年可选 $99/年',
+      t2_1: '包含 Pro Ops 专业版全部功能（含 Windows 托盘包与只读实盘采集）',
+      t2_2: '自动 AI 新闻催化 VETO + 15m 涨跌异动归因引擎 + FOMC/财报 ±24h 实时源',
+      t2_3: 'Linux systemd 7×24 自愈守护套件（心跳 / 磁盘 / SQLite WAL 检查点）',
+      t2_4: '私有自托管 Telegram / Discord 实时告警 Bot + 48h 邮件技术支持',
+      t2_n1: '不含白标去品牌定制与 1 对 1 远程 VPS 部署协助',
+      t2_btn: '获取 Macro 完整版 ($349)',
+      t3_tag: '工作室 / 社区 / 机构团队', t3_name: 'White-Label 白标版', t3_ren: '约 ¥7,200 · 含首年更新 · 次年可选 $199/年',
+      t3_1: '包含 Macro 无人值守完整版全部功能',
+      t3_2: '专属品牌名、Logo、壁纸主题与免责页脚全驱动白标定制',
+      t3_3: '完整私有化部署手册、多租户配置模板与团队交付支持',
+      t3_4: '1 对 1 远程 VPS 部署协助与私有策略门禁接入指导',
+      t3_btn: '获取白标定制版 ($999)',
+      delivery_note: '支持 USDT（Arbitrum One / BEP20 / ERC20）7×24 自动核验交付（弹窗内已预留 Creem 支付宝 / 国际银行卡通道），交付 v1.4 完整商业安装包 + RSA-2048 双设备激活码 + 双语 PDF 手册。',
+      cmp_col0: 'v1.4 · V5.0 真实代码交付模块', cmp_col1: '开源版 ($0)', cmp_col2: 'Pro ($199)', cmp_col3: 'Macro ($349)', cmp_col4: 'White-Label ($999)',
+      r1: '本地 7 层 Fail-Closed Pre-Trade 门禁 API（enforce & shadow 双模式）',
+      r2: 'Freqtrade AtlasGuardMixin + @atlas_guard 装饰器 + 零依赖 Python SDK',
+      r3: 'Prometheus /metrics、/health、多租户 SHA-256 哈希链审计与验真 CLI',
+      r4: 'V5.0 TradingView 终端（31 合约脉冲 / SVG 多空仪 / 2×4 风险簇 / 极简暗黑）',
+      r5: '零密钥币安公开行情脚本、Freqtrade 桥接与 3 秒止损上限消融脚本',
+      r6: '币安期货只读实盘采集（余额 / 持仓 / 交易所硬止损覆盖率核验）',
+      r7: '本机硬件指纹加密 API 保险箱 & 可视化风控参数热更新面板',
+      r8: 'Windows .exe 托盘一键包 + 双语 PDF 运维手册 + 48h 邮件支持',
+      r9: '自动 AI 新闻催化 VETO、15m 异动归因引擎与 FOMC / 财报 ±24h 实时源',
+      r10: 'Linux systemd 7×24 自愈守护套件（心跳 / 磁盘 / SQLite WAL）+ 私有 Bot',
+      r10_o: '基础提醒脚本',
+      r11: '白标去品牌（品牌名 / Logo / 页脚）& 1 对 1 远程 VPS 部署接入指导',
+      faq_title: '常见技术与安全问题',
+      faq_sub: '关于风控边界定位、shadow 零风险试运行、开源 vs 商业版差异与授权交付的直白回答。',
+      fq1: 'Atlas 会替我自动下单或售卖交易策略吗？',
+      fa1: '不会。Atlas 是严格的本地交易前风控门禁与多资产只读观测终端，不售卖交易策略、不承诺任何收益，也绝不索取交易所的下单或提现权限。策略与执行权永远留在你自己的独立进程中。',
+      fq2: '如何零风险接入我现有的 Freqtrade / CCXT / AI 策略？',
+      fa2: '在 v1.4 中，先将模式设为 shadow（影子模式）并引入 AtlasGuardMixin 或 1 行 @atlas_guard 装饰器。影子模式会完整记录「本应拦截」的违规则明细与 /metrics 统计但绝不中断下单；观察数日确认无误后一键切换 enforce 即可。',
+      fq3: '核心 7 层门禁都已经 MIT 开源了，Pro / Macro 商业版解决什么痛点？',
+      fa3: '开源版让你零门槛审查并跑通核心风控门禁与 V5.0 前端；Pro ($199) 提供开箱即用的币安只读实盘采集、硬件指纹加密保险箱、实时资金曲线与 Windows .exe 托盘包；Macro ($349) 进一步交付全自动 AI 新闻催化 VETO、15m 异动归因、FOMC/财报源与 Linux systemd 7×24 自愈看门狗套件，省去数周数据与运维搭建成本。',
+      fq4: '防篡改 SHA-256 审计日志和 Prometheus /metrics 有什么用？',
+      fa4: '每次门禁决策都会写入带单调序号与前序哈希的 JSONL 凭证，运行 verify_audit 可秒级验证日志是否被事后篡改；/metrics 原生暴露请求量、拒单原因分布与延迟直方图，可直接接入 Grafana 监控大盘。',
+      fq5: '需要把交易所 API 密钥上传到任何云端服务器吗？',
+      fa5: '完全不需要。Atlas 100% 运行在你的 Windows 电脑、Mac 或私有 Linux VPS 上，零云端托管。商业版仅需只读 API 权限，本机硬件指纹加密落盘且前端永不回显。',
+      fq6: '购买商业版后如何交付？支持哪些支付方式？',
+      fa6: '支持 USDT（Arbitrum One / BEP20 / ERC20）7×24 链上核验并邮件交付 v1.4 完整商业包、双语 PDF 部署手册与 RSA-2048 双设备授权码；弹窗内同时预留 Creem（支付宝 / 国际银行卡）通道。',
+      ck_title: '获取正版自托管授权（v1.4 · V5.0）',
+      ck_tab_usdt: 'USDT 链上直付（7×24 自动发卡）',
+      ck_tab_creem: '支付宝 / 银行卡（Creem 预留通道）',
+      ck_s1: '步骤 1 · USDT 链上直付（独立 Web3 收款钱包）',
+      ck_net: '支持网络：Arbitrum One / BNB Smart Chain (BEP20) / Ethereum (ERC20) · 仅转 USDT',
+      ck_s2: '步骤 2 · 发送交易哈希 (TxID) 自动交付安装包与激活码',
+      ck_copy: '复制',
+      ck_note: '转账后将「版本 + 交易哈希 (TxID) + 可选本机指纹」发至上方邮箱，核验到账后发送 v1.4 完整商业包（国内夸克网盘 + 全球 Google Drive）+ RSA-2048 双设备激活码 + 双语 PDF 手册。',
+      ck_mailto: '一键打开邮件发送凭证 →',
+      ck_copied_addr: 'USDT 地址已复制，请核对 Arbitrum / BEP20 / ERC20 网络',
+      ck_copied_email: '邮箱已复制：cezzv0816@gmail.com',
+      ck_creem_ready: 'Creem 托管收银台已启用：支持支付宝、Visa / Mastercard 与 Apple Pay 付款并自动交付 v1.4 商业包与 RSA-2048 双设备授权码。',
+      ck_creem_wait: 'Creem（支付宝 / Visa / Mastercard）直付通道已预接线，待商户审核完成后立即启用。当前可直接使用左侧 7×24 USDT 通道极速交付，或发邮件申请法币发票。',
+      ck_creem_go: '前往 Creem 安全支付 →',
+      ck_creem_switch: '切换至 7×24 USDT 自动发卡',
+      ck_creem_mail: '邮件申请法币 / 对公发票',
+      disclaimer: '<strong>免责声明：</strong>本软件仅用于本地交易前风控参数校验、行情可视化与只读运维观测，不构成任何投资、财务或交易建议，亦不保证任何策略盈利。所有实盘操作均由用户自有账户与自有代码独立执行，风险自担。',
+      official_notice: '<strong>官方唯一声明：</strong>本项目官方唯一地址为 <code>github.com/cezzv0816-max/atlas-risk-cockpit</code> 与 <code>cezzv0816-max.github.io/atlas-risk-cockpit</code>，与任何第三方喊单或代操网站无关。'
+    },
+    en: {
+      title: 'Atlas Risk Cockpit v1.4 — Self-Hosted Fail-Closed Pre-Trade Risk Gate SDK & V5.0 Cockpit',
+      brand_sub: 'RISK COCKPIT',
+      nav_prev: 'Console', nav_arch: 'v1.4 Risk Gate', nav_inc: 'Post-Mortems', nav_price: 'Pricing', nav_faq: 'FAQ', nav_demo: 'Live V5.0 Demo →',
+      hero_pill: 'Self-Hosted · Zero Order Custody · Fail-Closed Local Risk Layer (v1.4 MIT + Pro Kits)',
+      hero_h1: 'AI Writes Your Strategy.<br />Atlas Watches Your Night Shift.',
+      hero_sub: '<strong>Zero black-box advisory, zero execution keys, zero profit promises.</strong> Open-source MIT <strong>7-Layer Fail-Closed Pre-Trade Gate SDK</strong> (<code>shadow/enforce</code>, <code>AtlasGuardMixin</code>, <code>@atlas_guard</code>, <code>/metrics</code> &amp; SHA-256 hash-chained audit) + <strong>V5.0 Multi-Asset TradingView Cockpit</strong>.',
+      cta_demo: 'Launch V5.0 Interactive Demo →', cta_price: 'Compare Editions', cta_gh: 'GitHub v1.4 (MIT) ↗',
+      p1_k: '7-Layer Fail-Closed', p1_v: 'Corrupted configs, timeouts, or unprotected open positions always default-deny',
+      p2_k: 'Shadow → Enforce', p2_v: 'Start non-blocking in shadow mode, inspect receipts & /metrics, then flip to enforce',
+      p3_k: 'SHA-256 + /metrics', p3_v: 'Tamper-evident hash-chained JSONL audit log + native Prometheus exposition',
+      p4_k: '31 Pairs · Zero Custody', p4_v: '100% local runtime: Derivatives Pulse Bar, CSP-safe SVG gauge & 2×4 Risk Clusters',
+      tab_console: 'Obsidian Dark Desk', tab_wall: 'Spatial Wallpaper', tab_intel: 'Attribution & % Curve', tab_gate: 'v1.4 Gate & Audit', tab_portal: 'Spatial Portal',
+      auto_on: 'Playing', auto_off: 'Paused', zoom_btn: 'Full Screen',
+      arch_title: 'One Mixin or Decorator. Add a Local Fail-Closed Airbag to Any Strategy.',
+      arch_sub: 'Keep your strategy 100% private and keep execution keys local. Validate non-blocking in shadow mode first, review /metrics and SHA-256 receipts, then flip to enforce.',
+      wb_l_title: '7-Layer Fail-Closed Evaluation Chain (Auto-Play · Hover to Pause)',
+      wb_flow: 'Your Private Strategy (Loopback Only) → 7-Layer Risk Gate',
+      code_copy: 'Copy Code', code_copied: 'Copied ✓',
+      rc_nbis: 'DENY · NBIS Stop', rc_shadow: 'SHADOW · Dry Run', rc_aapl: 'DENY · AAPL VETO', rc_btc: 'ALLOW · BTC Pass',
+      try_gate_link: 'Test Live in Demo →',
+      inc_title: 'Every Guardrail Extracted From Real 24/7 Ops Logs & Reproducible Ablation',
+      inc_disc: 'Dollar balances are omitted. Engineering disclosures below illustrate risk-interception mechanics only and make no profitability claim.',
+      inc1_t: 'Breaking $8.5B Supply Pact Blocked a Counter-News Short',
+      inc1_d: 'When AAPL spiked 2.5× normal 15m volatility 0.66% from a 4h short trigger, the catalyst gate detected MAJOR_CATALYST_BULLISH and automatically refused the counter-news short.',
+      inc1_f: '24h Freshness + Catalyst VETO',
+      inc2_t: 'High-Beta 8.22% Structural Stop Blocked by 6% Equity Ceiling',
+      inc2_d: 'NBIS triggered at 84.88 with a structural stop at 91.86 (8.22% > 6.0% equity ceiling). The Fail-Closed gate rejected the wide-stop chase entry and logged a hash-chained receipt.',
+      inc2_f: 'Per-Asset Stop Ceiling (6% / 8%)',
+      inc3_t: 'Hardened Against Overnight SQLite WAL Bloat & Stale-News Replay',
+      inc3_d: 'Multi-week unattended runs surfaced disk pressure from WAL growth and >24h replayed news causing false vetoes — now shipped as systemd watchdogs and a strict 24h freshness boundary.',
+      inc3_f: 'Heartbeat / Disk / WAL Watchdog',
+      inc4_t: 'Reproduce Locally in 3 Seconds: Stop-Ceiling Ablation Study',
+      inc4_d: 'Run <code>python examples/ablation_stop_ceiling.py</code> to test Gate OFF vs Gate ON on the same 60-trade synthetic high-beta dataset and compare worst single-trade loss & max drawdown (zero pip deps).',
+      inc4_f: 'Zero Deps · 60-Trade Dataset',
+      feat_title: 'What You See Is Shipped: Audited in v1.4 SDK & V5.0 Cockpit',
+      feat_sub: 'No vaporware. Every capability below maps directly to shipped source files, unit tests, and the interactive Demo.',
+      f1_t: 'Zero-Dependency v1.4 Risk Gate SDK (MIT)',
+      f1_d: '7 Fail-Closed checks, global or per-request shadow/enforce mode, super()-safe Freqtrade AtlasGuardMixin, and @atlas_guard decorator.',
+      f2_t: 'Tamper-Evident SHA-256 Chain & Prometheus /metrics',
+      f2_d: 'Multi-tenant (account_id / strategy_id) audit logs, verify_audit integrity CLI, /health probe, and native Prometheus latency histograms.',
+      f3_t: 'V5.0 31-Contract Derivatives Pulse & Pure SVG Gauge',
+      f3_d: 'Track funding rates, 4h OI spikes & top-trader positioning across 31 contracts with a sortable matrix drawer and strict-CSP pure SVG gauges.',
+      f4_t: 'Portfolio Governance Bar & 2×4 Risk Cluster Matrix',
+      f4_d: 'Monitor benchmark regime, rolling Beta exposure caps, directional risk limits, 3-light stability watch, and 8 cross-asset correlation clusters.',
+      f5_t: 'Hardware-Encrypted Read-Only Vault & Pure-% Review',
+      f5_d: 'Commercial read-only Binance Futures collector verifies live balances, open stops & pure-% equity curves with local hardware-key encryption.',
+      f6_t: 'AI Catalyst VETO Engine, Windows Tray & systemd Kit',
+      f6_d: 'Turnkey commercial AI anomaly attribution, FOMC & ±24h earnings feeds, console-free Windows .exe tray launcher & Linux 24/7 watchdogs.',
+      price_title: 'Core Risk Gate Free Under MIT · One-Time Commercial Kits',
+      price_sub: 'Validate your full workflow with the free MIT v1.4 SDK & V5.0 UI first. Upgrade once when you want turnkey read-only live collection, AI catalyst feeds, Windows packaging, and 24/7 systemd self-healing.',
+      one_time: ' one-time',
+      t0_tag: 'MIT Open-Source · Full Core SDK', t0_name: 'Open-Source v1.4', t0_unit: ' / forever', t0_ren: 'Python 3.10+ Zero Deps · Public GitHub Repo',
+      t0_1: 'Full local 7-Layer Pre-Trade Gate API (enforce & shadow modes)',
+      t0_2: 'AtlasGuardMixin + @atlas_guard + SHA-256 audit verifier + /metrics',
+      t0_3: 'V5.0 TradingView UI (Derivatives Pulse / 2×4 Clusters / Obsidian Dark) & Ablation Script',
+      t0_n1: 'No live read-only Binance collector, encrypted vault, or Windows .exe tray',
+      t0_n2: 'No automated AI Catalyst VETO feed or Linux systemd 24/7 watchdog kit',
+      t0_btn: 'Try Demo / GitHub MIT',
+      t1_tag: 'Personal Live Monitoring', t1_name: 'Pro Ops Edition', t1_ren: '1st-year updates included · optional $69/yr',
+      t1_1: 'Everything in Open-Source v1.4 SDK & V5.0 Cockpit',
+      t1_2: 'Read-only Binance Futures live collector (balance, positions, verified stops & % curve)',
+      t1_3: 'Hardware-encrypted local API vault + live risk-rule control panel',
+      t1_4: 'Windows .exe tray launcher + Docker + bilingual PDF guide + RSA-2048 2-device key',
+      t1_n1: 'No automated AI Catalyst VETO / 15m attribution engine or systemd 24/7 kit',
+      t1_btn: 'Get Pro License ($199)',
+      t2_tag: 'Recommended · 24/7 Unattended Ops', t2_name: 'Macro Unattended', t2_ren: '1st-year updates included · optional $99/yr',
+      t2_1: 'Everything in Pro Ops Edition (Windows tray + read-only live collector)',
+      t2_2: 'Automated AI News Catalyst VETO + 15m anomaly attribution + FOMC/Earnings ±24h feeds',
+      t2_3: 'Linux systemd 24/7 self-healing kit (heartbeat / disk / SQLite WAL checkpoint)',
+      t2_4: 'Private self-hosted Telegram / Discord alert bot + 48h email support SLA',
+      t2_n1: 'No white-label rebranding or 1-on-1 remote VPS onboarding',
+      t2_btn: 'Get Macro Edition ($349)',
+      t3_tag: 'Desks / Communities / Teams', t3_name: 'White-Label Edition', t3_ren: '1st-year updates included · optional $199/yr',
+      t3_1: 'Everything in Macro Unattended Edition',
+      t3_2: 'Custom brand name, logo, theme wallpaper & disclaimer footer via branding.json',
+      t3_3: 'Private deployment runbook & multi-tenant configuration templates',
+      t3_4: '1-on-1 remote VPS onboarding & private strategy gate integration support',
+      t3_btn: 'Get White-Label ($999)',
+      delivery_note: 'Supports 24/7 automated USDT on-chain delivery (Arbitrum One / BEP20 / ERC20) with Creem Alipay / Visa / Mastercard checkout pre-wired. Delivers v1.4 commercial bundle + RSA-2048 2-device key + bilingual PDF guide.',
+      cmp_col0: 'Shipped v1.4 · V5.0 Deliverable Module', cmp_col1: 'MIT ($0)', cmp_col2: 'Pro ($199)', cmp_col3: 'Macro ($349)', cmp_col4: 'White-Label ($999)',
+      r1: 'Local 7-Layer Fail-Closed Pre-Trade Gate API (enforce & shadow modes)',
+      r2: 'Freqtrade AtlasGuardMixin + @atlas_guard Decorator + Zero-Dep Python SDK',
+      r3: 'Prometheus /metrics, /health, Multi-Tenant SHA-256 Audit Chain & Verifier',
+      r4: 'V5.0 TradingView UI (31-Pair Pulse / SVG Ratio Gauge / 2×4 Clusters / Dark)',
+      r5: 'Zero-Key Binance Public Feed, Freqtrade Bridge & 3s Stop-Ceiling Ablation',
+      r6: 'Live Read-Only Binance Futures Collector (Balance, Positions & Verified Stops)',
+      r7: 'Hardware-Encrypted Local API Vault & Live Risk Parameter Control Panel',
+      r8: 'Windows .exe Tray Launcher + Bilingual PDF Ops Manual + 48h Email Support',
+      r9: 'Automated AI News Catalyst VETO, 15m Attribution & FOMC/Earnings ±24h Feeds',
+      r10: 'Linux systemd 24/7 Self-Healing Kit (Heartbeat / Disk / WAL) + Private Bot',
+      r10_o: 'Basic alert script',
+      r11: 'White-Label Rebranding (Name / Logo / Footer) & 1-on-1 Remote VPS Setup',
+      faq_title: 'Technical & Security FAQ',
+      faq_sub: 'Direct answers on risk boundaries, zero-risk shadow rollout, MIT vs. commercial deliverables, and licensing.',
+      fq1: 'Does Atlas execute orders automatically or sell trading strategies?',
+      fa1: 'No. Atlas is strictly a local pre-trade risk gate and read-only multi-asset monitoring cockpit. It does not sell strategies, makes zero profit claims, and never requests order-placement or withdrawal API keys.',
+      fq2: 'How do I integrate my Freqtrade, CCXT, or AI script with zero rollout risk?',
+      fa2: 'Start with mode="shadow" using AtlasGuardMixin or a single @atlas_guard decorator. Shadow mode evaluates every rule, writes tamper-evident audit receipts, and increments /metrics without halting orders — flip to enforce once verified.',
+      fq3: 'If the 7-layer Risk Gate is open-source MIT, what do Pro & Macro add?',
+      fa3: 'MIT gives you full auditable risk-gate core and the V5.0 frontend. Pro ($199) adds the turnkey read-only Binance live collector, hardware-encrypted vault, live % equity analytics, and Windows .exe tray bundle; Macro ($349) adds automated AI catalyst VETO feeds, 15m anomaly attribution, FOMC/earnings feeds, and Linux systemd 24/7 self-healing watchdogs.',
+      fq4: 'Why hash-chained SHA-256 audit logs and Prometheus /metrics?',
+      fa4: 'Every evaluation writes a sequenced SHA-256 hash-chained receipt to pre_trade_audit.jsonl so verify_audit catches any single-byte tampering. Native /metrics plugs straight into Prometheus and Grafana with zero external dependencies.',
+      fq5: 'Do I ever upload exchange API keys to any cloud server?',
+      fa5: 'Never. Atlas runs 100% locally on your Windows PC, Mac, or private Linux VPS with zero cloud custody. Commercial live sync requires read-only API permissions only, encrypted at rest using your local machine fingerprint.',
+      fq6: 'How are commercial editions delivered and what payment methods work?',
+      fa6: 'Instant 24/7 automated delivery via USDT (Arbitrum One / BEP20 / ERC20) emails your v1.4 bundle, bilingual PDF guide, and RSA-2048 2-device key upon on-chain verification. Creem (Alipay / Visa / Mastercard) checkout is also pre-wired in the checkout modal.',
+      ck_title: 'Get Your Self-Hosted License (v1.4 · V5.0)',
+      ck_tab_usdt: 'USDT On-Chain (24/7 Auto-Delivery)',
+      ck_tab_creem: 'Alipay / Card (Creem Reserved)',
+      ck_s1: 'Step 1 · Pay via USDT (Dedicated Web3 Wallet)',
+      ck_net: 'Networks: Arbitrum One / BNB Smart Chain (BEP20) / Ethereum (ERC20) · USDT Only',
+      ck_s2: 'Step 2 · Email TxID for Automated Bundle & Key Delivery',
+      ck_copy: 'Copy',
+      ck_note: 'Email your chosen edition + TxID (+ optional Machine ID) to the address above. Once confirmed on-chain, the issuer delivers the v1.4 bundle (Google Drive + Quark) + RSA-2048 2-device key + bilingual PDF guide.',
+      ck_mailto: 'Open Pre-Filled Email →',
+      ck_copied_addr: 'USDT address copied — verify Arbitrum / BEP20 / ERC20 network',
+      ck_copied_email: 'Email copied: cezzv0816@gmail.com',
+      ck_creem_ready: 'Creem hosted checkout is active: pay securely with Alipay, Visa / Mastercard, or Apple Pay to receive your v1.4 bundle and RSA-2048 2-device license key.',
+      ck_creem_wait: 'Creem (Alipay / Visa / Mastercard) checkout is pre-wired and activates as soon as merchant onboarding completes. Use the 24/7 automated USDT tab on the left for instant delivery, or email us for a fiat invoice.',
+      ck_creem_go: 'Continue to Creem Secure Checkout →',
+      ck_creem_switch: 'Switch to 24/7 USDT Auto-Delivery',
+      ck_creem_mail: 'Email for Fiat / Manual Invoice',
+      disclaimer: '<strong>Disclaimer:</strong> This software is strictly for local pre-trade risk validation, market visualization, and read-only operational monitoring. It does not constitute financial or investment advice and makes no profitability guarantees. All trades are executed independently by the user at their own risk.',
+      official_notice: '<strong>Official Channels Notice:</strong> The only official channels are <code>github.com/cezzv0816-max/atlas-risk-cockpit</code> and <code>cezzv0816-max.github.io/atlas-risk-cockpit</code>. Not affiliated with any third-party advisory or copy-trading website.'
+    }
+  };
+
+  var curLang = 'zh';
+  var curShot = 'console';
+  var curCase = 'nbis';
+  var curSdk = 'mixin';
+  var curTierKey = 'macro';
+
+  function shotSrc(key) {
+    var s = SHOTS[key] || SHOTS.console;
+    return MEDIA_PREFIX + s.file + ASSET_VER;
+  }
+
+  /* --- 5-Screen V5.0 Showcase Stage --- */
+  var stagePlaying = true, stageHovered = false, stageTimer = null, stageLayerFlip = false;
+  var STAGE_MS = 5500;
+  var stageShell = document.getElementById('stage-shell');
+  var imgA = document.getElementById('stage-img-a');
+  var imgB = document.getElementById('stage-img-b');
+
+  function updateStagePlayBtn() {
+    var d = DICT[curLang] || DICT.zh;
+    var btn = document.getElementById('btn-stage-play');
+    if (btn) btn.innerHTML = (stagePlaying ? '⏸ ' : '▶ ') + '<span>' + (stagePlaying ? d.auto_on : d.auto_off) + '</span>';
+    if (stageShell) stageShell.classList.toggle('paused', !stagePlaying || stageHovered);
+  }
+
+  function renderStage(animate) {
+    var s = SHOTS[curShot] || SHOTS.console;
+    var idx = SHOT_ORDER.indexOf(curShot);
+    var url = shotSrc(curShot);
+    if (animate && imgA && imgB) {
+      var nextImg = stageLayerFlip ? imgA : imgB;
+      var prevImg = stageLayerFlip ? imgB : imgA;
+      nextImg.src = url;
+      nextImg.classList.add('visible');
+      prevImg.classList.remove('visible');
+      stageLayerFlip = !stageLayerFlip;
+    } else if (imgA && imgB) {
+      imgA.src = url;
+      imgA.classList.add('visible');
+      imgB.classList.remove('visible');
+      stageLayerFlip = false;
+    }
+    var lbl = curLang === 'en' ? s.lblEn : s.lblZh;
+    var capEl = document.getElementById('stage-caption');
+    if (capEl) capEl.innerHTML = '<b>' + lbl + '</b>' + (curLang === 'en' ? s.en : s.zh);
+    var cntEl = document.getElementById('stage-counter');
+    if (cntEl) cntEl.textContent = '0' + (idx + 1) + ' / 0' + SHOT_ORDER.length + ' · v1.4 · V5.0';
+    document.querySelectorAll('[data-shot]').forEach(function (b) {
+      var isAct = b.getAttribute('data-shot') === curShot;
+      b.classList.remove('active', 'playing');
+      if (isAct) {
+        void b.offsetWidth;
+        b.classList.add('active');
+        if (stagePlaying) b.classList.add('playing');
+      }
+    });
+    updateStagePlayBtn();
+  }
+
+  function resetStageTimer() {
+    if (stageTimer) clearInterval(stageTimer);
+    stageTimer = setInterval(function () {
+      if (!stagePlaying || stageHovered || document.hidden) return;
+      var i = (SHOT_ORDER.indexOf(curShot) + 1) % SHOT_ORDER.length;
+      curShot = SHOT_ORDER[i];
+      renderStage(true);
+    }, STAGE_MS);
+  }
+
+  if (stageShell) {
+    stageShell.addEventListener('mouseenter', function () { stageHovered = true; updateStagePlayBtn(); });
+    stageShell.addEventListener('mouseleave', function () { stageHovered = false; updateStagePlayBtn(); });
+  }
+  var stagePlayBtn = document.getElementById('btn-stage-play');
+  if (stagePlayBtn) {
+    stagePlayBtn.addEventListener('click', function () {
+      stagePlaying = !stagePlaying;
+      renderStage(false);
+      resetStageTimer();
+    });
+  }
+  document.querySelectorAll('[data-shot]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      curShot = b.getAttribute('data-shot');
+      renderStage(true);
+      resetStageTimer();
+    });
+  });
+
+  /* --- v1.4 Interactive Pre-Trade Gate Split Workbench --- */
+  var gatePlaying = true, gateHovered = false, gateTimer = null;
+  var GATE_MS = 5200;
+  var gateBox = document.getElementById('gate-workbench');
+
+  function updateGatePlayBtn() {
+    var d = DICT[curLang] || DICT.zh;
+    var btn = document.getElementById('btn-gate-play');
+    if (btn) btn.innerHTML = (gatePlaying ? '⏸ ' : '▶ ') + '<span>' + (gatePlaying ? d.auto_on : d.auto_off) + '</span>';
+    if (gateBox) gateBox.classList.toggle('paused', !gatePlaying || gateHovered);
+  }
+
+  function renderSdkSnippet() {
+    var box = document.getElementById('pre-trade-snippet');
+    var pack = SDK_SNIPPETS[curSdk] || SDK_SNIPPETS.mixin;
+    if (box) box.innerHTML = curLang === 'en' ? pack.en : pack.zh;
+    document.querySelectorAll('[data-sdk-tab]').forEach(function (b) {
+      b.classList.toggle('active', b.getAttribute('data-sdk-tab') === curSdk);
+    });
+  }
+
+  function renderGateCase() {
+    var c = GATE_CASES[curCase] || GATE_CASES.nbis;
+    var pill = document.getElementById('wb-verdict-pill');
+    if (pill) {
+      pill.textContent = curLang === 'en' ? c.pillEn : c.pillZh;
+      pill.className = 'wb-verdict-pill ' + c.tone;
+    }
+    var listEl = document.getElementById('rule-list');
+    if (listEl) {
+      listEl.innerHTML = c.rows.map(function (r) {
+        var mark = r.st === 'pass' ? '✓' : (r.st === 'shadow-fail' ? '◎' : '✕');
+        return '<li class="rule-row ' + r.st + '">' +
+          '<span class="rule-mark">' + mark + '</span>' +
+          '<div><span class="rule-name">' + (curLang === 'en' ? r.en : r.zh) + '</span>' +
+          '<span class="rule-desc">' + (curLang === 'en' ? r.enD : r.zhD) + '</span></div>' +
+          '<span class="rule-metric">' + r.m + '</span>' +
+        '</li>';
+      }).join('');
+    }
+    var respEl = document.getElementById('pre-trade-resp');
+    if (respEl) respEl.innerHTML = c.jsonHtml;
+    document.querySelectorAll('[data-case]').forEach(function (b) {
+      var isAct = b.getAttribute('data-case') === curCase;
+      b.classList.remove('active', 'playing');
+      if (isAct) {
+        void b.offsetWidth;
+        b.classList.add('active');
+        if (gatePlaying) b.classList.add('playing');
+      }
+    });
+    updateGatePlayBtn();
+  }
+
+  function resetGateTimer() {
+    if (gateTimer) clearInterval(gateTimer);
+    gateTimer = setInterval(function () {
+      if (!gatePlaying || gateHovered || document.hidden) return;
+      var i = (CASE_ORDER.indexOf(curCase) + 1) % CASE_ORDER.length;
+      curCase = CASE_ORDER[i];
+      renderGateCase();
+    }, GATE_MS);
+  }
+
+  if (gateBox) {
+    gateBox.addEventListener('mouseenter', function () { gateHovered = true; updateGatePlayBtn(); });
+    gateBox.addEventListener('mouseleave', function () { gateHovered = false; updateGatePlayBtn(); });
+  }
+  var gatePlayBtn = document.getElementById('btn-gate-play');
+  if (gatePlayBtn) {
+    gatePlayBtn.addEventListener('click', function () {
+      gatePlaying = !gatePlaying;
+      renderGateCase();
+      resetGateTimer();
+    });
+  }
+  document.querySelectorAll('[data-case]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      curCase = b.getAttribute('data-case');
+      renderGateCase();
+      resetGateTimer();
+    });
+  });
+  document.querySelectorAll('[data-sdk-tab]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      curSdk = b.getAttribute('data-sdk-tab');
+      renderSdkSnippet();
+    });
+  });
+
+  /* --- Dual-Channel Checkout Modal --- */
+  var ckMask = document.getElementById('ck-mask');
+  var ckToast = document.getElementById('ck-toast');
+
+  function selectCkTab(tab) {
+    document.querySelectorAll('[data-ck-tab]').forEach(function (b) {
+      b.classList.toggle('active', b.getAttribute('data-ck-tab') === tab);
+    });
+    var pU = document.getElementById('ck-pane-usdt');
+    var pC = document.getElementById('ck-pane-creem');
+    if (pU) pU.classList.toggle('active', tab === 'usdt');
+    if (pC) pC.classList.toggle('active', tab === 'creem');
+  }
+
+  function renderCreemPane() {
+    var d = DICT[curLang] || DICT.zh;
+    var url = (CREEM_LINKS[curTierKey] || '').trim();
+    var descEl = document.getElementById('ck-creem-desc');
+    var actEl = document.getElementById('ck-creem-actions');
+    var t = TIERS[curTierKey] || TIERS.macro;
+    var subj = encodeURIComponent('[Atlas v1.4 Fiat/Creem Inquiry] ' + t.en + ' (' + t.price + ')');
+    var mailHref = 'mailto:cezzv0816@gmail.com?subject=' + subj;
+    if (!descEl || !actEl) return;
+    if (url) {
+      descEl.textContent = d.ck_creem_ready;
+      actEl.innerHTML = '<a class="btn-primary full" href="' + url + '" target="_blank" rel="noopener">' + d.ck_creem_go + '</a>';
+    } else {
+      descEl.textContent = d.ck_creem_wait;
+      actEl.innerHTML =
+        '<button type="button" class="btn-primary full" id="ck-switch-usdt">' + d.ck_creem_switch + '</button>' +
+        '<a class="btn-ghost full" href="' + mailHref + '">' + d.ck_creem_mail + '</a>';
+      var sw = document.getElementById('ck-switch-usdt');
+      if (sw) sw.addEventListener('click', function () { selectCkTab('usdt'); });
+    }
+  }
+
+  function openCheckout(tierKey) {
+    curTierKey = TIERS[tierKey] ? tierKey : 'macro';
+    var t = TIERS[curTierKey];
+    var tn = document.getElementById('ck-tier-name');
+    var tp = document.getElementById('ck-tier-price');
+    if (tn) tn.textContent = curLang === 'en' ? t.en : t.zh;
+    if (tp) tp.textContent = t.price;
+    var subj = encodeURIComponent('[Atlas Risk Cockpit v1.4 License] ' + t.en + ' (' + t.usdt + ')');
+    var body = encodeURIComponent(
+      curLang === 'en'
+        ? 'Edition: ' + t.en + ' (' + t.usdt + ')\nNetwork (Arbitrum / BEP20 / ERC20): \nTxID: \nMachine ID (optional): \n'
+        : '购买版本：' + t.zh + '（' + t.usdt + '）\n转账网络（Arbitrum / BEP20 / ERC20）：\n交易哈希 (TxID)：\n本机硬件指纹（可选）：\n'
+    );
+    var ml = document.getElementById('ck-mailto');
+    if (ml) ml.href = 'mailto:cezzv0816@gmail.com?subject=' + subj + '&body=' + body;
+    renderCreemPane();
+    selectCkTab('usdt');
+    if (ckToast) ckToast.textContent = '';
+    if (ckMask) ckMask.classList.add('open');
+  }
+
+  document.querySelectorAll('[data-ck-tab]').forEach(function (b) {
+    b.addEventListener('click', function () { selectCkTab(b.getAttribute('data-ck-tab')); });
+  });
+  document.querySelectorAll('[data-checkout-tier]').forEach(function (btn) {
+    btn.addEventListener('click', function (ev) {
+      ev.preventDefault();
+      openCheckout(btn.getAttribute('data-checkout-tier'));
+    });
+  });
+  var ckClose = document.getElementById('ck-close');
+  if (ckClose && ckMask) ckClose.addEventListener('click', function () { ckMask.classList.remove('open'); });
+  if (ckMask) ckMask.addEventListener('click', function (ev) { if (ev.target === ckMask) ckMask.classList.remove('open'); });
+
+  var copyAddr = document.getElementById('ck-copy-addr');
+  if (copyAddr) copyAddr.addEventListener('click', function () {
+    if (navigator.clipboard) navigator.clipboard.writeText('0x0EE6Ce78e3f0e99b455D8050CC3a66D3C96e2ABB');
+    if (ckToast) ckToast.textContent = (DICT[curLang] || DICT.zh).ck_copied_addr;
+  });
+  var copyEmail = document.getElementById('ck-copy-email');
+  if (copyEmail) copyEmail.addEventListener('click', function () {
+    if (navigator.clipboard) navigator.clipboard.writeText('cezzv0816@gmail.com');
+    if (ckToast) ckToast.textContent = (DICT[curLang] || DICT.zh).ck_copied_email;
+  });
+
+  /* --- Language Switcher --- */
+  function applyLang(lang) {
+    curLang = lang === 'en' ? 'en' : 'zh';
+    var d = DICT[curLang] || DICT.zh;
+    document.documentElement.lang = curLang === 'en' ? 'en' : 'zh-CN';
+    document.title = d.title;
+    document.querySelectorAll('[data-i18n]').forEach(function (el) {
+      var k = el.getAttribute('data-i18n');
+      if (d[k] != null) el.textContent = d[k];
+    });
+    document.querySelectorAll('[data-i18n-html]').forEach(function (el) {
+      var k = el.getAttribute('data-i18n-html');
+      if (d[k] != null) el.innerHTML = d[k];
+    });
+    document.querySelectorAll('.lang-btn').forEach(function (b) {
+      b.classList.toggle('active', b.getAttribute('data-lang') === curLang);
+    });
+    renderStage(false);
+    renderSdkSnippet();
+    renderGateCase();
+    renderCreemPane();
+    try { localStorage.setItem('atlas_landing_lang', curLang); } catch (e) {}
+  }
+
+  document.querySelectorAll('.lang-btn').forEach(function (b) {
+    b.addEventListener('click', function () { applyLang(b.getAttribute('data-lang')); });
+  });
+
+  var copyCodeBtn = document.getElementById('btn-copy-code');
+  if (copyCodeBtn) {
+    copyCodeBtn.addEventListener('click', function () {
+      var code = (document.getElementById('pre-trade-snippet').textContent || '').trim();
+      if (navigator.clipboard) navigator.clipboard.writeText(code);
+      copyCodeBtn.textContent = (DICT[curLang] || DICT.zh).code_copied;
+      setTimeout(function () { copyCodeBtn.textContent = (DICT[curLang] || DICT.zh).code_copy; }, 1800);
+    });
+  }
+
+  /* --- Lightbox --- */
+  var lb = document.getElementById('lb-mask'), lbImg = document.getElementById('lb-img');
+  function openZoom() {
+    if (!lb || !lbImg) return;
+    lbImg.src = shotSrc(curShot);
+    lb.classList.add('open');
+  }
+  var svp = document.getElementById('stage-viewport');
+  var zBtn = document.getElementById('btn-stage-zoom');
+  if (svp) svp.addEventListener('click', openZoom);
+  if (zBtn) zBtn.addEventListener('click', openZoom);
+  if (lb) lb.addEventListener('click', function () { lb.classList.remove('open'); });
+  document.addEventListener('keydown', function (ev) {
+    if (ev.key === 'Escape') {
+      if (ckMask) ckMask.classList.remove('open');
+      if (lb) lb.classList.remove('open');
+    }
+  });
+
+  var saved = null;
+  try { saved = localStorage.getItem('atlas_landing_lang'); } catch (e) {}
+  var init = saved || ((navigator.language || '').toLowerCase().indexOf('zh') === 0 ? 'zh' : 'en');
+  applyLang(init);
+  resetStageTimer();
+  resetGateTimer();
+})();

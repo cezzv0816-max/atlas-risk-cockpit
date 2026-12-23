@@ -1,5 +1,5 @@
-/* Static GitHub Pages evergreen fetch adapter (V4.9.6): maps /api/* to ./api/*.json,
-   enriches V4.9.6 dual-pulse & AI attribution, and simulates POST /api/v1/pre-trade-check locally. */
+/* Static GitHub Pages evergreen fetch adapter (v1.4 · V5.0): maps /api/* to ./api/*.json,
+   enriches evergreen timestamps, and simulates v1.4 POST /api/v1/pre-trade-check (enforce/shadow + violations + hash-chain verify) locally. */
 (function () {
   var origFetch = window.fetch.bind(window);
   var MAP = {
@@ -9,6 +9,7 @@
     '/api/news-workbench': './api/news.json',
     '/api/commission-coverage': './api/commission.json',
     '/api/health': './api/health.json',
+    '/health': './api/health.json',
     '/api/license/status': './api/license.json',
     '/api/settings/vault': './api/vault.json',
     '/api/settings/risk': './api/risk.json'
@@ -26,8 +27,25 @@
     fomc_blackout_hours: 4,
     earnings_guard_enabled: true
   };
+  var demoAuditSeq = 0;
+  var demoPrevHash = '0000000000000000000000000000000000000000000000000000000000000000';
+  var demoAuditRows = [];
+
   function isoOffset(msDelta) {
     return new Date(Date.now() + msDelta).toISOString();
+  }
+  function pseudoSha256(str) {
+    /* Deterministic lightweight 64-hex digest for static browser demo audit preview */
+    var h1 = 0x811c9dc5, h2 = 0x1000193, h3 = 0x9e3779b9, h4 = 0x85ebca6b;
+    for (var i = 0; i < str.length; i++) {
+      var c = str.charCodeAt(i);
+      h1 = Math.imul(h1 ^ c, 0x01000193) >>> 0;
+      h2 = Math.imul(h2 ^ (c + i), 0x85ebca6b) >>> 0;
+      h3 = Math.imul(h3 ^ (c * 31), 0xc2b2ae35) >>> 0;
+      h4 = Math.imul(h4 ^ (c + (i << 3)), 0x27d4eb2f) >>> 0;
+    }
+    function hex8(n) { return ('00000000' + (n >>> 0).toString(16)).slice(-8); }
+    return hex8(h1) + hex8(h2) + hex8(h3) + hex8(h4) + hex8(h1 ^ h3) + hex8(h2 ^ h4) + hex8(h1 + h2) + hex8(h3 + h4);
   }
   function jsonResponse(obj, code) {
     return new Response(JSON.stringify(obj), {
@@ -42,7 +60,7 @@
       status: 'AVAILABLE',
       checked_at: isoOffset(0),
       display_only: true,
-      counts: { pass_: 18, watch: 3, veto: 1, confirmed: 16, partial: 2 },
+      counts: { pass_: 24, watch: 4, veto: 1, confirmed: 22, partial: 2 },
       events: [
         {
           event_id: 'demo-aapl-veto',
@@ -77,14 +95,14 @@
           use_state: 'CURRENT_RESEARCH_CANDIDATE',
           title: 'Hyperscaler AI Infrastructure Capex Guidance Lifts ASIC & Memory Suppliers',
           records: [{ source: 'yahoo_finance_ticker_rss', title: '云厂商上调 AI 算力资本开支指引，ASIC 与高端存储板块维持相对强势', published_at: isoOffset(-2.8 * H), status: 'confirmed' }],
-          mappings: [{ symbol: 'NVDA', pair: 'NVDA/USDT:USDT' }, { symbol: 'MRVL', pair: 'MRVL/USDT:USDT' }, { symbol: 'META', pair: 'META/USDT:USDT' }]
+          mappings: [{ symbol: 'NVDA', pair: 'NVDA/USDT:USDT' }, { symbol: 'AVGO', pair: 'AVGO/USDT:USDT' }, { symbol: 'MRVL', pair: 'MRVL/USDT:USDT' }]
         },
         {
           event_id: 'demo-btc-5',
           use_state: 'CURRENT_RESEARCH_CANDIDATE',
-          title: 'BTC Futures Funding Normalizes After Leverage Flush Across Major Venues',
-          records: [{ source: 'jin10_news', title: '加密永续合约资金费率回归中性，大额清算后短期波动率进入收敛观察区', published_at: isoOffset(-4.5 * H), status: 'partial' }],
-          mappings: [{ symbol: 'BTC', pair: 'BTC/USDT:USDT' }, { symbol: 'ETH', pair: 'ETH/USDT:USDT' }, { symbol: 'SOL', pair: 'SOL/USDT:USDT' }]
+          title: 'ETH Perpetual Funding Turns Deeply Negative After Leverage Flush',
+          records: [{ source: 'jin10_news', title: 'ETH 永续资金费率转负并伴随 4h OI 快速出清，加密衍生品硬门禁自动拦空', published_at: isoOffset(-4.5 * H), status: 'partial' }],
+          mappings: [{ symbol: 'ETH', pair: 'ETH/USDT:USDT' }, { symbol: 'BTC', pair: 'BTC/USDT:USDT' }, { symbol: 'SOL', pair: 'SOL/USDT:USDT' }]
         }
       ],
       calendar: [
@@ -103,14 +121,14 @@
     if (!data || typeof data !== 'object') return data;
     var H = 3600000, M = 60000;
     data.captured_at = isoOffset(0);
-    data.release = { release: 'v1.3', release_tag: 'v1.3-demo' };
+    data.release = { release: 'atlas-risk-cockpit-v1.4', release_tag: 'v1.4.0' };
     data.catalyst_veto = {
       active: {
         'AAPL/USDT:USDT': {
           verdict: 'MAJOR_CATALYST_BULLISH',
           until: isoOffset(10 * H),
           summary_zh: '半导体供应链 85 亿美元本土协议落地 · 自动拦截逆新闻做空',
-          headline: 'Micron-Apple $8.5B US supply pact lifts hardware outlook'
+          headline: 'Semiconductor supply pact lifts Apple hardware outlook'
         }
       }
     };
@@ -124,19 +142,19 @@
       ]
     };
     data.host_metrics = {
-      cpu_cores: 4, cpu_total_pct: 31.4, cpu_per_core_pct: [28, 36, 33, 29],
-      owner_pid: 1042, owner_cpu_pct: 24.5, owner_rss_mb: 168,
+      cpu_cores: 4, cpu_total_pct: 29.8, cpu_per_core_pct: [26, 34, 31, 28],
+      owner_pid: 1042, owner_cpu_pct: 22.4, owner_rss_mb: 164,
       worker_pid: null, worker_cpu_pct: 0, worker_rss_mb: 0,
-      mem_used_gb: 2.1, mem_total_gb: 8.0, mem_used_pct: 26.3, load_1m: 0.42
+      mem_used_gb: 2.1, mem_total_gb: 8.0, mem_used_pct: 26.3, load_1m: 0.41
     };
     if (data.engine && typeof data.engine === 'object') {
       data.engine.recent_decision_trail = {
         rows: [
           { pair: 'NBIS/USDT:USDT', state: 'BLOCKED', reason: 'FINAL_STOP_DISTANCE_INVALID (8.22% > 6.0%)', at: isoOffset(-12 * M) },
           { pair: 'AAPL/USDT:USDT', state: 'BLOCKED', reason: 'CATALYST_VETO_ACTIVE (MAJOR_CATALYST_BULLISH)', at: isoOffset(-24 * M) },
+          { pair: 'ETH/USDT:USDT', state: 'BLOCKED', reason: 'CRYPTO_FUNDING_CROWDED_SHORT_BLOCKED (-0.042%)', at: isoOffset(-42 * M) },
           { pair: 'MU/USDT:USDT', state: 'BLOCKED', reason: 'EARNINGS_WINDOW_24H_PROTECTION', at: isoOffset(-1.4 * H) },
           { pair: 'SOL/USDT:USDT', state: 'SKIPPED', reason: 'EMA200_ENTANGLED_COOLDOWN', at: isoOffset(-2.9 * H) },
-          { pair: 'ETH/USDT:USDT', state: 'ADOPTED', price: 3284.50, stop: 3348.20, at: isoOffset(-4.8 * H) },
           { pair: 'XAU/USDT:USDT', state: 'ADOPTED', price: 2710.0, stop: 2665.0, at: isoOffset(-9.5 * H) }
         ]
       };
@@ -144,8 +162,12 @@
     return data;
   }
   function simulatePreTradeCheck(rawBody) {
+    var t0 = performance.now ? performance.now() : Date.now();
     var p = {};
     try { p = JSON.parse(rawBody || '{}'); } catch (e) {}
+    var mode = String(p.mode || 'enforce').toLowerCase() === 'shadow' ? 'shadow' : 'enforce';
+    var accountId = String(p.account_id || p.tenant_id || 'desk-main').replace(/[^A-Za-z0-9._-]/g, '').slice(0, 48) || 'default';
+    var strategyId = String(p.strategy_id || 'ai-breakout').replace(/[^A-Za-z0-9._-]/g, '').slice(0, 48) || 'default';
     var sym = String(p.symbol || '').toUpperCase().split('/')[0].replace(/USDT$/, '');
     var side = String(p.side || '').toUpperCase();
     var entry = Number(p.entry_price) || 0;
@@ -153,54 +175,100 @@
     var notional = Number(p.notional_usdt) || 0;
     var equity = Number(p.equity_usdt) || 1000;
     var isCrypto = /^(BTC|ETH|SOL|BNB|XRP|DOGE)$/.test(sym);
+    var sector = isCrypto ? 'crypto' : (/^(XAU|XAG)$/.test(sym) ? 'metals' : (/^(CL|BZ|NATGAS)$/.test(sym) ? 'energy' : (/^(NVDA|AVGO|AMD|MU|MRVL|INTC|SNDK|SKHY)$/.test(sym) ? 'semis' : (/^(AAPL|AMZN|META|GOOGL|TSLA)$/.test(sym) ? 'megacap' : 'ai_software'))));
     var maxStop = isCrypto ? DEMO_RISK.max_stop_distance_crypto_pct : DEMO_RISK.max_stop_distance_equity_pct;
-    var checks = [], blocked = [];
-    function rec(rule, ok, code, detail) {
+    var checks = [], failed = [], violations = [];
+    function rec(rule, ok, code, detail, details) {
       checks.push({ rule: rule, passed: ok, code: code, detail: detail });
-      if (!ok) blocked.push(code);
+      if (!ok) {
+        failed.push(code);
+        violations.push({ policy: rule, code: code, reason: detail, details: details || {} });
+      }
     }
     var stopPct = null;
     if (entry <= 0 || stop <= 0) {
-      rec('STOP_LOSS_REQUIRED', false, 'STOP_PRICE_MISSING', 'Fail-Closed: positive entry_price and stop_price required');
+      rec('STOP_LOSS_REQUIRED', false, 'STOP_PRICE_MISSING', 'Fail-Closed: positive entry_price and stop_price required', { entry_price: entry, stop_price: stop });
     } else if ((side === 'LONG' && stop >= entry) || (side === 'SHORT' && stop <= entry)) {
-      rec('STOP_LOSS_REQUIRED', false, 'STOP_DIRECTION_INVALID', side + ' stop ' + stop + ' invalid vs entry ' + entry);
+      rec('STOP_LOSS_REQUIRED', false, 'STOP_DIRECTION_INVALID', side + ' stop ' + stop + ' invalid vs entry ' + entry, { side: side, entry_price: entry, stop_price: stop });
     } else {
       stopPct = Math.abs(entry - stop) / entry * 100;
       rec('STOP_LOSS_REQUIRED', true, 'OK', 'stop distance ' + stopPct.toFixed(2) + '%');
     }
     if (stopPct != null) {
-      if (stopPct > maxStop) rec('MAX_STOP_DISTANCE', false, 'FINAL_STOP_DISTANCE_INVALID', 'stop width ' + stopPct.toFixed(2) + '% exceeds ' + maxStop.toFixed(1) + '% ceiling');
+      if (stopPct > maxStop) rec('MAX_STOP_DISTANCE', false, 'FINAL_STOP_DISTANCE_INVALID', 'stop width ' + stopPct.toFixed(2) + '% exceeds ' + maxStop.toFixed(1) + '% ceiling (' + sector + ')', { stop_pct: Number(stopPct.toFixed(4)), max_stop_pct: maxStop, sector: sector });
       else rec('MAX_STOP_DISTANCE', true, 'OK', stopPct.toFixed(2) + '% <= ' + maxStop.toFixed(1) + '%');
     }
     if (stopPct != null && notional > 0 && equity > 0) {
       var lossPct = (notional * (stopPct / 100)) / equity * 100;
-      if (lossPct > DEMO_RISK.max_loss_per_trade_pct * 1.05) rec('MAX_LOSS_PER_TRADE', false, 'TRADE_RISK_EXCEEDS_LIMIT', 'projected loss ' + lossPct.toFixed(2) + '% > ' + DEMO_RISK.max_loss_per_trade_pct.toFixed(2) + '%');
+      if (lossPct > DEMO_RISK.max_loss_per_trade_pct * 1.05) rec('MAX_LOSS_PER_TRADE', false, 'TRADE_RISK_EXCEEDS_LIMIT', 'projected loss ' + lossPct.toFixed(2) + '% > ' + DEMO_RISK.max_loss_per_trade_pct.toFixed(2) + '%', { projected_loss_pct: Number(lossPct.toFixed(4)), limit_pct: DEMO_RISK.max_loss_per_trade_pct });
       else rec('MAX_LOSS_PER_TRADE', true, 'OK', 'projected loss ' + lossPct.toFixed(2) + '% <= ' + DEMO_RISK.max_loss_per_trade_pct.toFixed(2) + '%');
     }
-    if (sym === 'MU') rec('EARNINGS_GUARD', false, 'EARNINGS_WINDOW_24H_PROTECTION', 'MU earnings in +14.0h (±24h window)');
+    rec('EXISTING_STOP_COVERAGE', true, 'OK', '3 open positions verified');
+    if (sym === 'MU') rec('EARNINGS_GUARD', false, 'EARNINGS_WINDOW_24H_PROTECTION', 'MU earnings in +14.0h (±24h window)', { events: ['MU earnings in +14.0h'] });
     else rec('EARNINGS_GUARD', true, 'OK', 'no ±24h earnings conflict');
-    if (sym === 'AAPL' && side === 'SHORT') rec('NEWS_CATALYST_VETO', false, 'CATALYST_VETO_ACTIVE', 'MAJOR_CATALYST_BULLISH: Micron-Apple $8.5B deal');
+    if (sym === 'AAPL' && side === 'SHORT') rec('NEWS_CATALYST_VETO', false, 'CATALYST_VETO_ACTIVE', 'MAJOR_CATALYST_BULLISH: $8.5B US semiconductor supply pact', { headlines: ['$8.5B US semiconductor supply pact'] });
     else rec('NEWS_CATALYST_VETO', true, 'OK', 'no active counter-catalyst veto');
-    return {
+
+    var wouldBlock = failed.length > 0;
+    var allow = !wouldBlock || mode === 'shadow';
+    var decision = !wouldBlock ? 'ALLOW' : (mode === 'shadow' ? 'SHADOW_ALLOW' : 'DENY');
+    var outcomeType = !wouldBlock ? 'PASS' : 'BUSINESS_REJECT';
+    var elapsed = Math.max(0.42, ((performance.now ? performance.now() : Date.now()) - t0));
+
+    demoAuditSeq += 1;
+    var receipt = {
       schema: 'atlas_pre_trade_check_v1',
       request_id: 'ptc_demo_' + Math.random().toString(16).slice(2, 10),
-      rule_version: 'atlas-pretrade-v1.3',
+      rule_version: 'atlas-pretrade-v1.4',
       checked_at: isoOffset(0),
+      latency_ms: Number(elapsed.toFixed(3)),
+      mode: mode,
+      account_id: accountId,
+      strategy_id: strategyId,
       symbol: sym,
       side: side,
-      allow: blocked.length === 0,
-      decision: blocked.length === 0 ? 'ALLOW' : 'DENY',
-      blocked_by: blocked,
+      sector: sector,
+      allow: allow,
+      would_block: wouldBlock,
+      decision: decision,
+      outcome_type: outcomeType,
+      fail_mode: 'fail_closed',
+      blocked_by: (!wouldBlock || mode === 'shadow') ? [] : failed,
+      shadow_blocked_by: (wouldBlock && mode === 'shadow') ? failed : [],
+      violations: violations,
       checks: checks,
-      snapshot_mode: 'DEMO_STATIC'
+      snapshot_mode: 'DEMO_STATIC',
+      audit: { seq: demoAuditSeq, prev_sha256: demoPrevHash }
     };
+    receipt.audit.entry_sha256 = pseudoSha256(JSON.stringify(receipt));
+    demoPrevHash = receipt.audit.entry_sha256;
+    demoAuditRows.push(receipt);
+    return receipt;
   }
+
   window.fetch = function (input, init) {
     var url = typeof input === 'string' ? input : (input && input.url) || '';
     var method = (init && init.method || 'GET').toUpperCase();
     var path = url.split('?')[0];
     if (method === 'POST' && path === '/api/v1/pre-trade-check') {
       return Promise.resolve(jsonResponse(simulatePreTradeCheck(init && init.body), 200));
+    }
+    if (method === 'GET' && path === '/api/v1/pre-trade-check/verify') {
+      return Promise.resolve(jsonResponse({
+        ok: true,
+        checked: demoAuditSeq,
+        first_seq: demoAuditSeq > 0 ? 1 : null,
+        last_seq: demoAuditSeq > 0 ? demoAuditSeq : null,
+        error: null,
+        mode: 'DEMO_STATIC'
+      }, 200));
+    }
+    if (method === 'GET' && path === '/api/v1/pre-trade-check/history') {
+      return Promise.resolve(jsonResponse({
+        schema: 'atlas_pre_trade_history_v1',
+        count: demoAuditRows.length,
+        rows: demoAuditRows.slice().reverse()
+      }, 200));
     }
     if (method !== 'GET' && path.indexOf('/api/') === 0) {
       return Promise.resolve(jsonResponse({

@@ -1,6 +1,7 @@
-/* Atlas Risk Cockpit V4.9.6 — Guided Demo Portal Prompt & Interactive Console Module Annotations.
-   Activates automatically on /demo/ or when ?tour=1 is present (never intrudes on normal live sessions). */
+/* Atlas Risk Cockpit v1.4 (V5.0) — Strict-CSP Guided Demo Portal Prompt & Interactive Console Module Annotations.
+   All styles live in terminal.css (zero <style> injection, zero inline style attributes). */
 (function () {
+  if (location.search.indexOf('shot=1') >= 0) return;
   var isDemoPath = location.pathname.indexOf('/demo') >= 0;
   var hasTourParam = location.search.indexOf('tour=1') >= 0;
   if (!isDemoPath && !hasTourParam) return;
@@ -15,28 +16,28 @@
       sel: '#kpi-row',
       shortZh: '全局风控态势', shortEn: 'Risk Telemetry',
       titleZh: '① 顶部全局风控态势栏', titleEn: '1. Global Risk Telemetry Bar',
-      descZh: '一眼掌握引擎自愈状态、只读实盘持仓与止损覆盖率（3/3）、全盘顺势/逆滤分流、新闻催化 VETO 拦截计数，以及美股财报 ±24h 倒计时。',
-      descEn: 'Monitor engine heartbeat, read-only open positions & exchange stop coverage (3/3), trend vs. blocked counts, active news VETO gates, and ±24h earnings countdown.',
+      descZh: '一眼掌握引擎自愈状态、只读实盘持仓与止损覆盖率（3/3）、全盘 31 合约顺势/逆滤分流、新闻催化 VETO 拦截计数，以及美股财报 ±24h 倒计时。',
+      descEn: 'Monitor engine heartbeat, read-only open positions & exchange stop coverage (3/3), 31-contract trend split, active news VETO gates, and ±24h earnings countdown.',
       pinPos: 'tl', cardPref: 'bottom'
     },
     {
       id: 'radar',
       num: '2',
       sel: 'aside.sidebar',
-      shortZh: '多资产实时雷达', shortEn: 'Asset Radar',
-      titleZh: '② 左侧多资产实时雷达', titleEn: '2. Multi-Asset Opportunity Radar',
-      descZh: '统一监控加密、美股、黄金与原油 26+ 标的；一键按「操作价值」或「异常波动」排序，绿色/红色脉冲点实时标出最临近 4h 触发线的合约。',
-      descEn: 'Track 26+ Crypto, US Equities, Gold & Oil contracts. Sort by Actionable Value or Volatility Anomaly — pulsing badges mark symbols closest to 4h triggers.',
+      shortZh: '31 合约实时雷达', shortEn: '31-Asset Radar',
+      titleZh: '② 左侧 31 合约多资产雷达', titleEn: '2. 31-Contract Multi-Asset Radar',
+      descZh: '统一监控加密、美股 AI 芯片与云算力、黄金与原油 31 标的；支持按操作价值或波动异动排序，实时标出最临近 4h 触发线的合约。',
+      descEn: 'Track 31 Crypto, US AI Semis/Cloud, Gold & Oil contracts. Sort by actionable value or volatility anomaly — pulsing badges mark symbols nearest 4h triggers.',
       pinPos: 'tr', cardPref: 'right'
     },
     {
       id: 'pulse',
       num: '3',
-      sel: '#news-headline-span',
-      shortZh: '双条催化脉冲带', shortEn: 'Catalyst Pulse',
-      titleZh: '③ 双条催化脉冲 & 异动归因', titleEn: '3. Dual Catalyst Pulse Ribbon',
-      descZh: '按 15m 滚动捕捉全市场 4h 涨跌幅异动并自动匹配对应新闻，顶部双条轮播实时标明利多 / 利空与 VETO 否决状态，无需点开合约即可秒辨催化。',
-      descEn: 'Detects rolling 4h moves every 15m and pairs sudden spikes with matched headlines — see bullish/bearish catalysts and active VETO blocks without clicking in.',
+      sel: '#deriv-pulse-bar',
+      shortZh: '衍生品脉冲 & 31全景', shortEn: 'Derivatives Pulse',
+      titleZh: '③ 全盘 31 合约衍生品脉冲条 & 全景矩阵', titleEn: '3. 31-Contract Derivatives Pulse & Matrix',
+      descZh: '实时筛选全盘资金费率、4h OI 异动与大户多空拥挤警报；点击「31全景 ▾」展开可排序对比矩阵，点击任意标的直跳主 K 线。',
+      descEn: 'Filter funding rate spikes, 4h OI surges & top-trader crowding across 31 pairs. Open the sortable 31-pair drawer or click any chip to jump to its chart.',
       pinPos: 'tr', cardPref: 'bottom'
     },
     {
@@ -45,80 +46,41 @@
       sel: '.desk-kline-card',
       shortZh: 'TradingView 主图', shortEn: 'TradingView Chart',
       titleZh: '④ TradingView 4.2.3 互动主 K 线', titleEn: '4. TradingView 4.2.3 Main Chart',
-      descZh: '内联专业 K 线引擎（零外部 CDN），支持滚轮缩放与十字光标 OHLC，直接叠加 4h EMA200、触发线、入场价与交易所实盘硬止损线；按 M 键秒切极简暗黑。',
-      descEn: 'Bundled TradingView engine (zero CDN) with smooth zoom, OHLC crosshair, 4h EMA200, trigger rail, entry price & verified exchange stop lines. Press M for Minimal Dark.',
+      descZh: '内联专业 K 线引擎（零外部 CDN），直接叠加 4h EMA200、触发线、入场价与交易所实盘硬止损线；按 M 键秒切机构极简纯黑终端。',
+      descEn: 'Bundled TradingView engine (zero CDN) with 4h EMA200, trigger rail, entry price & verified exchange stop lines. Press M for Institutional Obsidian Dark.',
       pinPos: 'tr', cardPref: 'left'
     },
     {
       id: 'bottom',
       num: '5',
       sel: '.desk-bottom-row',
-      shortZh: '基准对照 & 6板块', shortEn: 'Index & 6 Sectors',
-      titleZh: '⑤ 大盘基准对照 & 6 大板块静默概览', titleEn: '5. Index Benchmark & 6-Sector Map',
-      descZh: '左侧随时切换 QQQ / SPY / BTC 参照大盘风向；右侧直观解释黄金、原油、加密、芯片、大科技与 AI 前沿 6 大板块当前持仓或静默原因。',
-      descEn: 'Compare QQQ / SPY / BTC market regime on the left, and inspect why each of the 6 asset sectors is holding or staying flat on the right.',
+      shortZh: '治理栏 & 2×4风险簇', shortEn: 'Governance & 2×4 Matrix',
+      titleZh: '⑤ 组合风控治理栏 & 2×4 风险簇矩阵', titleEn: '5. Portfolio Governance & 2×4 Risk Clusters',
+      descZh: '顶部治理栏实时展示 QQQ 大盘体制、滚动 Beta 敞口帽与三灯防退化监控；下方 2×4 矩阵清晰监控 8 大跨资产同簇槽位限仓与静默原因。',
+      descEn: 'Top governance pills track QQQ regime, rolling Beta caps & 3-light stability watch; below, the 2×4 matrix monitors slot utilization across 8 correlated risk clusters.',
       pinPos: 'tl', cardPref: 'top'
     },
     {
       id: 'right',
       num: '6',
       sel: 'aside.right-panel',
-      shortZh: '持仓与 5 项准入链', shortEn: 'Positions & Gates',
-      titleZh: '⑥ 实盘持仓、止损核验与准入链', titleEn: '6. Live Positions & 5-Gate Chain',
-      descZh: '实时列出每笔在仓盈亏与交易所硬止损价格，下方 5 枚准入灯逐项显示箱体 / EMA200 / 反抽 / 美股时段 / 催化门禁状态，并附财报与宏观日程。',
-      descEn: 'Verifies live PnL and hard exchange stop prices, displays the 5-step admission chain (Channel / EMA200 / Pullback / US Session / Catalyst), plus upcoming earnings.',
+      shortZh: 'SVG 多空仪 & 准入链', shortEn: 'SVG Gauge & Gates',
+      titleZh: '⑥ CSP 安全纯 SVG 大户多空仪 & 5 项准入链', titleEn: '6. CSP-Safe SVG Ratio Gauge & 5-Gate Chain',
+      descZh: '右栏集成零内联样式纯 SVG 大户多空比例仪、4 项衍生品硬指标与 5 枚准入灯，紧凑呈现单合约风控全景与财报日程。',
+      descEn: 'Right panel pairs a strict-CSP pure SVG top-trader long/short ratio gauge with 4 tabular derivatives metrics, 5-lamp admission strip & earnings calendar.',
       pinPos: 'tl', cardPref: 'left'
     },
     {
       id: 'settings',
       num: '7',
       sel: '#nav-btn-settings',
-      shortZh: 'Pre-Trade 门禁压测', shortEn: 'Pre-Trade Gate',
-      titleZh: '⑦ 设置与门禁压测 & 下滑情报复盘', titleEn: '7. Pre-Trade Gate Tester & Review',
-      descZh: '点击顶部「⚙ 设置与门禁」即可在线实测本地 7 层 POST /api/v1/pre-trade-check（模拟 NBIS 宽止损拒绝 / AAPL 新闻 VETO）；或在当前页直接下滑查看纯比例资金曲线复盘。',
-      descEn: 'Click Settings & Gate in the top bar to test POST /api/v1/pre-trade-check live (NBIS wide stop / AAPL news VETO), or scroll down for AI attribution & pure-% equity curve.',
+      shortZh: 'v1.4 门禁 & 影子模式', shortEn: 'v1.4 Shadow/Enforce Gate',
+      titleZh: '⑦ v1.4 门禁压测（Shadow / Enforce）& 哈希链验真', titleEn: '7. v1.4 Pre-Trade Gate & Audit Chain Verify',
+      descZh: '点击顶部「⚙ 设置与门禁」即可一键测试 v1.4 enforce / shadow 双模式、查看结构化 violations 拒绝枚举，并校验 SHA-256 防篡改审计链。',
+      descEn: 'Click Settings & Gate to run one-click enforce/shadow checks, inspect structured violations, and verify the tamper-evident SHA-256 audit chain.',
       pinPos: 'bl', cardPref: 'bottom', isSettingsBtn: true
     }
   ];
-
-  var CSS = [
-    '.atour-portal-bar{position:fixed;top:18px;left:50%;transform:translateX(-50%);z-index:120;display:flex;align-items:center;gap:14px;max-width:min(820px,94vw);padding:11px 16px;border-radius:12px;background:rgba(12,17,28,.9);border:1px solid rgba(230,201,137,.46);backdrop-filter:blur(16px);box-shadow:0 18px 48px rgba(0,0,0,.62),0 0 0 1px rgba(255,255,255,.05) inset;color:#eef3fb;font-size:13px;line-height:1.45;}',
-    '.atour-step-tag{flex-shrink:0;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px;color:#0a0d14;background:#e6c989;}',
-    '.atour-portal-txt{flex:1;color:rgba(232,240,252,.9);}',
-    '.atour-portal-txt strong{color:#fff;}',
-    '.atour-btn{flex-shrink:0;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);color:#eef3fb;padding:7px 13px;border-radius:8px;font-size:12.5px;font-weight:600;cursor:pointer;white-space:nowrap;transition:all .15s ease;}',
-    '.atour-btn:hover{background:rgba(255,255,255,.13);}',
-    '.atour-btn.primary{border-color:rgba(230,201,137,.6);background:linear-gradient(135deg,#efd89e,#c9a252);color:#090c12;font-weight:700;}',
-    '.atour-btn.primary:hover{filter:brightness(1.06);}',
-    '.atour-dock-callout{position:fixed;z-index:121;pointer-events:none;padding:6px 12px;border-radius:8px;background:#e6c989;color:#090c12;font-size:12px;font-weight:700;box-shadow:0 10px 28px rgba(230,201,137,.38);white-space:nowrap;animation:atourBounce 1.8s ease-in-out infinite;}',
-    '.atour-dock-callout::after{content:"";position:absolute;left:50%;bottom:-6px;transform:translateX(-50%);border-width:6px 6px 0;border-style:solid;border-color:#e6c989 transparent transparent;}',
-    '@keyframes atourBounce{0%,100%{transform:translate(-50%,0);}50%{transform:translate(-50%,-6px);}}',
-    '.atour-dock-ring{box-shadow:0 0 0 2px #e6c989,0 0 24px rgba(230,201,137,.55) !important;}',
-
-    '.atour-pins-layer{position:fixed;inset:0;z-index:115;pointer-events:none;}',
-    '.atour-pin{position:fixed;pointer-events:auto;display:inline-flex;align-items:center;gap:6px;padding:4px 10px 4px 5px;border-radius:999px;border:1px solid rgba(230,201,137,.62);background:rgba(12,17,28,.92);color:#f5f8fd;font-size:11.5px;font-weight:700;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.55),0 0 0 1px rgba(230,201,137,.18);backdrop-filter:blur(8px);transition:transform .16s ease,background .16s ease,border-color .16s ease;}',
-    '.atour-pin i{width:19px;height:19px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-style:normal;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11px;font-weight:800;background:#e6c989;color:#0a0d14;}',
-    '.atour-pin:hover,.atour-pin.active{background:rgba(230,201,137,.22);border-color:#f3dca4;transform:scale(1.04);}',
-    '.atour-pin.active{box-shadow:0 0 0 3px rgba(230,201,137,.28),0 10px 28px rgba(0,0,0,.65);}',
-
-    '.atour-spot-ring{position:fixed;z-index:114;pointer-events:none;border-radius:12px;border:2px solid #e6c989;box-shadow:0 0 0 4px rgba(230,201,137,.16),0 0 36px rgba(230,201,137,.28);transition:all .22s cubic-bezier(.22,1,.36,1);}',
-
-    '.atour-card{position:fixed;z-index:122;width:min(380px,92vw);padding:16px 18px;border-radius:12px;background:rgba(11,16,26,.96);border:1px solid rgba(230,201,137,.5);backdrop-filter:blur(16px);box-shadow:0 24px 64px rgba(0,0,0,.72);color:#eef3fb;}',
-    '.atour-card-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px;}',
-    '.atour-card-top h4{margin:0;font-size:14.5px;color:#f5dfa8;font-weight:700;}',
-    '.atour-card-step{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11px;color:#8fa3be;}',
-    '.atour-card p{margin:0 0 14px;font-size:13px;line-height:1.6;color:rgba(222,232,248,.88);}',
-    '.atour-card-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;}',
-    '.atour-card-btns{display:flex;align-items:center;gap:6px;flex-wrap:wrap;}',
-
-    '.atour-reopen{position:fixed;right:18px;bottom:18px;z-index:118;display:inline-flex;align-items:center;gap:7px;padding:8px 14px;border-radius:999px;border:1px solid rgba(230,201,137,.5);background:rgba(13,19,31,.92);color:#e6c989;font-size:12.5px;font-weight:700;cursor:pointer;backdrop-filter:blur(10px);box-shadow:0 12px 32px rgba(0,0,0,.55);}',
-    '.atour-reopen:hover{background:rgba(230,201,137,.16);}',
-    '@media (max-width:780px){.atour-portal-bar{flex-wrap:wrap;padding:10px 12px;font-size:12px;}.atour-pin span{display:none;}.atour-pin{padding:3px;}}'
-  ].join('\n');
-
-  var styleEl = document.createElement('style');
-  styleEl.textContent = CSS;
-  document.head.appendChild(styleEl);
 
   var state = {
     dismissed: false,
@@ -186,8 +148,8 @@
     portalBar.innerHTML =
       '<span class="atour-step-tag">' + (isEn ? 'STEP 1/2 · PORTAL' : '导览 1/2 · 空间引导页') + '</span>' +
       '<div class="atour-portal-txt">' + (isEn
-        ? '<strong>Welcome to Atlas V4.9.6 Demo.</strong> Click any star node to preview telemetry, or enter the Console with interactive module annotations.'
-        : '<strong>欢迎体验 Atlas V4.9.6 在线演示。</strong>可先点周围星图节点预览全盘行情与催化，或直接进入主控制台开启「全模块功能标注」。') + '</div>' +
+        ? '<strong>Welcome to Atlas v1.4 (V5.0) Demo.</strong> Click any star node to preview telemetry, or enter the Console with interactive module annotations.'
+        : '<strong>欢迎体验 Atlas v1.4 (V5.0) 在线演示。</strong>可先点周围星图节点预览全盘行情与催化，或直接进入主控制台开启「全模块功能标注」。') + '</div>' +
       '<button type="button" class="atour-btn primary" id="atour-go-console">' + (isEn ? 'Enter Console + Annotations →' : '进入控制台并开启标注 →') + '</button>' +
       '<button type="button" class="atour-btn" id="atour-skip">' + (isEn ? 'Skip' : '跳过') + '</button>';
     document.body.appendChild(portalBar);
@@ -299,7 +261,7 @@
       '<p>' + (isEn ? st.descEn : st.descZh) + '</p>' +
       '<div class="atour-card-foot">' +
         '<div class="atour-card-btns">' +
-          '<button type="button" class="atour-btn" id="atour-prev"' + (state.stepIdx === 0 ? ' disabled style="opacity:.45;cursor:default"' : '') + '>' + (isEn ? 'Prev' : '上一项') + '</button>' +
+          '<button type="button" class="atour-btn" id="atour-prev"' + (state.stepIdx === 0 ? ' disabled' : '') + '>' + (isEn ? 'Prev' : '上一项') + '</button>' +
           '<button type="button" class="atour-btn primary" id="atour-next">' + (isLast ? (isEn ? 'Open Gate Tester →' : '前往门禁压测 →') : (isEn ? 'Next Module →' : '下一模块 →')) + '</button>' +
         '</div>' +
         '<div class="atour-card-btns">' +

@@ -1,1 +1,1 @@
-{"commission_coverage": {"status": "COMPLETE", "covered": 26, "total": 26}}
+{"commission_coverage": {"status": "COMPLETE", "complete": true, "covered": 31, "requested": 31, "total": 31}}

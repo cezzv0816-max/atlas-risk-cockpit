@@ -6,12 +6,12 @@
 <link rel="apple-touch-icon" sizes="180x180" href="../web/media/atlas-avatar-180.png?v=4.6.3" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="dark" />
-<title>Atlas Risk Cockpit V4.9 — Self-Hosted Multi-Asset Risk Console</title>
-<link rel="stylesheet" href="./style.css?v=4.7.9" />
-<link rel="stylesheet" href="./terminal.css?v=4.9.6" />
+<title>Atlas Risk Cockpit v1.4 — Self-Hosted Pre-Trade Risk Gate &amp; Multi-Asset Console</title>
+<link rel="stylesheet" href="./style.css?v=5.0.0" />
+<link rel="stylesheet" href="./terminal.css?v=5.0.0" />
 </head>
 <body>
-<script src="./static-fetch-shim.js?v=4.9.6"></script>
+<script src="./static-fetch-shim.js?v=5.0.0"></script>
 <script src="./boot-v46.js"></script>
 <div class="wallpaper" id="wallpaper">
   <video class="main-wp-video" id="main-vid-a" src="../web/media/console-wallpaper-seaside.mp4" poster="../web/media/console-poster.jpg" muted playsinline webkit-playsinline preload="none"></video>
@@ -98,7 +98,7 @@
       <div class="brand" data-on="backToPortal" title="返回水母星穹门户">
         <img class="brand-avatar" src="../web/media/atlas-avatar-512.png" alt="Atlas" />
         <div>
-          <h1>ATLAS <span class="brand-v4" id="brand-badge">V4.9</span></h1>
+          <h1>ATLAS <span class="brand-v4" id="brand-badge">V5.0</span></h1>
           <small id="brand-sub">全景观测台 · 读取中</small>
         </div>
       </div>
@@ -217,9 +217,10 @@
 
             <article class="glass vis-card desk-sector-card">
               <div class="sec-head">
-                <h3>6 大板块仓位与静默概览</h3>
+                <h3 id="desk-sector-title">组合风控治理 · 2×4 风险簇矩阵</h3>
                 <button type="button" class="mini-tab desk-jump-btn" data-on="scrollIntel" title="下滑查看情报与复盘区（快捷键 Tab）">下滑情报 ↓</button>
               </div>
+              <div class="portfolio-gov-bar" id="portfolio-gov-bar"></div>
               <div class="desk-sector-grid" id="desk-sector-grid"></div>
             </article>
           </div>
@@ -470,18 +471,30 @@
 
         <article class="glass set-card set-card-wide">
           <div class="sec-head">
-            <h3>本地下单前风控门禁实测（POST /api/v1/pre-trade-check · 策略无关）</h3>
-            <span class="badge ice">Freqtrade / CCXT / AI 策略下单前 1 行调用</span>
+            <h3>本地下单前风控门禁实测（v1.4 · POST /api/v1/pre-trade-check · Shadow / Enforce）</h3>
+            <span class="badge ice">AtlasGuardMixin · @atlas_guard · SHA-256 哈希链审计</span>
+          </div>
+          <div class="ptc-presets" id="ptc-presets">
+            <span class="ptc-presets-lbl">一键场景：</span>
+            <button type="button" class="ptc-preset-btn deny" data-ptc-preset="nbis-enforce">DENY · NBIS 宽止损 (8.22%)</button>
+            <button type="button" class="ptc-preset-btn shadow" data-ptc-preset="nbis-shadow">SHADOW · NBIS 影子试跑</button>
+            <button type="button" class="ptc-preset-btn deny" data-ptc-preset="aapl-veto">DENY · AAPL 新闻 VETO</button>
+            <button type="button" class="ptc-preset-btn allow" data-ptc-preset="btc-allow">ALLOW · BTC 合规放行</button>
+            <button type="button" class="ptc-preset-btn verify" id="btn-ptc-verify">校验 SHA-256 审计链</button>
           </div>
           <div class="ptc-test-grid">
+            <label class="rf-item"><span>门禁模式</span><select class="set-input" id="ptc-mode"><option value="enforce">enforce · 严格拦单</option><option value="shadow">shadow · 影子记录</option></select></label>
             <label class="rf-item"><span>合约代码</span><input type="text" class="set-input" id="ptc-sym" value="NBIS/USDT:USDT" /></label>
             <label class="rf-item"><span>方向</span><select class="set-input" id="ptc-side"><option value="SHORT">SHORT 空</option><option value="LONG">LONG 多</option></select></label>
             <label class="rf-item"><span>计划入场价</span><input type="number" step="0.01" class="set-input" id="ptc-entry" value="84.88" /></label>
             <label class="rf-item"><span>计划止损价</span><input type="number" step="0.01" class="set-input" id="ptc-stop" value="91.86" /></label>
             <label class="rf-item"><span>名义价值 (USDT)</span><input type="number" step="10" class="set-input" id="ptc-notional" value="200" /></label>
+            <label class="rf-item"><span>租户 account_id</span><input type="text" class="set-input" id="ptc-acct" value="desk-main" /></label>
+            <label class="rf-item"><span>策略 strategy_id</span><input type="text" class="set-input" id="ptc-strat" value="ai-breakout" /></label>
             <div class="rf-item ptc-btn-col"><button type="button" class="set-btn primary" id="btn-ptc-test">运行 Pre-Trade 检查 →</button></div>
           </div>
-          <pre class="ptc-out" id="ptc-out">点击上方按钮，即时模拟测试宽止损拦截（默认用例：NBIS 止损宽 8.22% > 6.0% 美股天花板）、财报黑窗与催化否决门禁…</pre>
+          <div class="ptc-verdict-bar" id="ptc-verdict-bar" hidden></div>
+          <pre class="ptc-out" id="ptc-out">点击上方「一键场景」或「运行 Pre-Trade 检查」，实时体验 v1.4 enforce / shadow 双模式、结构化 violations 拒绝枚举与防篡改 SHA-256 审计链校验…</pre>
         </article>
 
         <article class="glass set-card set-card-wide">
@@ -577,7 +590,7 @@
     </div>
   </div>
 
-<script src="./app.js?v=4.9.6" defer></script>
-<script src="./demo-tour.js?v=4.9.8" defer></script>
+<script src="./app.js?v=5.0.0" defer></script>
+<script src="./demo-tour.js?v=5.0.0" defer></script>
 </body>
 </html>

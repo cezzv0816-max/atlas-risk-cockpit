@@ -695,7 +695,7 @@
       ['jl-1', '新闻 & 催化', S.status ? (ns.veto ? ('VETO ' + ns.veto + ' · 观察 ' + ns.watch) : (fresh.staleHours >= 6 ? ('源滞后 ' + Math.round(fresh.staleHours) + 'h') : ('观察 ' + ns.watch + ' · PASS'))) : '读取中', topNewsTxt],
       ['jl-2', '运行态 & 4核', S.status ? ('主核 ' + (isNum(hm.owner_cpu_pct) ? Math.round(hm.owner_cpu_pct) + '%' : '—') + ' · 内存 ' + (isNum(hm.mem_used_pct) ? Math.round(hm.mem_used_pct) + '%' : '—')) : '读取中', errs ? (errs + ' 项待处理告警') : '全链路绿灯 · 0 活跃告警'],
       ['jl-3', '财报 & 日程', S.status ? (near ? (near.sym + ' T-' + Math.max(0, daysTo(near.d) || 0) + 'd') : '宏观日程就绪') : '读取中', near ? ('最近窗口 ' + bjTime(near.d)) : '每日 04:45 收盘清算'],
-      ['jl-4', (eq == null ? '—' : '$' + money(eq)) + ' USDT', S.status ? (pos.length ? (pos.length + ' 笔实盘在仓') : '空仓待命') : '读取中', '动态风险平价 · 5 槽独立风控']
+      ['jl-4', (S.demoBalanceMask || (S.branding && S.branding.demo_mode !== false)) ? 'DEMO ACCOUNT' : ((eq == null ? '—' : '$' + money(eq)) + ' USDT'), S.status ? (pos.length ? (pos.length + ' 笔在仓监控') : '空仓待命') : '读取中', '动态风险平价 · 5 槽独立风控']
     ];
     sets.forEach(function (it) {
       var strong = $(it[0] + '-t'), sub = $(it[0] + '-s'), prev = $(it[0] + '-p');
@@ -712,8 +712,9 @@
     /* Portal Floating Command Dock */
     var dTxt = $('pdock-pulse-txt');
     if (dTxt) {
-      var relv = (S.status && S.status.release && S.status.release.version) || 'r202';
-      dTxt.textContent = relv + ' · ' + (eq != null ? ('$' + money(eq) + ' U') : '—') + ' · ' + pos.length + '/5 仓 · ' + errs + ' 告警';
+      var relv = (S.status && S.status.release && (S.status.release.release_tag || S.status.release.version)) || 'v1.4.0';
+      var balTxt = (S.demoBalanceMask || (S.branding && S.branding.demo_mode !== false)) ? 'DEMO' : (eq != null ? ('$' + money(eq) + ' U') : '—');
+      dTxt.textContent = relv + ' · ' + balTxt + ' · ' + pos.length + '/5 仓 · ' + errs + ' 告警';
     }
     var dHot = $('pdock-hot');
     if (dHot) {
@@ -1551,19 +1552,53 @@
     'net-postfill-structure-v1': '成交后净结构跟踪止损',
     'full-formation-initial-stop-v1': '完整形态结构止损'
   };
+  var CLUSTER_ZH = {
+    crypto: '加密货币簇',
+    energy: '能源期货簇',
+    metals: '黄金贵金属',
+    ai_semis: 'AI 半导体',
+    ai_cloud: 'AI 云算力',
+    megacap: '大科技权重',
+    high_beta: '高波主攻',
+    ai_frontier: 'AI 前沿生态',
+    index_bench: '大盘基准'
+  };
+  function portfolioGov() {
+    return (S.status && S.status.portfolio_governance) || null;
+  }
+  function portfolioSymMeta(c) {
+    if (!c) return null;
+    var g = portfolioGov();
+    var map = (g && g.symbol_betas) || {};
+    return map[c.pair] || null;
+  }
   function exitPolicyText(pair) {
     var map = (S.status && S.status.holding_exit_policies) || {};
     var id = map[pair];
-    if (!id) return '标准结构止损 + 定时复核';
+    if (!id) return '结构止损 · 定时复核';
     return EXIT_POLICY_TEXT[id] || String(id);
   }
   function renderRightPanel() {
     var c = cur();
     if (!c) return;
     var pos = positions().filter(function (p) { return p.pair === c.pair; })[0];
+    var gov = portfolioGov();
+    var bReg = (gov && gov.benchmark_regime) || null;
+    var bm = portfolioSymMeta(c);
+    var isIndexBench = (c.sym === 'QQQ' || c.sym === 'SPY');
+    var isEqLive = (c.fam === 'equity' && !isIndexBench);
+    var riskUnit = bm && isNum(bm.risk_u) ? Number(bm.risk_u) : (isEqLive ? 0.75 : 1.0);
     var badge = $('p-risk-badge');
-    badge.textContent = (c.stage === ST.H ? '实盘持仓' : '风险池 ' + c.cap + '%') ;
-    badge.className = 'badge ' + (c.stage === ST.H ? 'teal' : 'gold');
+    if (c.stage === ST.H) {
+      badge.textContent = '实盘持仓';
+      badge.className = 'badge teal';
+    } else if (isIndexBench) {
+      badge.textContent = '大盘基准';
+      badge.className = 'badge ice';
+    } else {
+      badge.textContent = riskUnit.toFixed(riskUnit === 1 ? 1 : 2) + 'u · ' + c.cap + '%';
+      badge.className = 'badge ' + (bm && bm.beta_over_cap ? 'coral' : 'gold');
+    }
     var banner = $('ema-banner');
     var closeBtn = $('btn-close-pos');
     banner.className = 'ema-banner';
@@ -1573,7 +1608,7 @@
     if (c.stage === ST.H) {
       banner.classList.add('holding');
       var hDirLabel = (pos && pos.direction) ? pos.direction : (c.dir < 0 ? 'SHORT' : 'LONG');
-      $('ema-banner-title').textContent = '实盘持仓中 · ' + hDirLabel + ' ' + (pos && pos.quantity != null ? qfmt(Math.abs(pos.quantity)) : '—');
+      $('ema-banner-title').textContent = '实盘持仓 · ' + hDirLabel + ' ' + (pos && pos.quantity != null ? qfmt(Math.abs(pos.quantity)) : '—');
       var markTxt = fmt(pos && pos.mark != null ? pos.mark : c.price, 2);
       $('ema-banner-sub').textContent = '入场 ' + fmt(entryFor(c.pair), 2) + ' · 标记 ' + markTxt +
         ' · 交易所止损 ' + fmt(pos && pos.exchange_stop_price, 2);
@@ -1581,21 +1616,21 @@
       var dist = (c.price - c.ema200) / c.ema200 * 100;
       var pass = (c.dir > 0 && c.price > c.ema200) || (c.dir < 0 && c.price < c.ema200);
       banner.classList.add(pass ? 'pass' : 'block');
-      $('ema-banner-title').textContent = pass ? '顺势放行 · 当前方向符合 4h EMA200' : '逆势过滤 · 当前方向偏离 4h EMA200';
+      $('ema-banner-title').textContent = pass ? '顺势放行 · 符合 4h EMA200' : '逆势过滤 · 偏离 4h EMA200';
       $('ema-banner-sub').textContent = '现价 ' + fmt(c.price, 2) + ' · EMA200 ' + fmt(c.ema200, 2) + ' · 偏离 ' + pct(dist);
     } else {
       $('ema-banner-title').textContent = 'EMA200 未观测';
       $('ema-banner-sub').textContent = '实时序列未返回 4h 指标';
     }
+    var allowLiveControls = !(S.branding && S.branding.allow_live_controls === false);
     if (closeBtn) {
-      closeBtn.hidden = !needsManualConfirm;
-      closeBtn.disabled = !needsManualConfirm;
+      var showClose = allowLiveControls && needsManualConfirm;
+      closeBtn.hidden = !showClose;
+      closeBtn.disabled = !showClose;
       closeBtn.textContent = c.stage === ST.H ? '手动平仓' : '核销已平仓';
     }
-    var isLowVol = (c.sym === 'AAPL' || c.sym === 'TENCENT');
-    var slotPrioTxt = isLowVol ? '低波对照 · 末槽让路高波' : (c.fam === 'equity' ? '高波主攻 · 优先占槽' : '跨资产独立槽');
     var stratTxt = entryStrategyLabel(c);
-    var stratCls = /反抽遇阻空/.test(stratTxt) && c.dir < 0 ? 'coral' : 'cyan';
+    var stratCls = isIndexBench ? 'ice' : (/反抽|空/.test(stratTxt) && c.dir < 0 ? 'coral' : 'cyan');
     var heroEl = $('rp-hero-grid');
     if (heroEl) {
       var gapAbs = c.gap != null ? Math.abs(c.gap) : 99;
@@ -1607,14 +1642,92 @@
         '<div class="rp-hero-cell accent-gold"><span>4h 触发轨</span><b class="gold">' + esc(fmt(c.trigger, 2)) + '</b></div>' +
         '<div class="rp-hero-cell"><span>结构止损' + esc(stopSub) + '</span><b class="coral">' + esc(fmt(c.stop, 2)) + '</b></div>' +
         '<div class="rp-hero-cell' + gapAcc + '"><span>距触发 %</span><b class="' + gapCls + '">' + esc(pct(c.gap)) + '</b></div>';
+
+      /* V5.0 CSP-Safe Pure SVG Top-Trader Long/Short Gauge & Derivatives Card */
+      var derivStrip = $('rp-deriv-strip');
+      if (!derivStrip) {
+        derivStrip = document.createElement('div');
+        derivStrip.id = 'rp-deriv-strip';
+        derivStrip.className = 'rp-deriv-strip';
+        heroEl.parentNode.insertBefore(derivStrip, heroEl.nextSibling);
+      }
+      var dMap = (S.status && S.status.crypto_derivatives) || {};
+      var dv = dMap[c.pair] || null;
+      if (dv && (isNum(dv.top_position_ratio) || isNum(dv.oi_change_4h_pct) || isNum(dv.funding_rate_pct))) {
+        derivStrip.hidden = false;
+        var dBlk = dv.short_gate_reason || dv.long_gate_reason;
+        var dEnf = !!dv.gate_enforced;
+        var dLv = String(dv.anomaly_level || (dBlk ? 'BLOCK' : 'NORMAL')).toUpperCase();
+        var dFlags = Array.isArray(dv.flags) ? dv.flags : [];
+        var hasF = function (k) { return dFlags.indexOf(k) >= 0; };
+        var dReasonMap = {
+          CRYPTO_LIQUIDATION_EXHAUSTION_SHORT_BLOCKED: '爆仓洗盘·拦空',
+          CRYPTO_LIQUIDATION_EXHAUSTION_LONG_BLOCKED: '爆仓踩踏·拦多',
+          CRYPTO_FUNDING_CROWDED_SHORT_BLOCKED: '负费拥挤·拦空',
+          CRYPTO_FUNDING_CROWDED_LONG_BLOCKED: '正费过热·拦多',
+          CRYPTO_WHALE_SQUEEZE_DIVERGENCE_SHORT_BLOCKED: '大户吸筹·拦空',
+          CRYPTO_WHALE_SQUEEZE_DIVERGENCE_LONG_BLOCKED: '大户派发·拦多'
+        };
+        var dLbl = dBlk ? (dReasonMap[dBlk] || '衍生品拦单') : (dv.anomaly_tag || (dEnf ? '正常放行' : '盘内均衡'));
+        var dTone = dLv === 'BLOCK' ? 'block' : (dLv === 'WARN' ? 'warn' : (dLv === 'WATCH' ? 'watch' : 'ok'));
+        var pillCls = dLv === 'BLOCK' ? 'dv-block' : (dLv === 'WARN' ? 'wait' : (dLv === 'WATCH' ? 'watch' : 'armed'));
+        var posNum = isNum(dv.top_position_ratio) ? Number(dv.top_position_ratio) : null;
+        var pos4 = isNum(dv.pos_ratio_change_4h_pct) ? Number(dv.pos_ratio_change_4h_pct) : null;
+        var acctNum = isNum(dv.top_account_ratio) ? Number(dv.top_account_ratio) : null;
+        var acct4 = isNum(dv.acct_ratio_change_4h_pct) ? Number(dv.acct_ratio_change_4h_pct) : null;
+        var oi4 = isNum(dv.oi_change_4h_pct) ? Number(dv.oi_change_4h_pct) : null;
+        var frPct = isNum(dv.funding_rate_pct) ? Number(dv.funding_rate_pct) : null;
+        var posCls = (hasF('CRYPTO_GATE') || hasF('WHALE_SQUEEZE') || hasF('WHALE_DUMP')) ? 'hot-bad' : ((hasF('CROWD_LONG') || hasF('CROWD_SHORT') || hasF('WATCH_WHALE')) ? 'hot-warn' : '');
+        var acctCls = (hasF('CROWD_ACCT') || (acct4 != null && Math.abs(acct4) >= 12)) ? 'hot-warn' : '';
+        var oiCls = hasF('OI_FLUSH') ? 'hot-bad' : ((hasF('OI_SURGE') || hasF('WATCH_OI')) ? 'hot-warn' : '');
+        var frCls = (hasF('HIGH_FUNDING') || hasF('NEG_FUNDING')) ? 'hot-bad' : (hasF('WATCH_FUNDING') ? 'hot-warn' : '');
+        var longPct = posNum != null ? Math.max(4, Math.min(96, Math.round((posNum / (posNum + 1)) * 100))) : null;
+        var gaugeHtml = longPct != null
+          ? '<div class="dv-gauge-row" title="大户多空资金占比：多 ' + longPct + '% / 空 ' + (100 - longPct) + '%">' +
+              '<svg class="dv-gauge-svg" viewBox="0 0 100 4" preserveAspectRatio="none" aria-hidden="true">' +
+                '<rect class="dv-gauge-bg" x="0" y="0" width="100" height="4" rx="2"/>' +
+                '<rect class="dv-gauge-fill" x="0" y="0" width="' + longPct + '" height="4" rx="2"/>' +
+              '</svg>' +
+              '<span class="dv-gauge-lbl">多 ' + longPct + '% · 空 ' + (100 - longPct) + '%</span>' +
+            '</div>'
+          : '';
+        var subNote = (dLv === 'BLOCK' || dLv === 'WARN') && dv.anomaly_detail
+          ? '<div class="dv-note">' + esc(dv.anomaly_detail) + '</div>'
+          : '';
+        derivStrip.className = 'rp-deriv-strip dv-' + dTone;
+        derivStrip.innerHTML =
+          '<div class="rppb-top"><span class="rppb-title">衍生品观测 · ' + (dEnf ? '硬门禁' : '盘内雷达') + '</span>' +
+          '<span class="pb-state-pill ' + pillCls + '">' + esc(dLbl) + '</span></div>' +
+          gaugeHtml +
+          '<div class="dv-grid">' +
+            '<div class="dv-cell ' + posCls + '"><span>资金比</span><b>' + (posNum != null ? posNum.toFixed(2) : '—') + '</b><em>' + (pos4 != null ? ((pos4 > 0 ? '+' : '') + pos4.toFixed(1) + '%') : '—') + '</em></div>' +
+            '<div class="dv-cell ' + acctCls + '"><span>人数比</span><b>' + (acctNum != null ? acctNum.toFixed(2) : '—') + '</b><em>' + (acct4 != null ? ((acct4 > 0 ? '+' : '') + acct4.toFixed(1) + '%') : '—') + '</em></div>' +
+            '<div class="dv-cell ' + oiCls + '"><span>OI 4h</span><b>' + (oi4 != null ? ((oi4 > 0 ? '+' : '') + oi4.toFixed(1) + '%') : '—') + '</b><em>' + (oi4 != null ? (oi4 >= 0 ? '增仓' : '减仓') : '—') + '</em></div>' +
+            '<div class="dv-cell ' + frCls + '"><span>8h费率</span><b>' + (frPct != null ? ((frPct > 0 ? '+' : '') + frPct.toFixed(3) + '%') : '—') + '</b><em>' + (isNum(dv.annual_funding_pct) ? ('年' + (dv.annual_funding_pct > 0 ? '+' : '') + Math.round(dv.annual_funding_pct) + '%') : '—') + '</em></div>' +
+          '</div>' + subNote;
+      } else {
+        derivStrip.hidden = true;
+      }
     }
+    var clusterZh = (bm && bm.cluster && CLUSTER_ZH[bm.cluster]) || (c.fam === 'crypto' ? '加密货币簇' : (c.fam === 'oil' ? '能源期货簇' : (c.fam === 'gold' ? '黄金贵金属' : '股票风险簇')));
+    var betaTxt = (bm && isNum(bm.beta))
+      ? ('Beta ' + Number(bm.beta).toFixed(2) + ' · ' + Number(bm.beta_single_u || 0).toFixed(2) + '/2.0u')
+      : (clusterZh + ' · 风险平价');
+    var betaCls = (bm && bm.beta_over_cap) ? 'coral' : (isEqLive ? 'teal' : 'gold');
+    var regTxt = '5 槽封顶 · 先到先得';
+    var regCls = 'gold';
+    if (bReg && bReg.regime && (isEqLive || isIndexBench)) {
+      var isBear = bReg.regime === 'BEAR';
+      regTxt = esc(bReg.symbol || 'QQQ') + ' ' + (isBear ? '熊市' : '牛市') + ' ' + (bReg.distance_pct > 0 ? '+' : '') + Number(bReg.distance_pct || 0).toFixed(1) + '%';
+      regCls = isBear ? 'coral' : 'teal';
+    }
+    var modeShort = isIndexBench ? '大盘基准' : (c.stage === ST.H ? '在仓护航' : (c.dir < 0 ? '空头观察' : '4h 顺势突破'));
     var kv = [
-      ['入场策略模式', stratTxt, stratCls],
-      ['止损宽 / 风险池', (c.stopPct != null ? c.stopPct.toFixed(2) + '%' : '—') + ' · ' + c.cap + '%', ''],
-      ['动态算仓 / 保底', '风险平价 · ≥100U', 'teal'],
-      ['仓位槽优先级', slotPrioTxt, isLowVol ? '' : 'gold'],
+      ['风险簇 / 模式', clusterZh + ' · ' + modeShort, stratCls],
+      ['滚动 Beta 敞口', betaTxt, betaCls],
+      ['大盘体制门禁', regTxt, regCls],
       ['4h EMA200', fmt(c.ema200, 2), ''],
-      ['出场 / 3阶锁利', exitPolicyText(c.pair) + ' · 4%/6%/10%', 'gold']
+      ['出场保护机制', exitPolicyText(c.pair), 'gold']
     ];
     $('p-kv-list').innerHTML = kv.map(function (r) {
       return '<div class="kv-row"><span>' + esc(r[0]) + '</span><b class="' + r[2] + '">' + esc(r[1]) + '</b></div>';
@@ -2293,20 +2406,25 @@
   }
 
   /* V4.8.18: 控制页直出的 6 大板块仓位与静默概览 */
+  /* V5.0: Portfolio Governance Bar + 2x4 Cross-Asset Risk Cluster Slot Matrix */
   function computeSectorBuckets() {
     var BUCKETS = [
-      { name: '黄金贵金属', cap: 1, longOnly: true, syms: ['XAU', 'XAG'] },
-      { name: '原油天然气', cap: 1, longOnly: true, syms: ['CL', 'BZ', 'NATGAS'] },
-      { name: '加密货币', cap: 1, longOnly: false, syms: ['BTC', 'ETH', 'SOL'] },
-      { name: '半导体芯片', cap: 2, longOnly: false, syms: ['NVDA', 'AMD', 'MRVL', 'INTC', 'MU', 'SKHY', 'SNDK', 'AVGO'] },
-      { name: '大科技权重', cap: 2, longOnly: false, syms: ['AAPL', 'GOOGL', 'AMZN', 'META', 'TSLA', 'ORCL'] },
-      { name: 'AI 软件前沿', cap: 2, longOnly: false, syms: ['PLTR', 'ANT', 'OPENAI', 'CRWV', 'NBIS', 'MINIMAX'] }
+      { name: '加密货币簇', cap: 2, longOnly: false, isEq: false, syms: ['BTC', 'ETH', 'SOL', 'MSTR'] },
+      { name: '能源期货簇', cap: 1, longOnly: true, isEq: false, syms: ['CL', 'BZ', 'NATGAS'] },
+      { name: '黄金贵金属', cap: 1, longOnly: true, isEq: false, syms: ['XAU', 'XAG'] },
+      { name: 'AI 半导体', cap: 1, longOnly: false, isEq: true, syms: ['NVDA', 'AVGO', 'AMD', 'MU', 'MRVL', 'INTC', 'SNDK', 'SKHY'] },
+      { name: 'AI 云算力', cap: 1, longOnly: false, isEq: true, syms: ['CRWV', 'NBIS', 'ORCL', 'MINIMAX'] },
+      { name: '大科技权重', cap: 1, longOnly: false, isEq: true, syms: ['AAPL', 'AMZN', 'META', 'GOOGL'] },
+      { name: '高波主攻', cap: 1, longOnly: false, isEq: true, syms: ['TSLA', 'PLTR'] },
+      { name: 'AI 前沿生态', cap: 1, longOnly: false, isEq: true, syms: ['ANT', 'OPENAI', 'TEM', 'TENCENT'] }
     ];
     var bySym = {};
     (S.contracts || []).forEach(function (x) { bySym[x.sym] = x; });
     var eqHeldTotal = (S.contracts || []).filter(function (x) {
-      return x.stage === ST.H && ['XAU','XAG','CL','BZ','NATGAS','BTC','ETH','SOL'].indexOf(x.sym) < 0;
+      return x.stage === ST.H && ['XAU','XAG','CL','BZ','NATGAS','BTC','ETH','SOL','QQQ','SPY'].indexOf(x.sym) < 0;
     }).length;
+    var gov = portfolioGov();
+    var eqCap = (gov && gov.exposure_caps && gov.exposure_caps.equity_slots_max) || 2;
     return BUCKETS.map(function (bk) {
       var mem = bk.syms.map(function (s) { return bySym[s]; }).filter(Boolean);
       var held = mem.filter(function (x) { return x.stage === ST.H; });
@@ -2328,17 +2446,17 @@
       if (held.length >= bk.cap) {
         var hList = held.map(function (x) { return x.sym + (x.dir < 0 ? '空' : '多'); }).join(' / ');
         shortWhy = '满槽 · 持仓 ' + hList;
-        fullWhy = '槽位已满 · 正在持仓 ' + hList;
+        fullWhy = '同簇槽位已满 · 当前持仓 ' + hList;
       } else if (mem.length && blocked.length === mem.length) {
         var nearEma = mem.filter(function (x) { return isNum(x.price) && isNum(x.ema200) && x.ema200 > 0; }).sort(function (a, b) {
           return Math.abs((a.ema200 - a.price) / a.price) - Math.abs((b.ema200 - b.price) / b.price);
         })[0];
-        var emaGap = nearEma ? ('最近 ' + nearEma.sym + ' 距均线 +' + Math.abs(((nearEma.ema200 - nearEma.price) / nearEma.price) * 100).toFixed(2) + '%') : '待站上 4h EMA200';
-        shortWhy = '静默(仅做多) · ' + emaGap;
-        fullWhy = '静默原因：全部 ' + mem.length + '/' + mem.length + ' 处于 4h EMA200 下方（仅做多门禁拦截）· ' + emaGap;
-      } else if (!held.length && !bk.longOnly && bk.syms[0] !== 'BTC' && eqHeldTotal >= 3) {
-        shortWhy = '美股总槽 3/3 已满 · 等待腾槽';
-        fullWhy = '静默原因：美股总仓位槽已达上限 (3/3)，新开仓需等现有美股平仓腾槽';
+        var emaGap = nearEma ? ('最近 ' + nearEma.sym + ' +' + Math.abs(((nearEma.ema200 - nearEma.price) / nearEma.price) * 100).toFixed(2) + '%') : '待站上 EMA200';
+        shortWhy = '逆势静默 · ' + emaGap;
+        fullWhy = '静默原因：全部 ' + mem.length + '/' + mem.length + ' 位于 4h EMA200 下方 · ' + emaGap;
+      } else if (!held.length && bk.isEq && eqHeldTotal >= eqCap) {
+        shortWhy = '股票槽 ' + eqHeldTotal + '/' + eqCap + ' 已满 · 待腾槽';
+        fullWhy = '股票组合槽位已达上限 (' + eqHeldTotal + '/' + eqCap + ')，触发同向相关性风控上限';
       } else {
         var parts = [];
         if (held.length) parts.push('持 ' + held.map(function (x) { return x.sym + (x.dir < 0 ? '空' : '多'); }).join('/'));
@@ -2347,13 +2465,41 @@
         if (blocked.length) parts.push(blocked.length + '逆');
         if (cool.length) parts.push(cool.length + '冷');
         shortWhy = (nearW ? ('近触 ' + nearW.sym + ' ' + Math.abs(nearW.gap).toFixed(2) + '% · ') : '') + (parts.join('/') || '观望中');
-        fullWhy = (held.length ? '运行中：' : '待触发：') + parts.join(' · ') + (nearW ? (' · 最近触发 ' + nearW.sym + ' (' + Math.abs(nearW.gap).toFixed(2) + '%)') : ' · 等待突破或回踩确认');
+        fullWhy = (held.length ? '运行中：' : '待触发：') + parts.join(' · ') + (nearW ? (' · 最近 ' + nearW.sym + ' (' + Math.abs(nearW.gap).toFixed(2) + '%)') : ' · 等待结构确认');
       }
       return { name: bk.name, cap: bk.cap, heldCount: held.length, statusCls: statusCls, pickSym: pick ? pick.sym : '', shortWhy: shortWhy, fullWhy: fullWhy };
     });
   }
 
   function renderDeskSectors() {
+    var govBar = $('portfolio-gov-bar');
+    var gov = portfolioGov();
+    var eqHeld = (S.contracts || []).filter(function (x) {
+      return x.stage === ST.H && ['XAU','XAG','CL','BZ','NATGAS','BTC','ETH','SOL','QQQ','SPY'].indexOf(x.sym) < 0;
+    }).length;
+    if (govBar) {
+      var pills = [];
+      var bReg = (gov && gov.benchmark_regime) || null;
+      if (bReg && bReg.regime) {
+        var isBear = bReg.regime === 'BEAR';
+        pills.push('<span class="pgov-pill ' + (isBear ? 'bear' : 'bull') + '" title="' + esc((bReg.symbol || 'QQQ') + ' 收盘 ' + bReg.close + ' vs SMA100 ' + bReg.sma100 + ' · ' + (bReg.policy_summary || '')) + '">' + esc(bReg.symbol || 'QQQ') + ' ' + (isBear ? '熊市' : '牛市') + ' ' + (bReg.distance_pct > 0 ? '+' : '') + Number(bReg.distance_pct || 0).toFixed(1) + '%</span>');
+      }
+      var caps = (gov && gov.exposure_caps) || {};
+      var eqMax = caps.equity_slots_max || 2;
+      var betaCap = caps.beta_cap_u || 2.0;
+      var dirCap = caps.directional_cap_u || 3.0;
+      pills.push('<span class="pgov-pill ice" title="跨资产组合敞口上限：股票槽位 ' + eqHeld + '/' + eqMax + ' · 滚动 Beta 风险帽 ≤ ' + betaCap.toFixed(1) + 'u · 跨资产同向 ≤ ' + dirCap.toFixed(1) + 'u">股票 ' + eqHeld + '/' + eqMax + ' · Beta≤' + betaCap.toFixed(0) + 'u</span>');
+      var sw = (gov && gov.stability_watch) || null;
+      var lt = String((sw && sw.overall_light) || 'NORMAL').toUpperCase();
+      var ltCls = lt === 'RED' ? 'bad' : (lt === 'YELLOW' ? 'warn' : 'ok');
+      var passL = sw && isNum(sw.passed_lights) ? sw.passed_lights : 3;
+      var totL = sw && isNum(sw.total_lights) ? sw.total_lights : 3;
+      var samp = sw && isNum(sw.sample_trades) ? sw.sample_trades : 34;
+      var targ = sw && isNum(sw.target_trades) ? sw.target_trades : 50;
+      var checksTip = sw && Array.isArray(sw.checks) ? sw.checks.join(' / ') : '胜率 / 回撤 / 滑点三灯监控';
+      pills.push('<span class="pgov-pill ' + ltCls + '" title="组合三灯防退化监控：' + esc(checksTip) + ' · 样本进度 ' + samp + '/' + targ + ' 笔">防退化 ' + passL + '/' + totL + '</span>');
+      govBar.innerHTML = pills.join('');
+    }
     var box = $('desk-sector-grid');
     if (!box) return;
     var rows = computeSectorBuckets();
@@ -2694,6 +2840,14 @@
     $$('#idx-tabs .tf-btn').forEach(function (b) { b.classList.toggle('active', b.dataset.idx === S.bench); });
     var b = BENCH[S.bench] || BENCH.QQQ;
     $('idx-title').textContent = b.name + ' · 基准契约';
+    var idxSub = $('idx-sub');
+    var g = portfolioGov();
+    var br = g && g.benchmark_regime;
+    if (idxSub && br && br.regime && S.bench === (br.symbol || 'QQQ')) {
+      idxSub.textContent = '体制门禁 ' + (br.regime === 'BEAR' ? 'BEAR 熊市' : 'BULL 牛市') + ' · SMA100 偏离 ' + (br.distance_pct > 0 ? '+' : '') + Number(br.distance_pct || 0).toFixed(2) + '%';
+    } else if (idxSub) {
+      idxSub.textContent = '大盘风向与跨资产体制对照';
+    }
     if (!S.ws[b.pair] && S.status) {
       if (S.ws[S.selected] || !S.selected) loadWorkspace(b.pair, true).then(function () { drawIdx(); });
     }
@@ -4937,6 +5091,204 @@
     }, { passive: true });
   }
 
+  /* V5.0: All-31-Contract Interactive Derivatives Pulse Bar & CSP-Safe Pure SVG Matrix */
+  function renderDerivPulseBar() {
+    var anchor = $('news-headline-span');
+    if (!anchor || !anchor.parentNode) return;
+    var radar = S.status && S.status.derivatives_radar;
+    var dMap = (S.status && S.status.crypto_derivatives) || {};
+    var bar = $('deriv-pulse-bar');
+    var drawer = $('deriv-matrix-drawer');
+    var allKeys = Object.keys(dMap);
+    if (!radar || !allKeys.length) {
+      if (bar) bar.hidden = true;
+      if (drawer) drawer.hidden = true;
+      return;
+    }
+    if (!bar) {
+      bar = document.createElement('section');
+      bar.id = 'deriv-pulse-bar';
+      bar.className = 'glass deriv-pulse-bar';
+      anchor.parentNode.insertBefore(bar, anchor.nextSibling);
+      drawer = document.createElement('section');
+      drawer.id = 'deriv-matrix-drawer';
+      drawer.className = 'glass deriv-matrix-drawer';
+      drawer.hidden = true;
+      bar.parentNode.insertBefore(drawer, bar.nextSibling);
+      bar.addEventListener('mouseenter', function () { S.derivPaused = true; });
+      bar.addEventListener('mouseleave', function () { S.derivPaused = false; });
+      bar.addEventListener('touchstart', function () { S.derivPaused = true; }, { passive: true });
+      bar.addEventListener('click', function (ev) {
+        var fBtn = ev.target && ev.target.closest ? ev.target.closest('[data-dp-flt]') : null;
+        if (fBtn) {
+          S.derivFilter = fBtn.getAttribute('data-dp-flt') || 'all';
+          renderDerivPulseBar();
+          return;
+        }
+        var sBtn = ev.target && ev.target.closest ? ev.target.closest('[data-dp-step]') : null;
+        if (sBtn) {
+          var rail = bar.querySelector('.dp-rail');
+          if (rail) {
+            var dir = Number(sBtn.getAttribute('data-dp-step') || 1);
+            var step = Math.max(180, Math.round(rail.clientWidth * 0.65));
+            var next = rail.scrollLeft + dir * step;
+            if (dir > 0 && rail.scrollLeft + rail.clientWidth >= rail.scrollWidth - 8) next = 0;
+            else if (dir < 0 && rail.scrollLeft <= 4) next = rail.scrollWidth;
+            rail.scrollTo({ left: next, behavior: 'smooth' });
+          }
+          return;
+        }
+        var mBtn = ev.target && ev.target.closest ? ev.target.closest('[data-dp-matrix]') : null;
+        if (mBtn) {
+          S.derivMatrixOpen = !S.derivMatrixOpen;
+          renderDerivPulseBar();
+          return;
+        }
+      });
+      drawer.addEventListener('click', function (ev) {
+        var th = ev.target && ev.target.closest ? ev.target.closest('[data-dp-sort]') : null;
+        if (th) {
+          var col = th.getAttribute('data-dp-sort');
+          if (S.derivSort === col) S.derivSortAsc = !S.derivSortAsc;
+          else { S.derivSort = col; S.derivSortAsc = false; }
+          renderDerivPulseBar();
+        }
+      });
+      if (!S._derivPulseTimer) {
+        S._derivPulseTimer = setInterval(function () {
+          if (S.derivPaused || S.derivMatrixOpen || document.hidden) return;
+          var b = $('deriv-pulse-bar');
+          var rail = b && !b.hidden && b.querySelector('.dp-rail');
+          if (!rail || rail.scrollWidth <= rail.clientWidth + 16) return;
+          var atEnd = rail.scrollLeft + rail.clientWidth >= rail.scrollWidth - 10;
+          var step = Math.max(180, Math.round(rail.clientWidth * 0.55));
+          rail.scrollTo({ left: atEnd ? 0 : (rail.scrollLeft + step), behavior: 'smooth' });
+        }, 9500);
+      }
+    }
+    bar.hidden = false;
+    var flt = S.derivFilter || 'all';
+    var anomalies = Array.isArray(radar.anomalies) ? radar.anomalies : [];
+    var filtered = anomalies.filter(function (a) {
+      var fl = Array.isArray(a.flags) ? a.flags : [];
+      if (flt === 'gate') return a.anomaly_level === 'BLOCK' || a.gate_enforced;
+      if (flt === 'funding') return fl.indexOf('HIGH_FUNDING') >= 0 || fl.indexOf('NEG_FUNDING') >= 0 || fl.indexOf('WATCH_FUNDING') >= 0;
+      if (flt === 'whale') return fl.indexOf('WHALE_SQUEEZE') >= 0 || fl.indexOf('WHALE_DUMP') >= 0 || fl.indexOf('OI_FLUSH') >= 0 || fl.indexOf('OI_SURGE') >= 0 || fl.indexOf('CROWD_LONG') >= 0 || fl.indexOf('CROWD_SHORT') >= 0 || fl.indexOf('WATCH_OI') >= 0 || fl.indexOf('WATCH_WHALE') >= 0;
+      return true;
+    });
+    var selPair = S.selected || '';
+    var bCnt = radar.block_count || 0;
+    var wCnt = radar.warn_count || 0;
+    var tone = bCnt > 0 ? 'block' : (wCnt > 0 ? 'warn' : 'ok');
+    var sumTxt = bCnt > 0 ? (bCnt + ' 拦 · ' + wCnt + ' 警') : (wCnt > 0 ? (wCnt + ' 警戒') : (allKeys.length + ' 均衡'));
+    var sig = [flt, selPair, S.derivMatrixOpen ? '1' : '0', S.derivSort || 'score', S.derivSortAsc ? 'a' : 'd', bCnt, wCnt, filtered.map(function (a) { return a.symbol + ':' + a.anomaly_tag + ':' + a.anomaly_score; }).join(',')].join('|');
+    if (bar._dpSig !== sig) {
+      bar._dpSig = sig;
+      bar.className = 'glass deriv-pulse-bar dp-tone-' + tone;
+      var chipsHtml = filtered.length ? filtered.map(function (a) {
+        var lv = String(a.anomaly_level || 'WATCH').toLowerCase();
+        var isSel = a.pair === selPair;
+        var tip = a.symbol + '（' + (a.gate_enforced ? '衍生品硬门禁' : '盘内观测雷达') + '）\n' +
+          (a.anomaly_detail || a.anomaly_tag) + '\n' +
+          '大户资金比 ' + (isNum(a.top_position_ratio) ? Number(a.top_position_ratio).toFixed(2) : '—') +
+          (isNum(a.pos_ratio_change_4h_pct) ? (' (' + (a.pos_ratio_change_4h_pct > 0 ? '+' : '') + Number(a.pos_ratio_change_4h_pct).toFixed(1) + '%)') : '') +
+          ' · 人数比 ' + (isNum(a.top_account_ratio) ? Number(a.top_account_ratio).toFixed(2) : '—') +
+          ' · OI 4h ' + (isNum(a.oi_change_4h_pct) ? ((a.oi_change_4h_pct > 0 ? '+' : '') + Number(a.oi_change_4h_pct).toFixed(1) + '%') : '—') +
+          ' · 8h费率 ' + (isNum(a.funding_rate_pct) ? ((a.funding_rate_pct > 0 ? '+' : '') + Number(a.funding_rate_pct).toFixed(3) + '%') : '—');
+        return '<button type="button" class="dp-chip lv-' + lv + (isSel ? ' is-sel' : '') + '" data-on="pickSym|' + esc(a.symbol) + '" title="' + esc(tip) + '">' +
+          '<i class="dp-dot"></i><b>' + esc(a.symbol) + '</b><span>' + esc(a.anomaly_tag) + '</span></button>';
+      }).join('') : '<span class="dp-empty">当前筛选下全盘 ' + allKeys.length + ' 合约衍生品均衡 · 无显著异动</span>';
+
+      var fBtns = [
+        ['all', '异动'],
+        ['gate', '门禁'],
+        ['funding', '费率'],
+        ['whale', '大户/OI']
+      ].map(function (it) {
+        return '<button type="button" class="dp-fbtn' + (flt === it[0] ? ' active' : '') + '" data-dp-flt="' + it[0] + '">' + it[1] + '</button>';
+      }).join('');
+
+      var prevRail = bar.querySelector('.dp-rail');
+      var prevScroll = prevRail ? prevRail.scrollLeft : 0;
+      bar.innerHTML =
+        '<div class="dp-head">' +
+          '<span class="dp-beacon ' + tone + '"></span>' +
+          '<strong class="dp-title">衍生品脉冲</strong>' +
+          '<span class="dp-sum ' + tone + '">' + esc(sumTxt) + '</span>' +
+        '</div>' +
+        '<div class="dp-flts">' + fBtns + '</div>' +
+        '<div class="dp-rail-wrap">' +
+          '<button type="button" class="dp-nav" data-dp-step="-1" aria-label="向左滚动">‹</button>' +
+          '<div class="dp-rail">' + chipsHtml + '</div>' +
+          '<button type="button" class="dp-nav" data-dp-step="1" aria-label="向右滚动">›</button>' +
+        '</div>' +
+        '<button type="button" class="dp-matrix-btn' + (S.derivMatrixOpen ? ' active' : '') + '" data-dp-matrix="1" title="展开/收起全盘 ' + allKeys.length + ' 合约衍生品全景矩阵">' + allKeys.length + '全景 ' + (S.derivMatrixOpen ? '▴' : '▾') + '</button>';
+
+      var newRail = bar.querySelector('.dp-rail');
+      if (newRail) {
+        newRail.scrollLeft = prevScroll;
+        newRail.addEventListener('wheel', function (we) {
+          if (Math.abs(we.deltaY) > Math.abs(we.deltaX) && newRail.scrollWidth > newRail.clientWidth) {
+            we.preventDefault();
+            newRail.scrollLeft += we.deltaY * 0.8;
+          }
+        }, { passive: false });
+      }
+    }
+
+    if (!drawer) return;
+    drawer.hidden = !S.derivMatrixOpen;
+    if (!S.derivMatrixOpen) return;
+    var sortKey = S.derivSort || 'score';
+    var asc = !!S.derivSortAsc;
+    var rows = allKeys.map(function (k) { return dMap[k]; }).filter(Boolean);
+    var metricVal = function (r, k) {
+      if (k === 'funding') return isNum(r.funding_rate_pct) ? Math.abs(Number(r.funding_rate_pct)) : -1;
+      if (k === 'oi') return isNum(r.oi_change_4h_pct) ? Math.abs(Number(r.oi_change_4h_pct)) : -1;
+      if (k === 'pos') return isNum(r.top_position_ratio) ? Number(r.top_position_ratio) : -1;
+      if (k === 'acct') return isNum(r.top_account_ratio) ? Number(r.top_account_ratio) : -1;
+      return isNum(r.anomaly_score) ? Number(r.anomaly_score) : 0;
+    };
+    rows.sort(function (a, b) {
+      var da = metricVal(a, sortKey), db = metricVal(b, sortKey);
+      if (da !== db) return asc ? (da - db) : (db - da);
+      return String(a.symbol || '').localeCompare(String(b.symbol || ''));
+    });
+    var arw = function (k) { return sortKey === k ? (asc ? ' ▴' : ' ▾') : ''; };
+    drawer.innerHTML =
+      '<div class="dm-head">' +
+        '<span>全盘 ' + rows.length + ' 合约 · 衍生品资金费率 / OI / 大户多空全景（CSP 安全纯 SVG）</span>' +
+        '<div class="dm-sorts">' +
+          '<button type="button" class="dp-fbtn' + (sortKey === 'score' ? ' active' : '') + '" data-dp-sort="score">异常度' + arw('score') + '</button>' +
+          '<button type="button" class="dp-fbtn' + (sortKey === 'funding' ? ' active' : '') + '" data-dp-sort="funding">8h费率' + arw('funding') + '</button>' +
+          '<button type="button" class="dp-fbtn' + (sortKey === 'oi' ? ' active' : '') + '" data-dp-sort="oi">OI 4h' + arw('oi') + '</button>' +
+          '<button type="button" class="dp-fbtn' + (sortKey === 'pos' ? ' active' : '') + '" data-dp-sort="pos">资金比' + arw('pos') + '</button>' +
+          '<button type="button" class="dp-fbtn' + (sortKey === 'acct' ? ' active' : '') + '" data-dp-sort="acct">人数比' + arw('acct') + '</button>' +
+        '</div>' +
+      '</div>' +
+      '<div class="dm-grid scroll-thin">' + rows.map(function (r) {
+        var lv = String(r.anomaly_level || 'NORMAL').toLowerCase();
+        var pos = isNum(r.top_position_ratio) ? Number(r.top_position_ratio) : null;
+        var pos4 = isNum(r.pos_ratio_change_4h_pct) ? Number(r.pos_ratio_change_4h_pct) : null;
+        var acct = isNum(r.top_account_ratio) ? Number(r.top_account_ratio) : null;
+        var oi4 = isNum(r.oi_change_4h_pct) ? Number(r.oi_change_4h_pct) : null;
+        var fr = isNum(r.funding_rate_pct) ? Number(r.funding_rate_pct) : null;
+        var lp = pos != null ? Math.max(5, Math.min(95, Math.round((pos / (pos + 1)) * 100))) : 50;
+        return '<button type="button" class="dm-row lv-' + lv + (r.pair === selPair ? ' is-sel' : '') + '" data-on="pickSym|' + esc(r.symbol) + '" title="' + esc(r.anomaly_detail || '') + '">' +
+          '<span class="dm-sym"><b>' + esc(r.symbol) + '</b>' + (r.gate_enforced ? '<em class="dm-gate">门禁</em>' : '') + '</span>' +
+          '<span class="dm-tag lv-' + lv + '">' + esc(r.anomaly_tag || '均衡') + '</span>' +
+          '<svg class="dm-bar-svg" viewBox="0 0 100 4" preserveAspectRatio="none" aria-hidden="true">' +
+            '<rect class="dv-gauge-bg" x="0" y="0" width="100" height="4" rx="2"/>' +
+            '<rect class="dv-gauge-fill" x="0" y="0" width="' + lp + '" height="4" rx="2"/>' +
+          '</svg>' +
+          '<span class="dm-num">资 ' + (pos != null ? pos.toFixed(2) : '—') + (pos4 != null ? (' <em>' + (pos4 > 0 ? '+' : '') + pos4.toFixed(1) + '%</em>') : '') + '</span>' +
+          '<span class="dm-num">人 ' + (acct != null ? acct.toFixed(2) : '—') + '</span>' +
+          '<span class="dm-num">OI ' + (oi4 != null ? ((oi4 > 0 ? '+' : '') + oi4.toFixed(1) + '%') : '—') + '</span>' +
+          '<span class="dm-num' + (fr != null && Math.abs(fr) >= 0.03 ? ' hot' : '') + '">费 ' + (fr != null ? ((fr > 0 ? '+' : '') + fr.toFixed(3) + '%') : '—') + '</span>' +
+        '</button>';
+      }).join('') + '</div>';
+  }
+
   /* ---------------- render orchestration ---------------- */
   function renderAll() {
     if (!S.status) return;
@@ -4947,6 +5299,7 @@
     renderKPIs();
     if (S.vault) renderVault();
     renderSidebar();
+    renderDerivPulseBar();
     renderChartCard();
     renderDeskSectors();
     renderRightPanel();
@@ -5441,25 +5794,91 @@
       renderVault();
     });
 
-    var ptcBtn = $('btn-ptc-test'), ptcOut = $('ptc-out');
+    var ptcBtn = $('btn-ptc-test'), ptcOut = $('ptc-out'), ptcBar = $('ptc-verdict-bar');
+    function runPreTradeTest() {
+      if (!ptcOut) return;
+      ptcOut.textContent = '正在调用 POST /api/v1/pre-trade-check …';
+      ptcOut.className = 'ptc-out';
+      if (ptcBar) ptcBar.hidden = true;
+      var payload = {
+        mode: ($('ptc-mode') && $('ptc-mode').value) || 'enforce',
+        account_id: ($('ptc-acct') && $('ptc-acct').value) || 'desk-main',
+        strategy_id: ($('ptc-strat') && $('ptc-strat').value) || 'ai-breakout',
+        symbol: ($('ptc-sym') && $('ptc-sym').value) || 'NBIS/USDT:USDT',
+        side: ($('ptc-side') && $('ptc-side').value) || 'SHORT',
+        entry_price: Number(($('ptc-entry') && $('ptc-entry').value) || 0),
+        stop_price: Number(($('ptc-stop') && $('ptc-stop').value) || 0),
+        notional_usdt: Number(($('ptc-notional') && $('ptc-notional').value) || 200),
+        equity_usdt: 1000
+      };
+      apiPost('/api/v1/pre-trade-check', payload).then(function (j) {
+        var isShadow = String(j.decision || '') === 'SHADOW_ALLOW';
+        var tone = isShadow ? 'shadow' : (j.allow ? 'ok' : 'blocked');
+        ptcOut.className = 'ptc-out ' + (j.allow ? 'ok' : 'blocked');
+        ptcOut.textContent = JSON.stringify(j, null, 2);
+        if (ptcBar) {
+          var vCnt = Array.isArray(j.violations) ? j.violations.length : (Array.isArray(j.blocked_by) ? j.blocked_by.length : 0);
+          var seqTxt = j.audit && j.audit.seq != null ? ('seq #' + j.audit.seq + ' · ' + String(j.audit.entry_sha256 || '').slice(0, 12)) : 'audit logged';
+          var latTxt = isNum(j.latency_ms) ? (Number(j.latency_ms).toFixed(2) + 'ms') : '<5ms';
+          ptcBar.hidden = false;
+          ptcBar.className = 'ptc-verdict-bar ' + tone;
+          ptcBar.innerHTML =
+            '<span class="ptc-vpill ' + tone + '">' + esc(j.decision || (j.allow ? 'ALLOW' : 'DENY')) + '</span>' +
+            '<span class="ptc-vpill">' + esc('mode=' + (j.mode || payload.mode)) + '</span>' +
+            '<span class="ptc-vpill">' + esc(j.outcome_type || (j.allow ? 'PASS' : 'BUSINESS_REJECT')) + '</span>' +
+            '<span class="ptc-vpill ' + (vCnt > 0 ? 'blocked' : 'ok') + '">violations: ' + vCnt + '</span>' +
+            '<span class="ptc-vpill gold">' + esc(latTxt) + '</span>' +
+            '<span class="ptc-vpill">' + esc(seqTxt) + '</span>';
+        }
+      }).catch(function (e) {
+        ptcOut.className = 'ptc-out blocked';
+        ptcOut.textContent = '调用失败：' + e.message;
+      });
+    }
     if (ptcBtn && ptcOut) {
-      ptcBtn.addEventListener('click', function () {
-        ptcOut.textContent = '正在调用 POST /api/v1/pre-trade-check …';
+      ptcBtn.addEventListener('click', runPreTradeTest);
+    }
+    var PTC_PRESETS = {
+      'nbis-enforce': { mode: 'enforce', sym: 'NBIS/USDT:USDT', side: 'SHORT', entry: '84.88', stop: '91.86', notional: '200', acct: 'desk-main', strat: 'ai-breakout' },
+      'nbis-shadow':  { mode: 'shadow',  sym: 'NBIS/USDT:USDT', side: 'SHORT', entry: '84.88', stop: '91.86', notional: '200', acct: 'shadow-trial', strat: 'ai-breakout' },
+      'aapl-veto':    { mode: 'enforce', sym: 'AAPL/USDT:USDT', side: 'SHORT', entry: '238.50', stop: '244.00', notional: '200', acct: 'desk-main', strat: 'earnings-guard' },
+      'btc-allow':    { mode: 'enforce', sym: 'BTC/USDT:USDT',  side: 'LONG',  entry: '94200', stop: '91800', notional: '300', acct: 'desk-main', strat: 'donchian-4h' }
+    };
+    $$('[data-ptc-preset]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var p = PTC_PRESETS[btn.getAttribute('data-ptc-preset')];
+        if (!p) return;
+        if ($('ptc-mode')) $('ptc-mode').value = p.mode;
+        if ($('ptc-sym')) $('ptc-sym').value = p.sym;
+        if ($('ptc-side')) $('ptc-side').value = p.side;
+        if ($('ptc-entry')) $('ptc-entry').value = p.entry;
+        if ($('ptc-stop')) $('ptc-stop').value = p.stop;
+        if ($('ptc-notional')) $('ptc-notional').value = p.notional;
+        if ($('ptc-acct')) $('ptc-acct').value = p.acct;
+        if ($('ptc-strat')) $('ptc-strat').value = p.strat;
+        runPreTradeTest();
+      });
+    });
+    var ptcVerifyBtn = $('btn-ptc-verify');
+    if (ptcVerifyBtn && ptcOut) {
+      ptcVerifyBtn.addEventListener('click', function () {
+        ptcOut.textContent = '正在校验 SHA-256 防篡改审计链 (GET /api/v1/pre-trade-check/verify)…';
         ptcOut.className = 'ptc-out';
-        var payload = {
-          symbol: ($('ptc-sym') && $('ptc-sym').value) || 'NBIS/USDT:USDT',
-          side: ($('ptc-side') && $('ptc-side').value) || 'SHORT',
-          entry_price: Number(($('ptc-entry') && $('ptc-entry').value) || 0),
-          stop_price: Number(($('ptc-stop') && $('ptc-stop').value) || 0),
-          notional_usdt: Number(($('ptc-notional') && $('ptc-notional').value) || 200),
-          equity_usdt: 1000
-        };
-        apiPost('/api/v1/pre-trade-check', payload).then(function (j) {
-          ptcOut.className = 'ptc-out ' + (j.allow ? 'ok' : 'blocked');
+        api('/api/v1/pre-trade-check/verify', 8000).then(function (j) {
+          var ok = !!(j && j.ok);
+          ptcOut.className = 'ptc-out ' + (ok ? 'ok' : 'blocked');
           ptcOut.textContent = JSON.stringify(j, null, 2);
+          if (ptcBar) {
+            ptcBar.hidden = false;
+            ptcBar.className = 'ptc-verdict-bar ' + (ok ? 'ok' : 'blocked');
+            ptcBar.innerHTML =
+              '<span class="ptc-vpill ' + (ok ? 'ok' : 'blocked') + '">' + (ok ? 'SHA-256 哈希链完整' : '审计链校验异常') + '</span>' +
+              '<span class="ptc-vpill">checked: ' + esc(String(j.checked || 0)) + '</span>' +
+              '<span class="ptc-vpill gold">seq: ' + esc(String(j.first_seq || 0)) + ' → ' + esc(String(j.last_seq || 0)) + '</span>';
+          }
         }).catch(function (e) {
           ptcOut.className = 'ptc-out blocked';
-          ptcOut.textContent = '调用失败：' + e.message;
+          ptcOut.textContent = '审计链校验失败：' + e.message;
         });
       });
     }

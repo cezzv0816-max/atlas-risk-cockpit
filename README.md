@@ -3,14 +3,14 @@
 <p align="center">
   <a href="https://github.com/cezzv0816-max/atlas-risk-cockpit/actions/workflows/ci.yml"><img src="https://github.com/cezzv0816-max/atlas-risk-cockpit/actions/workflows/ci.yml/badge.svg" alt="CI Status" /></a>
   <a href="https://cezzv0816-max.github.io/atlas-risk-cockpit/"><img src="https://img.shields.io/badge/Live%20Website-Open-7ec2b1?style=for-the-badge" alt="Live Website" /></a>
-  <a href="https://cezzv0816-max.github.io/atlas-risk-cockpit/demo/"><img src="https://img.shields.io/badge/Interactive%20Demo-V4.9.6-ebd197?style=for-the-badge" alt="Interactive Demo" /></a>
+  <a href="https://cezzv0816-max.github.io/atlas-risk-cockpit/demo/"><img src="https://img.shields.io/badge/Interactive%20Demo-V5.0-ebd197?style=for-the-badge" alt="Interactive Demo" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-9ad0dc?style=for-the-badge" alt="MIT License" /></a>
   <img src="https://img.shields.io/badge/Python-3.10%2B%20Zero%20Deps-a78bfa?style=for-the-badge" alt="Python 3.10+ Zero Deps" />
   <img src="https://img.shields.io/badge/Self--Hosted-Fail--Closed-10b981?style=for-the-badge" alt="Fail-Closed" />
 </p>
 
 > **AI can write your strategy. Who watches your stops and works the night shift at 3 AM?**  
-> 专为 **量化开发者与多资产实盘交易者** 打造的本地 Fail-Closed 风控基础设施（MIT 开源 **7 层 `POST /api/v1/pre-trade-check` 实跑门禁 + `shadow/enforce` 双模式 + Freqtrade `AtlasGuardMixin` / `@atlas_guard` + Prometheus `/metrics` + 哈希链审计 + TradingView V4.9.6 桌面/移动端驾驶舱**）。**零云端托管、零第三方依赖、不碰下单权限、不卖黑盒信号。**
+> 专为 **量化开发者与多资产实盘交易者** 打造的本地 Fail-Closed 风控基础设施（MIT 开源 **7 层 `POST /api/v1/pre-trade-check` 实跑门禁 + `shadow/enforce` 双模式 + Freqtrade `AtlasGuardMixin` / `@atlas_guard` + Prometheus `/metrics` + 哈希链审计 + TradingView V5.0 桌面/移动端驾驶舱（31 合约衍生品脉冲 / 纯 SVG 多空仪 / 2×4 风险簇矩阵）**）。**零云端托管、零第三方依赖、不碰下单权限、不卖黑盒策略。**
 
 - **Official Website / 官网**：[https://cezzv0816-max.github.io/atlas-risk-cockpit/](https://cezzv0816-max.github.io/atlas-risk-cockpit/)
 - **Interactive Demo / 免安装在线演示**：[https://cezzv0816-max.github.io/atlas-risk-cockpit/demo/](https://cezzv0816-max.github.io/atlas-risk-cockpit/demo/)
@@ -132,7 +132,7 @@ python -m atlas_risk_guard.verify_audit data/pre_trade_audit.jsonl        # veri
 | Local `POST /api/v1/pre-trade-check` 7-Layer Fail-Closed Gate (`enforce` & `shadow`) | ✓ | ✓ | ✓ | ✓ |
 | `AtlasGuardMixin` (Freqtrade) + `@atlas_guard` Decorator + `pyproject.toml` SDK | ✓ | ✓ | ✓ | ✓ |
 | Prometheus `/metrics`, `/health`, Tenant-Tagged Hash-Chained Audit & Verifier | ✓ | ✓ | ✓ | ✓ |
-| V4.9.6 TradingView UI (Minimal Dark / Portal / Mobile) & Open JSON Adapter v1 | ✓ | ✓ | ✓ | ✓ |
+| V5.0 TradingView UI (31-Pair Derivatives Pulse / SVG Ratio Gauge / 2×4 Clusters / Minimal Dark) & Open JSON Adapter v1 | ✓ | ✓ | ✓ | ✓ |
 | Zero-Key Binance Feed (`EXCHANGE_PROXY`), Freqtrade Bridge & Ablation Script | ✓ | ✓ | ✓ | ✓ |
 | Live Read-Only Binance Futures Collector (Balance, Positions & Verified Stops) | ✕ | ✓ | ✓ | ✓ |
 | Hardware-Encrypted Local API Vault & Risk Parameter Panel | ✕ | ✓ | ✓ | ✓ |
