@@ -2,6 +2,19 @@
 
 All notable changes to **Atlas Risk Cockpit** are documented here.
 
+## [1.4.2] - 2026-12-23
+
+### Added
+- **Scoped Multi-Tenant Overrides (`params_by`)**: Added `accounts`, `strategies`, and `symbols` override scopes in `GateConfig` (`base < accounts < strategies < symbols`) with strict Fail-Closed validation (`examples/gate_config_params_by.json`).
+- **One-Command Shadow & Pre-Trade Audit Report (`atlas-audit-report`)**: Added zero-dependency `atlas_risk_guard/audit_report.py` CLI (`--format md|html|json`) and `GET /api/v1/pre-trade-check/report` HTTP endpoint summarizing SHA-256 chain integrity, interception rates, wide-stop violations, and catalyst VETO hits.
+- **Deterministic Ablation Snapshot**: Added immutable 60-signal dataset (`examples/ablation_snapshot_v1.json`) verified by `Snapshot SHA-256` and CI-asserted `Result SHA-256`.
+- **Observability & Distribution**: Added ready-to-import Grafana dashboard (`deploy/grafana-atlas-gate.json`), Prometheus scrape & alert rules (`deploy/prometheus-atlas-gate.yml`), PyPI Trusted Publishing workflow (`.github/workflows/publish-pypi.yml`), and an 18-second Risk Moment GIF walkthrough (`web/media/risk-moment-demo.gif`).
+
+## [1.4.1] - 2026-12-23
+
+### Added
+- **V5.0 Multi-Asset Console & Strict-CSP Storefront Overhaul**: 31-contract Derivatives Pulse Bar + sortable pure-SVG matrix drawer, CSP-safe SVG top-trader long/short gauge, single-line Portfolio Governance bar, 2×4 Risk Cluster Matrix, Spotlight Dim Scrim guided tour, live `ZH / EN` console switcher, and native 2x Retina (`3200×1840`) preview assets.
+
 ## [1.4.0] - 2026-12-23
 
 ### Added

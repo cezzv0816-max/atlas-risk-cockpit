@@ -21,7 +21,14 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from atlas_risk_guard import GateConfig, PreTradeRiskGate, verify_audit_chain
+from atlas_risk_guard import (
+    GateConfig,
+    PreTradeRiskGate,
+    build_audit_report,
+    render_html_report,
+    render_markdown_report,
+    verify_audit_chain,
+)
 
 WEB_DIR = ROOT / 'web'
 BRANDING_PATH = ROOT / 'config' / 'branding.json'
@@ -610,6 +617,17 @@ class DemoHandler(BaseHTTPRequestHandler):
         if path == '/api/v1/pre-trade-check/verify':
             res = verify_audit_chain(self.gate.audit_path)
             return self._send_json(res, code=200 if res.get('ok') else 409)
+        if path == '/api/v1/pre-trade-check/report':
+            acct = (qs.get('account_id') or qs.get('tenant_id') or [None])[0]
+            strat = (qs.get('strategy_id') or [None])[0]
+            fmt = ((qs.get('format') or ['json'])[0] or 'json').strip().lower()
+            rep = build_audit_report(self.gate.audit_path, account_id=acct, strategy_id=strat)
+            code = 200 if rep['chain'].get('ok') else 409
+            if fmt == 'md':
+                return self._send_text(render_markdown_report(rep), ctype='text/markdown; charset=utf-8', code=code)
+            if fmt == 'html':
+                return self._send_text(render_html_report(rep), ctype='text/html; charset=utf-8', code=code)
+            return self._send_json(rep, code=code)
         if path == '/api/branding':
             return self._send_json(json.loads(BRANDING_PATH.read_text(encoding='utf-8')))
         if path == '/api/status':

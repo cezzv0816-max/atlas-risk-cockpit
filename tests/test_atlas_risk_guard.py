@@ -23,6 +23,9 @@ from atlas_risk_guard import (
     PreTradeRiskGate,
     RiskGateDenied,
     atlas_guard,
+    build_audit_report,
+    render_html_report,
+    render_markdown_report,
     verify_audit_chain,
 )
 
@@ -156,6 +159,85 @@ class TestPreTradeRiskGate(unittest.TestCase):
             self.assertIn("FOMC_MACRO_BLACKOUT_ACTIVE", res["blocked_by"])
             self.assertIn("CATALYST_VETO_ACTIVE", res["blocked_by"])
 
+    def test_params_by_precedence_and_fail_closed_override(self):
+        cfg = GateConfig.from_dict({
+            "mode": "enforce",
+            "max_stop_distance_equity_pct": 6.0,
+            "max_loss_per_trade_pct": 1.0,
+            "params_by": {
+                "accounts": {
+                    "tight-desk": {"max_stop_distance_equity_pct": 5.0, "max_loss_per_trade_pct": 0.5},
+                    "shadow-desk": {"mode": "shadow"},
+                },
+                "strategies": {
+                    "breakout-15m": {"max_stop_distance_equity_pct": 4.0},
+                },
+                "symbols": {
+                    "NBIS": {"max_stop_distance_equity_pct": 3.5},
+                },
+            },
+        })
+        with tempfile.TemporaryDirectory() as td:
+            gate = PreTradeRiskGate(data_dir=td, config=cfg)
+            # 4.2% stop passes base (6.0%) for default account, but fails NBIS symbol override (3.5%)
+            r_nbis = gate.evaluate({
+                "account_id": "tight-desk",
+                "strategy_id": "breakout-15m",
+                "symbol": "NBIS/USDT:USDT",
+                "side": "SHORT",
+                "entry_price": 100.0,
+                "stop_price": 104.2,
+                "notional_usdt": 80.0,
+                "equity_usdt": 1000.0,
+            })
+            self.assertFalse(r_nbis["allow"])
+            self.assertIn("FINAL_STOP_DISTANCE_INVALID", r_nbis["blocked_by"])
+            self.assertEqual(r_nbis["applied_overrides"], ["account:tight-desk", "strategy:breakout-15m", "symbol:NBIS"])
+
+            # shadow-desk account override puts checks into shadow mode automatically
+            r_sh = gate.evaluate({
+                "account_id": "shadow-desk",
+                "symbol": "AAPL/USDT:USDT",
+                "side": "LONG",
+                "entry_price": 100.0,
+                "stop_price": 92.0,
+                "notional_usdt": 100.0,
+                "equity_usdt": 1000.0,
+            })
+            self.assertTrue(r_sh["allow"])
+            self.assertTrue(r_sh["would_block"])
+            self.assertEqual(r_sh["decision"], "SHADOW_ALLOW")
+
+            # Unknown override key must raise ValueError / fail closed
+            with self.assertRaises(ValueError):
+                GateConfig.from_dict({"params_by": {"accounts": {"bad": {"nonexistent_key": 99}}}})
+
+    def test_audit_report_builder_and_renderers(self):
+        with tempfile.TemporaryDirectory() as td:
+            gate = PreTradeRiskGate(data_dir=td, config=GateConfig(mode="enforce"))
+            gate.evaluate({
+                "account_id": "desk-a", "strategy_id": "s1", "symbol": "BTC/USDT:USDT",
+                "side": "LONG", "entry_price": 94000.0, "stop_price": 91000.0,
+                "notional_usdt": 150.0, "equity_usdt": 1000.0,
+            })
+            gate.evaluate({
+                "account_id": "desk-a", "strategy_id": "s1", "symbol": "NBIS/USDT:USDT",
+                "side": "SHORT", "entry_price": 84.88, "stop_price": 91.86,
+                "notional_usdt": 120.0, "equity_usdt": 1000.0, "mode": "shadow",
+            })
+            rep = build_audit_report(gate.audit_path, account_id="desk-a")
+            self.assertTrue(rep["chain"]["ok"])
+            self.assertEqual(rep["summary"]["total_checks"], 2)
+            self.assertEqual(rep["summary"]["shadow_allow_count"], 1)
+            self.assertEqual(rep["summary"]["would_block_count"], 1)
+            self.assertEqual(rep["top_wide_stops"][0]["symbol"], "NBIS")
+            md = render_markdown_report(rep)
+            self.assertIn("Pre-Trade & Shadow Risk Audit Report", md)
+            self.assertIn("FINAL_STOP_DISTANCE_INVALID", md)
+            html_doc = render_html_report(rep)
+            self.assertIn("<!doctype html>", html_doc)
+            self.assertIn("NBIS", html_doc)
+
 
 class TestHttpServerMixinAndClient(unittest.TestCase):
     def setUp(self):
@@ -193,6 +275,16 @@ class TestHttpServerMixinAndClient(unittest.TestCase):
             ver = json.loads(r.read())
         self.assertTrue(ver["ok"])
         self.assertEqual(ver["checked"], 2)
+
+        with urllib.request.urlopen(f"{self.base_url}/api/v1/pre-trade-check/report?format=json&account_id=desk-1", timeout=2) as r:
+            rep = json.loads(r.read())
+        self.assertTrue(rep["chain"]["ok"])
+        self.assertEqual(rep["summary"]["total_checks"], 2)
+        self.assertEqual(rep["summary"]["deny_count"], 1)
+
+        with urllib.request.urlopen(f"{self.base_url}/api/v1/pre-trade-check/report?format=md", timeout=2) as r:
+            md_txt = r.read().decode("utf-8")
+        self.assertIn("Atlas Risk Guard", md_txt)
 
         # Prometheus /metrics check
         with urllib.request.urlopen(f"{self.base_url}/metrics", timeout=2) as r:

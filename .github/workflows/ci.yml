@@ -35,19 +35,20 @@ jobs:
         run: |
           python -m unittest discover -s tests -v
 
-      - name: Run reproducible ablation study
+      - name: Run deterministic ablation study & verify SHA-256
         run: |
           python examples/ablation_stop_ceiling.py
+          python examples/ablation_stop_ceiling.py --json | python -c "import sys, json; d=json.load(sys.stdin); assert d['result_sha256']=='a61cde908e87b4e978053bb05d0f36ae675df57332e45c8e36ad32671e4b356b'; print('ABLATION_HASH_OK')"
 
       - name: JavaScript syntax check
         run: |
-          for f in web/app.js demo/app.js demo/static-fetch-shim.js; do
+          for f in web/app.js web/i18n-ui.js demo/app.js demo/i18n-ui.js demo/static-fetch-shim.js landing/landing.js; do
             if [ -f "$f" ]; then
               node --check "$f"
             fi
           done
 
-      - name: Live HTTP smoke test (/health, /metrics, POST /api/v1/pre-trade-check, /verify)
+      - name: Live HTTP smoke test (/health, /metrics, POST /api/v1/pre-trade-check, /verify, /report)
         run: |
           ATLAS_DATA_DIR=/tmp/atlas-ci-data python adapter/demo_server.py &
           SERVER_PID=$!
@@ -57,4 +58,7 @@ jobs:
           python examples/pre_trade_check_client.py
           curl -fsS http://127.0.0.1:8899/metrics | grep -q "atlas_pre_trade_check_requests_total"
           curl -fsS http://127.0.0.1:8899/api/v1/pre-trade-check/verify | python -c "import sys, json; d=json.load(sys.stdin); assert d['ok'] is True and d['checked']>=3; print('AUDIT_CHAIN_OK:', d['checked'])"
+          curl -fsS "http://127.0.0.1:8899/api/v1/pre-trade-check/report?format=json" | python -c "import sys, json; d=json.load(sys.stdin); assert d['chain']['ok'] is True and d['summary']['total_checks']>=3; print('REPORT_API_OK')"
+          python -m atlas_risk_guard.audit_report /tmp/atlas-ci-data/pre_trade_audit.jsonl --format md > /tmp/atlas-ci-report.md
+          grep -q "Pre-Trade & Shadow Risk Audit Report" /tmp/atlas-ci-report.md
           kill $SERVER_PID || true

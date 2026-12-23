@@ -1,0 +1,608 @@
+{
+  "schema": "atlas_ablation_snapshot_v1",
+  "seed": 20261222,
+  "description": "Fixed 60-trade synthetic high-beta equity dataset modeled on Post-Mortem #2 (NBIS wide stop).",
+  "trades_sha256": "9bce840069f7039c7053d76ab50ef66e83011ef27e2d697b89fb6aca2c7dae47",
+  "trades": [
+    {
+      "idx": 1,
+      "symbol": "NVDA/USDT:USDT",
+      "side": "LONG",
+      "entry_price": 97.94,
+      "stop_price": 94.45,
+      "stop_pct": 3.56,
+      "notional_usdt": 206.84,
+      "outcome_pct": 6.205
+    },
+    {
+      "idx": 2,
+      "symbol": "NBIS/USDT:USDT",
+      "side": "SHORT",
+      "entry_price": 192.53,
+      "stop_price": 208.32,
+      "stop_pct": 8.2,
+      "notional_usdt": 278.62,
+      "outcome_pct": 14.417
+    },
+    {
+      "idx": 3,
+      "symbol": "MU/USDT:USDT",
+      "side": "SHORT",
+      "entry_price": 78.66,
+      "stop_price": 80.19,
+      "stop_pct": 1.95,
+      "notional_usdt": 252.31,
+      "outcome_pct": -2.17
+    },
+    {
+      "idx": 4,
+      "symbol": "PLTR/USDT:USDT",
+      "side": "SHORT",
+      "entry_price": 256.73,
+      "stop_price": 262.71,
+      "stop_pct": 2.33,
+      "notional_usdt": 245.66,
+      "outcome_pct": 4.503
+    },
+    {
+      "idx": 5,
+      "symbol": "AMD/USDT:USDT",
+      "side": "LONG",
+      "entry_price": 123.69,
+      "stop_price": 117.81,
+      "stop_pct": 4.75,
+      "notional_usdt": 244.06,
+      "outcome_pct": 5.725
+    },
+    {
+      "idx": 6,
+      "symbol": "AAPL/USDT:USDT",
+      "side": "LONG",
+      "entry_price": 173.15,
+      "stop_price": 170.02,
+      "stop_pct": 1.81,
+      "notional_usdt": 141.59,
+      "outcome_pct": -2.187
+    },
+    {
+      "idx": 7,
+      "symbol": "NVDA/USDT:USDT",
+      "side": "LONG",
+      "entry_price": 171.63,
+      "stop_price": 156.08,
+      "stop_pct": 9.06,
+      "notional_usdt": 199.54,
+      "outcome_pct": 12.032
+    },
+    {
+      "idx": 8,
+      "symbol": "NBIS/USDT:USDT",
+      "side": "LONG",
+      "entry_price": 100.1,
+      "stop_price": 96.0,
+      "stop_pct": 4.1,
+      "notional_usdt": 219.4,
+      "outcome_pct": -4.263
+    },
+    {
+      "idx": 9,
+      "symbol": "MU/USDT:USDT",
+      "side": "SHORT",
+      "entry_price": 239.83,
+      "stop_price": 249.78,
+      "stop_pct": 4.15,
+      "notional_usdt": 211.8,
+      "outcome_pct": 5.342
+    },
+    {
+      "idx": 10,
+      "symbol": "PLTR/USDT:USDT",
+      "side": "LONG",
+      "entry_price": 242.07,
+      "stop_price": 229.58,
+      "stop_pct": 5.16,
+      "notional_usdt": 223.84,
+      "outcome_pct": 6.216
+    },
+    {
+      "idx": 11,
+      "symbol": "AMD/USDT:USDT",
+      "side": "SHORT",
+      "entry_price": 244.71,
+      "stop_price": 256.53,
+      "stop_pct": 4.83,
+      "notional_usdt": 242.66,
+      "outcome_pct": -4.981
+    },
+    {
+      "idx": 12,
+      "symbol": "AAPL/USDT:USDT",
+      "side": "LONG",
+      "entry_price": 216.22,
+      "stop_price": 201.45,
+      "stop_pct": 6.83,
+      "notional_usdt": 223.57,
+      "outcome_pct": -7.056
+    },
+    {
+      "idx": 13,
+      "symbol": "NVDA/USDT:USDT",
+      "side": "SHORT",
+      "entry_price": 77.99,
+      "stop_price": 79.89,
+      "stop_pct": 2.43,
+      "notional_usdt": 247.76,
+      "outcome_pct": 2.693
+    },
+    {
+      "idx": 14,
+      "symbol": "NBIS/USDT:USDT",
+      "side": "LONG",
+      "entry_price": 232.37,
+      "stop_price": 227.1,
+      "stop_pct": 2.27,
+      "notional_usdt": 230.44,
+      "outcome_pct": -2.745
+    },
+    {
+      "idx": 15,
+      "symbol": "MU/USDT:USDT",
+      "side": "SHORT",
+      "entry_price": 138.48,
+      "stop_price": 142.55,
+      "stop_pct": 2.94,
+      "notional_usdt": 174.78,
+      "outcome_pct": -3.2
+    },
+    {
+      "idx": 16,
+      "symbol": "PLTR/USDT:USDT",
+      "side": "LONG",
+      "entry_price": 240.0,
+      "stop_price": 230.11,
+      "stop_pct": 4.12,
+      "notional_usdt": 204.2,
+      "outcome_pct": -4.599
+    },
+    {
+      "idx": 17,
+      "symbol": "AMD/USDT:USDT",
+      "side": "SHORT",
+      "entry_price": 183.81,
+      "stop_price": 202.1,
+      "stop_pct": 9.95,
+      "notional_usdt": 265.13,
+      "outcome_pct": -10.426
+    },
+    {
+      "idx": 18,
+      "symbol": "AAPL/USDT:USDT",
+      "side": "LONG",
+      "entry_price": 108.67,
+      "stop_price": 106.25,
+      "stop_pct": 2.23,
+      "notional_usdt": 249.39,
+      "outcome_pct": -2.507
+    },
+    {
+      "idx": 19,
+      "symbol": "NVDA/USDT:USDT",
+      "side": "LONG",
+      "entry_price": 243.72,
+      "stop_price": 238.85,
+      "stop_pct": 2.0,
+      "notional_usdt": 277.57,
+      "outcome_pct": 2.505
+    },
+    {
+      "idx": 20,
+      "symbol": "NBIS/USDT:USDT",
+      "side": "LONG",
+      "entry_price": 224.87,
+      "stop_price": 219.38,
+      "stop_pct": 2.44,
+      "notional_usdt": 186.38,
+      "outcome_pct": -2.954
+    },
+    {
+      "idx": 21,
+      "symbol": "MU/USDT:USDT",
+      "side": "SHORT",
+      "entry_price": 236.7,
+      "stop_price": 246.97,
+      "stop_pct": 4.34,
+      "notional_usdt": 238.08,
+      "outcome_pct": 7.213
+    },
+    {
+      "idx": 22,
+      "symbol": "PLTR/USDT:USDT",
+      "side": "SHORT",
+      "entry_price": 215.27,
+      "stop_price": 232.15,
+      "stop_pct": 7.84,
+      "notional_usdt": 168.31,
+      "outcome_pct": -8.277
+    },
+    {
+      "idx": 23,
+      "symbol": "AMD/USDT:USDT",
+      "side": "LONG",
+      "entry_price": 226.31,
+      "stop_price": 216.74,
+      "stop_pct": 4.23,
+      "notional_usdt": 146.8,
+      "outcome_pct": -4.575
+    },
+    {
+      "idx": 24,
+      "symbol": "AAPL/USDT:USDT",
+      "side": "LONG",
+      "entry_price": 97.71,
+      "stop_price": 93.99,
+      "stop_pct": 3.81,
+      "notional_usdt": 150.82,
+      "outcome_pct": -4.191
+    },
+    {
+      "idx": 25,
+      "symbol": "NVDA/USDT:USDT",
+      "side": "LONG",
+      "entry_price": 253.15,
+      "stop_price": 246.04,
+      "stop_pct": 2.81,
+      "notional_usdt": 156.13,
+      "outcome_pct": 3.531
+    },
+    {
+      "idx": 26,
+      "symbol": "NBIS/USDT:USDT",
+      "side": "LONG",
+      "entry_price": 211.61,
+      "stop_price": 203.42,
+      "stop_pct": 3.87,
+      "notional_usdt": 141.32,
+      "outcome_pct": 5.44
+    },
+    {
+      "idx": 27,
+      "symbol": "MU/USDT:USDT",
+      "side": "LONG",
+      "entry_price": 73.04,
+      "stop_price": 65.63,
+      "stop_pct": 10.14,
+      "notional_usdt": 144.42,
+      "outcome_pct": -10.688
+    },
+    {
+      "idx": 28,
+      "symbol": "PLTR/USDT:USDT",
+      "side": "LONG",
+      "entry_price": 206.67,
+      "stop_price": 199.54,
+      "stop_pct": 3.45,
+      "notional_usdt": 256.53,
+      "outcome_pct": -3.796
+    },
+    {
+      "idx": 29,
+      "symbol": "AMD/USDT:USDT",
+      "side": "LONG",
+      "entry_price": 251.65,
+      "stop_price": 243.02,
+      "stop_pct": 3.43,
+      "notional_usdt": 279.36,
+      "outcome_pct": 3.99
+    },
+    {
+      "idx": 30,
+      "symbol": "AAPL/USDT:USDT",
+      "side": "SHORT",
+      "entry_price": 122.14,
+      "stop_price": 128.38,
+      "stop_pct": 5.11,
+      "notional_usdt": 204.47,
+      "outcome_pct": -5.588
+    },
+    {
+      "idx": 31,
+      "symbol": "NVDA/USDT:USDT",
+      "side": "LONG",
+      "entry_price": 92.82,
+      "stop_price": 88.58,
+      "stop_pct": 4.57,
+      "notional_usdt": 272.12,
+      "outcome_pct": -5.066
+    },
+    {
+      "idx": 32,
+      "symbol": "NBIS/USDT:USDT",
+      "side": "LONG",
+      "entry_price": 236.45,
+      "stop_price": 216.07,
+      "stop_pct": 8.62,
+      "notional_usdt": 243.42,
+      "outcome_pct": -9.098
+    },
+    {
+      "idx": 33,
+      "symbol": "MU/USDT:USDT",
+      "side": "LONG",
+      "entry_price": 205.47,
+      "stop_price": 196.72,
+      "stop_pct": 4.26,
+      "notional_usdt": 208.02,
+      "outcome_pct": 7.151
+    },
+    {
+      "idx": 34,
+      "symbol": "PLTR/USDT:USDT",
+      "side": "LONG",
+      "entry_price": 254.34,
+      "stop_price": 243.38,
+      "stop_pct": 4.31,
+      "notional_usdt": 177.5,
+      "outcome_pct": 6.212
+    },
+    {
+      "idx": 35,
+      "symbol": "AMD/USDT:USDT",
+      "side": "LONG",
+      "entry_price": 190.07,
+      "stop_price": 183.11,
+      "stop_pct": 3.66,
+      "notional_usdt": 200.67,
+      "outcome_pct": -3.944
+    },
+    {
+      "idx": 36,
+      "symbol": "AAPL/USDT:USDT",
+      "side": "SHORT",
+      "entry_price": 182.11,
+      "stop_price": 190.29,
+      "stop_pct": 4.49,
+      "notional_usdt": 174.92,
+      "outcome_pct": 6.812
+    },
+    {
+      "idx": 37,
+      "symbol": "NVDA/USDT:USDT",
+      "side": "SHORT",
+      "entry_price": 132.18,
+      "stop_price": 142.21,
+      "stop_pct": 7.59,
+      "notional_usdt": 278.27,
+      "outcome_pct": -7.974
+    },
+    {
+      "idx": 38,
+      "symbol": "NBIS/USDT:USDT",
+      "side": "LONG",
+      "entry_price": 155.17,
+      "stop_price": 148.31,
+      "stop_pct": 4.42,
+      "notional_usdt": 179.73,
+      "outcome_pct": -4.89
+    },
+    {
+      "idx": 39,
+      "symbol": "MU/USDT:USDT",
+      "side": "LONG",
+      "entry_price": 215.03,
+      "stop_price": 206.92,
+      "stop_pct": 3.77,
+      "notional_usdt": 215.11,
+      "outcome_pct": -4.213
+    },
+    {
+      "idx": 40,
+      "symbol": "PLTR/USDT:USDT",
+      "side": "LONG",
+      "entry_price": 212.23,
+      "stop_price": 202.66,
+      "stop_pct": 4.51,
+      "notional_usdt": 192.0,
+      "outcome_pct": 7.507
+    },
+    {
+      "idx": 41,
+      "symbol": "AMD/USDT:USDT",
+      "side": "SHORT",
+      "entry_price": 221.58,
+      "stop_price": 227.45,
+      "stop_pct": 2.65,
+      "notional_usdt": 214.54,
+      "outcome_pct": 5.12
+    },
+    {
+      "idx": 42,
+      "symbol": "AAPL/USDT:USDT",
+      "side": "LONG",
+      "entry_price": 153.23,
+      "stop_price": 137.88,
+      "stop_pct": 10.02,
+      "notional_usdt": 208.1,
+      "outcome_pct": -10.308
+    },
+    {
+      "idx": 43,
+      "symbol": "NVDA/USDT:USDT",
+      "side": "LONG",
+      "entry_price": 77.92,
+      "stop_price": 74.13,
+      "stop_pct": 4.87,
+      "notional_usdt": 177.48,
+      "outcome_pct": -5.341
+    },
+    {
+      "idx": 44,
+      "symbol": "NBIS/USDT:USDT",
+      "side": "SHORT",
+      "entry_price": 194.67,
+      "stop_price": 198.23,
+      "stop_pct": 1.83,
+      "notional_usdt": 251.14,
+      "outcome_pct": 2.156
+    },
+    {
+      "idx": 45,
+      "symbol": "MU/USDT:USDT",
+      "side": "LONG",
+      "entry_price": 135.15,
+      "stop_price": 130.19,
+      "stop_pct": 3.67,
+      "notional_usdt": 240.06,
+      "outcome_pct": 4.928
+    },
+    {
+      "idx": 46,
+      "symbol": "PLTR/USDT:USDT",
+      "side": "LONG",
+      "entry_price": 141.83,
+      "stop_price": 138.23,
+      "stop_pct": 2.54,
+      "notional_usdt": 223.97,
+      "outcome_pct": -2.801
+    },
+    {
+      "idx": 47,
+      "symbol": "AMD/USDT:USDT",
+      "side": "SHORT",
+      "entry_price": 141.6,
+      "stop_price": 156.13,
+      "stop_pct": 10.26,
+      "notional_usdt": 203.83,
+      "outcome_pct": 14.556
+    },
+    {
+      "idx": 48,
+      "symbol": "AAPL/USDT:USDT",
+      "side": "SHORT",
+      "entry_price": 231.91,
+      "stop_price": 241.51,
+      "stop_pct": 4.14,
+      "notional_usdt": 167.84,
+      "outcome_pct": 6.587
+    },
+    {
+      "idx": 49,
+      "symbol": "NVDA/USDT:USDT",
+      "side": "SHORT",
+      "entry_price": 191.43,
+      "stop_price": 195.62,
+      "stop_pct": 2.19,
+      "notional_usdt": 238.35,
+      "outcome_pct": 3.448
+    },
+    {
+      "idx": 50,
+      "symbol": "NBIS/USDT:USDT",
+      "side": "LONG",
+      "entry_price": 184.21,
+      "stop_price": 179.29,
+      "stop_pct": 2.67,
+      "notional_usdt": 203.66,
+      "outcome_pct": 5.459
+    },
+    {
+      "idx": 51,
+      "symbol": "MU/USDT:USDT",
+      "side": "SHORT",
+      "entry_price": 155.84,
+      "stop_price": 161.72,
+      "stop_pct": 3.77,
+      "notional_usdt": 206.42,
+      "outcome_pct": -4.302
+    },
+    {
+      "idx": 52,
+      "symbol": "PLTR/USDT:USDT",
+      "side": "SHORT",
+      "entry_price": 120.44,
+      "stop_price": 129.55,
+      "stop_pct": 7.56,
+      "notional_usdt": 157.71,
+      "outcome_pct": -8.021
+    },
+    {
+      "idx": 53,
+      "symbol": "AMD/USDT:USDT",
+      "side": "SHORT",
+      "entry_price": 241.1,
+      "stop_price": 252.38,
+      "stop_pct": 4.68,
+      "notional_usdt": 182.55,
+      "outcome_pct": -5.149
+    },
+    {
+      "idx": 54,
+      "symbol": "AAPL/USDT:USDT",
+      "side": "SHORT",
+      "entry_price": 240.78,
+      "stop_price": 252.48,
+      "stop_pct": 4.86,
+      "notional_usdt": 141.91,
+      "outcome_pct": -5.365
+    },
+    {
+      "idx": 55,
+      "symbol": "NVDA/USDT:USDT",
+      "side": "SHORT",
+      "entry_price": 61.74,
+      "stop_price": 63.46,
+      "stop_pct": 2.78,
+      "notional_usdt": 203.02,
+      "outcome_pct": -3.223
+    },
+    {
+      "idx": 56,
+      "symbol": "NBIS/USDT:USDT",
+      "side": "LONG",
+      "entry_price": 225.45,
+      "stop_price": 218.51,
+      "stop_pct": 3.08,
+      "notional_usdt": 246.97,
+      "outcome_pct": -3.379
+    },
+    {
+      "idx": 57,
+      "symbol": "MU/USDT:USDT",
+      "side": "LONG",
+      "entry_price": 69.31,
+      "stop_price": 62.7,
+      "stop_pct": 9.54,
+      "notional_usdt": 150.95,
+      "outcome_pct": -9.94
+    },
+    {
+      "idx": 58,
+      "symbol": "PLTR/USDT:USDT",
+      "side": "LONG",
+      "entry_price": 102.28,
+      "stop_price": 97.51,
+      "stop_pct": 4.66,
+      "notional_usdt": 232.16,
+      "outcome_pct": 6.864
+    },
+    {
+      "idx": 59,
+      "symbol": "AMD/USDT:USDT",
+      "side": "LONG",
+      "entry_price": 197.01,
+      "stop_price": 188.09,
+      "stop_pct": 4.53,
+      "notional_usdt": 200.21,
+      "outcome_pct": 5.063
+    },
+    {
+      "idx": 60,
+      "symbol": "AAPL/USDT:USDT",
+      "side": "SHORT",
+      "entry_price": 222.8,
+      "stop_price": 231.36,
+      "stop_pct": 3.84,
+      "notional_usdt": 276.94,
+      "outcome_pct": 4.264
+    }
+  ]
+}

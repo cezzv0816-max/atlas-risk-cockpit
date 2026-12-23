@@ -120,7 +120,26 @@ class GateConfig:
     earnings_guard_enabled: bool = True
     news_veto_enabled: bool = True
     news_freshness_hours: float = 24.0
+    params_by: dict[str, dict[str, dict[str, Any]]] = field(default_factory=dict)
     config_error: str | None = None
+
+    _OVERRIDE_ALLOWED_KEYS = frozenset((
+        "mode",
+        "allow_request_mode_override",
+        "max_stop_distance_equity_pct",
+        "max_stop_distance_crypto_pct",
+        "symbol_max_stop_pct",
+        "max_loss_per_trade_pct",
+        "max_open_positions",
+        "max_sector_positions",
+        "max_total_leverage",
+        "fail_closed_on_unprotected",
+        "fomc_blackout_enabled",
+        "fomc_blackout_hours",
+        "earnings_guard_enabled",
+        "news_veto_enabled",
+        "news_freshness_hours",
+    ))
 
     def validate(self) -> None:
         if self.mode not in VALID_MODES:
@@ -140,6 +159,78 @@ class GateConfig:
             nv = _num(v)
             if nv is None or nv <= 0:
                 raise ValueError(f"symbol_max_stop_pct[{k!r}] must be positive")
+        if self.params_by:
+            if not isinstance(self.params_by, dict):
+                raise ValueError("params_by must be a dict")
+            for scope, table in self.params_by.items():
+                if scope not in ("accounts", "strategies", "symbols"):
+                    raise ValueError(f"params_by scope must be accounts|strategies|symbols, got {scope!r}")
+                if not isinstance(table, dict):
+                    raise ValueError(f"params_by[{scope!r}] must be a dict")
+                for target_key, patch in table.items():
+                    if not isinstance(patch, dict):
+                        raise ValueError(f"params_by[{scope!r}][{target_key!r}] must be a dict")
+                    self._apply_patch_validate(patch)
+
+    def _apply_patch_validate(self, patch: dict[str, Any]) -> "GateConfig":
+        unknown = [k for k in patch.keys() if k not in self._OVERRIDE_ALLOWED_KEYS]
+        if unknown:
+            raise ValueError(f"Unknown override key(s): {', '.join(unknown)}")
+        merged_sym = dict(self.symbol_max_stop_pct or {})
+        if "symbol_max_stop_pct" in patch:
+            raw_sym = patch.get("symbol_max_stop_pct")
+            if not isinstance(raw_sym, dict):
+                raise ValueError("symbol_max_stop_pct override must be a dict")
+            for sk, sv in raw_sym.items():
+                ns = normalize_symbol(sk)
+                if ns:
+                    merged_sym[ns] = float(sv)
+        cfg = GateConfig(
+            mode=str(patch.get("mode", self.mode)).strip().lower(),
+            allow_request_mode_override=bool(patch.get("allow_request_mode_override", self.allow_request_mode_override)),
+            max_stop_distance_equity_pct=float(patch.get("max_stop_distance_equity_pct", self.max_stop_distance_equity_pct)),
+            max_stop_distance_crypto_pct=float(patch.get("max_stop_distance_crypto_pct", self.max_stop_distance_crypto_pct)),
+            symbol_max_stop_pct=merged_sym,
+            max_loss_per_trade_pct=float(patch.get("max_loss_per_trade_pct", self.max_loss_per_trade_pct)),
+            max_open_positions=int(patch.get("max_open_positions", self.max_open_positions)),
+            max_sector_positions=int(patch.get("max_sector_positions", self.max_sector_positions)),
+            max_total_leverage=float(patch.get("max_total_leverage", self.max_total_leverage)),
+            fail_closed_on_unprotected=bool(patch.get("fail_closed_on_unprotected", self.fail_closed_on_unprotected)),
+            fomc_blackout_enabled=bool(patch.get("fomc_blackout_enabled", self.fomc_blackout_enabled)),
+            fomc_blackout_hours=float(patch.get("fomc_blackout_hours", self.fomc_blackout_hours)),
+            earnings_guard_enabled=bool(patch.get("earnings_guard_enabled", self.earnings_guard_enabled)),
+            news_veto_enabled=bool(patch.get("news_veto_enabled", self.news_veto_enabled)),
+            news_freshness_hours=float(patch.get("news_freshness_hours", self.news_freshness_hours)),
+            params_by={},
+        )
+        cfg.validate()
+        return cfg
+
+    def resolve_for(self, account_id: str, strategy_id: str, symbol: str) -> tuple["GateConfig", list[str]]:
+        """Resolve effective config with deterministic precedence: base < accounts < strategies < symbols."""
+        if not self.params_by:
+            return self, []
+        eff = self
+        applied: list[str] = []
+        try:
+            acct_table = self.params_by.get("accounts") or {}
+            if account_id in acct_table:
+                eff = eff._apply_patch_validate(acct_table[account_id])
+                applied.append(f"account:{account_id}")
+            strat_table = self.params_by.get("strategies") or {}
+            if strategy_id in strat_table:
+                eff = eff._apply_patch_validate(strat_table[strategy_id])
+                applied.append(f"strategy:{strategy_id}")
+            sym_table = self.params_by.get("symbols") or {}
+            norm_sym = normalize_symbol(symbol)
+            for raw_k, patch in sym_table.items():
+                if normalize_symbol(raw_k) == norm_sym and norm_sym:
+                    eff = eff._apply_patch_validate(patch)
+                    applied.append(f"symbol:{norm_sym}")
+                    break
+            return eff, applied
+        except Exception as exc:
+            return GateConfig(config_error=f"Invalid params_by override: {type(exc).__name__}: {exc}"), applied
 
     @classmethod
     def from_dict(cls, raw: dict[str, Any]) -> "GateConfig":
@@ -150,6 +241,9 @@ class GateConfig:
             for k, v in (raw.get("symbol_max_stop_pct") or {}).items()
             if normalize_symbol(k)
         }
+        raw_params_by = raw.get("params_by") or {}
+        if not isinstance(raw_params_by, dict):
+            raise ValueError("params_by must be a JSON object")
         cfg = cls(
             mode=str(raw.get("mode", "enforce")).strip().lower(),
             allow_request_mode_override=bool(raw.get("allow_request_mode_override", True)),
@@ -166,6 +260,7 @@ class GateConfig:
             earnings_guard_enabled=bool(raw.get("earnings_guard_enabled", True)),
             news_veto_enabled=bool(raw.get("news_veto_enabled", True)),
             news_freshness_hours=float(raw.get("news_freshness_hours", 24.0)),
+            params_by=raw_params_by,
         )
         cfg.validate()
         return cfg
@@ -463,7 +558,8 @@ class PreTradeRiskGate:
         side = "LONG" if raw_side in ("BUY", "LONG") else ("SHORT" if raw_side in ("SELL", "SHORT") else raw_side)
         sec = sector_of(sym)
 
-        cfg = self.active_config()
+        base_cfg = self.active_config()
+        cfg, applied_overrides = (base_cfg, []) if base_cfg.config_error is not None else base_cfg.resolve_for(account_id, strategy_id, sym)
         # System Fail-Closed check: corrupted or unreadable config MUST deny every order (even in shadow!)
         if cfg.config_error is not None:
             violation = {
@@ -767,6 +863,7 @@ class PreTradeRiskGate:
             "fail_mode": "fail_closed",
             "blocked_by": blocked_by,
             "shadow_blocked_by": shadow_blocked_by,
+            "applied_overrides": applied_overrides,
             "violations": violations,
             "checks": checks,
         }

@@ -33,6 +33,7 @@ Issues = "https://github.com/cezzv0816-max/atlas-risk-cockpit/issues"
 
 [project.scripts]
 atlas-verify-audit = "atlas_risk_guard.verify_audit:main"
+atlas-audit-report = "atlas_risk_guard.audit_report:main"
 
 [tool.setuptools.packages.find]
 include = ["atlas_risk_guard*"]

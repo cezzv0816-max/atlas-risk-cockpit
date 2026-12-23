@@ -2,6 +2,7 @@
 
 Zero third-party runtime dependencies (Python 3.10+ stdlib only).
 """
+from .audit_report import build_audit_report, render_html_report, render_markdown_report
 from .client import AtlasGuardClient, RiskGateDenied
 from .gate import (
     GateConfig,
@@ -28,4 +29,7 @@ __all__ = [
     "normalize_symbol",
     "sector_of",
     "verify_audit_chain",
+    "build_audit_report",
+    "render_markdown_report",
+    "render_html_report",
 ]

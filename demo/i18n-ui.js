@@ -274,7 +274,7 @@
       .replace(/([A-Z0-9]+)多(?=$|[\s·,/])/g, '$1 L')
       .replace(/([A-Z0-9]+)空(?=$|[\s·,/])/g, '$1 S')
       .replace(/^结构止损\s*·\s*([0-9.]+%)$/, 'Struct Stop · $1')
-      .replace(/^(\d+)\s*捕获\s*\/\s*(\d+)\s*试错$/, '$1 Trend / $2 Trial')
+      .replace(/^(\d+)\s*捕获\s*\/\s*(\d+)\s*试错$/, '$1 Cap / $2 Trial')
       .replace(/^已平仓\s*(\d+)\s*笔$/, '$1 Closed')
       .replace(/^共复盘\s*(\d+)\s*笔已平仓$/, '$1 Closed Reviewed')
       .replace(/^费率覆盖\s*(.+)$/, 'Fees $1')
