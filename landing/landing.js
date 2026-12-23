@@ -5,7 +5,7 @@
 
   var bodyEl = document.body;
   var MEDIA_PREFIX = (bodyEl && bodyEl.getAttribute('data-media-prefix')) || '/media/';
-  var ASSET_VER = '?v=5.0.0';
+  var ASSET_VER = '?v=5.1.0';
   var CREEM_LINKS = { pro: '', macro: '', whitelabel: '' };
 
   var TIERS = {
