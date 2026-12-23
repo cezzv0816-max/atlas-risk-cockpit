@@ -209,6 +209,7 @@
       pin.classList.toggle('active', state.cardOpen && idx === state.stepIdx);
       var left = r.left + 14, top = r.top - 12;
       if (st.pinPos === 'tr') { left = Math.max(12, r.right - pin.offsetWidth - 14); }
+      if (st.id === 'pulse') { top = Math.max(4, r.top - 22); }
       if (st.id === 'kline') { left = r.left + Math.min(240, Math.max(120, r.width * 0.28)); }
       if (st.isSettingsBtn) { top = Math.max(4, r.top - 8); left = Math.max(12, r.left - 4); }
       left = Math.min(window.innerWidth - pin.offsetWidth - 12, Math.max(10, left));
@@ -219,28 +220,35 @@
 
     var cur = STEPS[state.stepIdx];
     var curEl = cur ? document.querySelector(cur.sel) : null;
-    if (spotRing && cardEl && state.cardOpen && curEl && (inMain || cur.isSettingsBtn)) {
+    var spotlightActive = !!(spotRing && cardEl && state.cardOpen && curEl && (inMain || cur.isSettingsBtn));
+    if (pinsLayer) pinsLayer.classList.toggle('spotlight-on', spotlightActive);
+    if (spotlightActive) {
       var cr = curEl.getBoundingClientRect();
+      var pad = 5;
+      var sl = Math.max(3, cr.left - pad);
+      var stTop = Math.max(3, cr.top - pad);
+      var sw = Math.min(window.innerWidth - sl - 3, cr.width + pad * 2);
+      var sh = Math.min(window.innerHeight - stTop - 3, cr.height + pad * 2);
       spotRing.style.display = 'block';
-      spotRing.style.left = Math.max(4, cr.left - 3) + 'px';
-      spotRing.style.top = Math.max(4, cr.top - 3) + 'px';
-      spotRing.style.width = Math.min(window.innerWidth - 8, cr.width + 6) + 'px';
-      spotRing.style.height = Math.min(window.innerHeight - 8, cr.height + 6) + 'px';
+      spotRing.style.left = sl + 'px';
+      spotRing.style.top = stTop + 'px';
+      spotRing.style.width = sw + 'px';
+      spotRing.style.height = sh + 'px';
 
       cardEl.style.display = 'block';
       var cw = cardEl.offsetWidth || 360;
       var ch = cardEl.offsetHeight || 190;
-      var cx = cr.left + 16, cy = cr.bottom + 14;
+      var cx = cr.left + 16, cy = cr.bottom + 18;
       if (cur.cardPref === 'right' && cr.right + cw + 24 < window.innerWidth) {
-        cx = cr.right + 16; cy = Math.max(72, cr.top + 12);
+        cx = cr.right + 18; cy = Math.max(72, cr.top + 12);
       } else if (cur.cardPref === 'left' && cr.left - cw - 24 > 0) {
-        cx = cr.left - cw - 16; cy = Math.max(72, cr.top + 20);
+        cx = cr.left - cw - 18; cy = Math.max(72, cr.top + 20);
       } else if (cur.cardPref === 'top' && cr.top - ch - 20 > 64) {
         cx = Math.min(window.innerWidth - cw - 16, Math.max(16, cr.left + 12));
-        cy = cr.top - ch - 14;
+        cy = cr.top - ch - 18;
       } else {
         cx = Math.min(window.innerWidth - cw - 16, Math.max(16, cr.left + (cr.width - cw) / 2));
-        cy = cr.bottom + 14;
+        cy = cr.bottom + 18;
         if (cy + ch > window.innerHeight - 16) cy = Math.max(72, window.innerHeight - ch - 20);
       }
       cardEl.style.left = Math.max(12, Math.min(window.innerWidth - cw - 12, cx)) + 'px';
