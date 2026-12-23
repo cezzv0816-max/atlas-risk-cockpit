@@ -389,6 +389,22 @@
     document.addEventListener('keydown', function (ev) {
       if (ev.key === 'Escape' && state.annotationsOn) closeAnnotations();
     });
+    window.addEventListener('atlas:lang-change', function (ev) {
+      isEn = !!(ev && ev.detail && ev.detail.lang === 'en');
+      if (reopenBtn) reopenBtn.textContent = isEn ? '📍 Module Annotations' : '📍 开启功能标注';
+      if (pinEls.length) {
+        pinEls.forEach(function (b, idx) {
+          var st = STEPS[idx];
+          if (st) b.innerHTML = '<i>' + st.num + '</i><span>' + (isEn ? st.shortEn : st.shortZh) + '</span>';
+        });
+      }
+      if (state.annotationsOn && cardEl) {
+        renderTourCard();
+        layoutConsoleAnnotations();
+      } else if (portalBar) {
+        showPortalPrompt();
+      }
+    });
     setTimeout(syncTourLifecycle, 450);
   }
 
