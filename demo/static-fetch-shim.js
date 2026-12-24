@@ -30,6 +30,50 @@
   var demoAuditSeq = 0;
   var demoPrevHash = '0000000000000000000000000000000000000000000000000000000000000000';
   var demoAuditRows = [];
+  var demoEntryPause = {
+    schema: 'atlas_entry_pause_v1',
+    active: false,
+    paused_flag: false,
+    expired: false,
+    status: 'INACTIVE',
+    reason: null,
+    set_at: null,
+    until: null,
+    remaining_minutes: null,
+    operator: null
+  };
+
+  function getDemoEntryPause() {
+    if (demoEntryPause.active && demoEntryPause.until) {
+      var remMs = Date.parse(demoEntryPause.until) - Date.now();
+      if (remMs <= 0) {
+        demoEntryPause.active = false;
+        demoEntryPause.expired = true;
+        demoEntryPause.status = 'EXPIRED';
+        demoEntryPause.remaining_minutes = 0;
+      } else {
+        demoEntryPause.remaining_minutes = Math.floor(remMs / 60000);
+      }
+    }
+    return Object.assign({}, demoEntryPause);
+  }
+  function getDemoCanary() {
+    var ep = getDemoEntryPause();
+    var st = ep.active ? 'PAUSED_INFO' : 'READY';
+    return {
+      schema: 'atlas_preflight_canary_v1',
+      checked_at: isoOffset(0),
+      status: 'PASS',
+      failure_count: 0,
+      failures: [],
+      tracks: { crypto_4h: st, commodities_4h: st, equity_1h: st },
+      checks: {
+        gate_config: { status: 'PASS', mode: 'enforce' },
+        audit_chain: { status: 'PASS', checked: demoAuditSeq },
+        entry_pause: { status: 'PASS', state: ep.status, active: ep.active, reason: ep.reason }
+      }
+    };
+  }
 
   function isoOffset(msDelta) {
     return new Date(Date.now() + msDelta).toISOString();
@@ -121,7 +165,9 @@
     if (!data || typeof data !== 'object') return data;
     var H = 3600000, M = 60000;
     data.captured_at = isoOffset(0);
-    data.release = { release: 'atlas-risk-cockpit-v1.4', release_tag: 'v1.4.0' };
+    data.release = { release: 'atlas-risk-cockpit-v1.5', release_tag: 'v1.5.0' };
+    data.entry_pause = getDemoEntryPause();
+    data.preflight_canary = getDemoCanary();
     data.catalyst_veto = {
       active: {
         'AAPL/USDT:USDT': {
@@ -208,6 +254,9 @@
     else rec('EARNINGS_GUARD', true, 'OK', 'no ±24h earnings conflict');
     if (sym === 'AAPL' && side === 'SHORT') rec('NEWS_CATALYST_VETO', false, 'CATALYST_VETO_ACTIVE', 'MAJOR_CATALYST_BULLISH: $8.5B US semiconductor supply pact', { headlines: ['$8.5B US semiconductor supply pact'] });
     else rec('NEWS_CATALYST_VETO', true, 'OK', 'no active counter-catalyst veto');
+    var epNow = getDemoEntryPause();
+    if (epNow.active) rec('ENTRY_PAUSE', false, 'ENTRY_PAUSE_ACTIVE', (epNow.reason || 'Holiday / thin-market pause') + (epNow.until ? (' (until ' + epNow.until + ')') : ''), { reason: epNow.reason, until: epNow.until });
+    else rec('ENTRY_PAUSE', true, 'OK', 'entry pause inactive');
 
     var wouldBlock = failed.length > 0;
     var allow = !wouldBlock || mode === 'shadow';
@@ -219,7 +268,7 @@
     var receipt = {
       schema: 'atlas_pre_trade_check_v1',
       request_id: 'ptc_demo_' + Math.random().toString(16).slice(2, 10),
-      rule_version: 'atlas-pretrade-v1.4',
+      rule_version: 'atlas-pretrade-v1.5',
       checked_at: isoOffset(0),
       latency_ms: Number(elapsed.toFixed(3)),
       mode: mode,
@@ -252,6 +301,30 @@
     var path = url.split('?')[0];
     if (method === 'POST' && path === '/api/v1/pre-trade-check') {
       return Promise.resolve(jsonResponse(simulatePreTradeCheck(init && init.body), 200));
+    }
+    if (path === '/api/v1/entry-pause') {
+      if (method === 'POST') {
+        var epBody = {};
+        try { epBody = JSON.parse((init && init.body) || '{}'); } catch (e) {}
+        var paused = !!epBody.paused;
+        var hrs = Number(epBody.hours);
+        demoEntryPause = {
+          schema: 'atlas_entry_pause_v1',
+          active: paused,
+          paused_flag: paused,
+          expired: false,
+          status: paused ? 'ACTIVE' : 'INACTIVE',
+          reason: paused ? (String(epBody.reason || 'Holiday / thin-market pause').slice(0, 120)) : null,
+          set_at: isoOffset(0),
+          until: (paused && hrs > 0) ? isoOffset(hrs * 3600000) : null,
+          remaining_minutes: (paused && hrs > 0) ? Math.floor(hrs * 60) : null,
+          operator: 'demo-console'
+        };
+      }
+      return Promise.resolve(jsonResponse(getDemoEntryPause(), 200));
+    }
+    if (path === '/api/v1/preflight-canary') {
+      return Promise.resolve(jsonResponse(getDemoCanary(), 200));
     }
     if (method === 'GET' && path === '/api/v1/pre-trade-check/verify') {
       return Promise.resolve(jsonResponse({

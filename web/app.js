@@ -42,7 +42,7 @@
   var cleanLabel = function (t) {
     if (!t) return '';
     var label = String(t.state_label || '');
-    if (label && label.indexOf('�') < 0) return label;
+    if (label && label.indexOf('\uFFFD') < 0) return label;
     return String(t.state || '');
   };
   var dateOf = function (s) { var t = Date.parse(s || ''); return isFinite(t) ? new Date(t) : null; };
@@ -2479,6 +2479,17 @@
     }).length;
     if (govBar) {
       var pills = [];
+      var ep = (S.status && S.status.entry_pause) || null;
+      if (ep && ep.active) {
+        var epTip = (ep.reason || '节假日/薄盘暂停开仓') + (ep.until ? (' · 自动恢复 ' + ep.until) : '');
+        pills.push('<span class="pgov-pill warn" title="' + esc(epTip) + '">暂停开仓</span>');
+      }
+      var pf = (S.status && S.status.preflight_canary) || null;
+      if (pf && pf.status === 'FAIL') {
+        pills.push('<span class="pgov-pill bad" title="' + esc((pf.failures || []).join(' ; ')) + '">哨兵异常</span>');
+      } else if (pf && pf.status === 'PASS') {
+        pills.push('<span class="pgov-pill ok" title="盘前只读自检哨兵已通过 (' + esc(String(pf.checked_at || '')) + ')">哨兵 PASS</span>');
+      }
       var bReg = (gov && gov.benchmark_regime) || null;
       if (bReg && bReg.regime) {
         var isBear = bReg.regime === 'BEAR';
@@ -2488,7 +2499,7 @@
       var eqMax = caps.equity_slots_max || 2;
       var betaCap = caps.beta_cap_u || 2.0;
       var dirCap = caps.directional_cap_u || 3.0;
-      pills.push('<span class="pgov-pill ice" title="跨资产组合敞口上限：股票槽位 ' + eqHeld + '/' + eqMax + ' · 滚动 Beta 风险帽 ≤ ' + betaCap.toFixed(1) + 'u · 跨资产同向 ≤ ' + dirCap.toFixed(1) + 'u">股票 ' + eqHeld + '/' + eqMax + ' · Beta≤' + betaCap.toFixed(0) + 'u</span>');
+      pills.push('<span class="pgov-pill ice" title="跨资产组合敞口上限：股票槽位 ' + eqHeld + '/' + eqMax + ' · 滚动 Beta 风险帽 ≤ ' + betaCap.toFixed(1) + 'u · 跨资产同向 ≤ ' + dirCap.toFixed(1) + 'u">股票 ' + eqHeld + '/' + eqMax + '·Beta≤' + betaCap.toFixed(0) + 'u</span>');
       var sw = (gov && gov.stability_watch) || null;
       var lt = String((sw && sw.overall_light) || 'NORMAL').toUpperCase();
       var ltCls = lt === 'RED' ? 'bad' : (lt === 'YELLOW' ? 'warn' : 'ok');
@@ -2497,7 +2508,9 @@
       var samp = sw && isNum(sw.sample_trades) ? sw.sample_trades : 34;
       var targ = sw && isNum(sw.target_trades) ? sw.target_trades : 50;
       var checksTip = sw && Array.isArray(sw.checks) ? sw.checks.join(' / ') : '胜率 / 回撤 / 滑点三灯监控';
-      pills.push('<span class="pgov-pill ' + ltCls + '" title="组合三灯防退化监控：' + esc(checksTip) + ' · 样本进度 ' + samp + '/' + targ + ' 笔">防退化 ' + passL + '/' + totL + '</span>');
+      if (!(ep && ep.active)) {
+        pills.push('<span class="pgov-pill ' + ltCls + '" title="组合三灯防退化监控：' + esc(checksTip) + ' · 样本进度 ' + samp + '/' + targ + ' 笔">防退化 ' + passL + '/' + totL + '</span>');
+      }
       govBar.innerHTML = pills.join('');
     }
     var box = $('desk-sector-grid');
@@ -5882,6 +5895,87 @@
         });
       });
     }
+
+    function renderOpsGuards(ep, can) {
+      var epPill = $('ep-status-pill'), epMsg = $('ep-msg');
+      var canPill = $('canary-status-pill'), canMsg = $('canary-msg'), canTracks = $('canary-tracks');
+      var topBadge = $('ops-guard-badge');
+      if (ep && epPill) {
+        var isAct = !!ep.active;
+        epPill.className = 'badge ' + (ep.status === 'INVALID_FAIL_CLOSED' ? 'coral' : (isAct ? 'gold' : 'teal'));
+        epPill.textContent = isAct ? ('ACTIVE · 暂停新开仓') : ('INACTIVE · 正常开仓');
+        if (epMsg) {
+          epMsg.textContent = isAct
+            ? ('已暂停新开仓：' + (ep.reason || 'Holiday pause') + (ep.until ? (' · 自动恢复 ' + ep.until.slice(0, 16).replace('T', ' ') + 'Z') : ' · 需手动恢复'))
+            : '未启用暂停开关 · 策略按 8 层门禁正常运行。';
+        }
+      }
+      if (can && canPill) {
+        var cOk = can.status === 'PASS';
+        canPill.className = 'badge ' + (cOk ? 'teal' : 'coral');
+        canPill.textContent = cOk ? 'PASS · 3/3 轨道就绪' : ('FAIL · ' + (can.failure_count || 1) + ' 项异常');
+        if (canTracks && can.tracks) {
+          var tmap = [['crypto_4h', 'Crypto 4h'], ['commodities_4h', 'Commodities 4h'], ['equity_1h', 'Equity 1h']];
+          canTracks.innerHTML = tmap.map(function (kv) {
+            var st = String(can.tracks[kv[0]] || 'READY');
+            var cls = st === 'DEGRADED' ? 'blocked' : (st === 'PAUSED_INFO' ? 'gold' : 'ok');
+            return '<span class="ptc-vpill ' + cls + '">' + kv[1] + ': ' + esc(st) + '</span>';
+          }).join('');
+        }
+        if (canMsg) {
+          canMsg.textContent = cOk
+            ? ('最近自检 PASS (' + String(can.checked_at || '').slice(11, 19) + ' UTC) · 配置/哈希链/三轨合成探针全部正常')
+            : ('自检异常：' + (can.failures || []).join(' ; '));
+        }
+      }
+      if (topBadge) {
+        var pausedNow = !!(ep && ep.active);
+        var failNow = !!(can && can.status === 'FAIL');
+        topBadge.className = 'badge ' + (failNow ? 'coral' : (pausedNow ? 'gold' : 'teal'));
+        topBadge.textContent = failNow ? '开盘哨兵异常' : (pausedNow ? '暂停开仓 · 哨兵 PASS' : '正常运行 · 哨兵 PASS');
+      }
+    }
+    function refreshOpsGuards(forceCanary) {
+      Promise.all([
+        api('/api/v1/entry-pause', 6000).catch(function () { return null; }),
+        api('/api/v1/preflight-canary' + (forceCanary ? '?refresh=1' : ''), 8000).catch(function () { return null; })
+      ]).then(function (res) {
+        if (S.status) {
+          if (res[0]) S.status.entry_pause = res[0];
+          if (res[1]) S.status.preflight_canary = res[1];
+          renderDeskSectors();
+        }
+        renderOpsGuards(res[0], res[1]);
+      });
+    }
+    var epPauseBtn = $('btn-ep-pause'), epResumeBtn = $('btn-ep-resume'), canRunBtn = $('btn-canary-run');
+    if (epPauseBtn) {
+      epPauseBtn.addEventListener('click', function () {
+        var reason = ($('ep-reason') && $('ep-reason').value) || 'Holiday / thin-market pause';
+        var hrs = $('ep-hours') ? $('ep-hours').value : '24';
+        apiPost('/api/v1/entry-pause', { paused: true, reason: reason, hours: hrs ? Number(hrs) : null, operator: 'console' }).then(function (st) {
+          if (S.status) { S.status.entry_pause = st; renderDeskSectors(); }
+          renderOpsGuards(st, S.status && S.status.preflight_canary);
+          refreshOpsGuards(true);
+        }).catch(function (e) { if ($('ep-msg')) $('ep-msg').textContent = '切换失败：' + e.message; });
+      });
+    }
+    if (epResumeBtn) {
+      epResumeBtn.addEventListener('click', function () {
+        apiPost('/api/v1/entry-pause', { paused: false, operator: 'console' }).then(function (st) {
+          if (S.status) { S.status.entry_pause = st; renderDeskSectors(); }
+          renderOpsGuards(st, S.status && S.status.preflight_canary);
+          refreshOpsGuards(true);
+        }).catch(function (e) { if ($('ep-msg')) $('ep-msg').textContent = '恢复失败：' + e.message; });
+      });
+    }
+    if (canRunBtn) {
+      canRunBtn.addEventListener('click', function () {
+        if ($('canary-msg')) $('canary-msg').textContent = '正在执行盘前只读自检探针…';
+        refreshOpsGuards(true);
+      });
+    }
+    setTimeout(function () { refreshOpsGuards(false); }, 900);
 
     $$('[data-vsave]').forEach(function (btn) {
       btn.addEventListener('click', function () {

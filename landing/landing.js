@@ -5,7 +5,7 @@
 
   var bodyEl = document.body;
   var MEDIA_PREFIX = (bodyEl && bodyEl.getAttribute('data-media-prefix')) || '/media/';
-  var ASSET_VER = '?v=5.1.0';
+  var ASSET_VER = '?v=5.1.1';
   var CREEM_LINKS = { pro: '', macro: '', whitelabel: '' };
 
   var TIERS = {
@@ -60,11 +60,12 @@
         { st: 'pass', zh: '裸奔旧仓 Fail-Closed', en: 'Unprotected Live Stop Audit', zhD: '在仓 3 笔均有交易所硬止损覆盖', enD: 'All 3 open positions have exchange stops', m: '3/3 VERIFIED' },
         { st: 'pass', zh: '槽位 / 风险簇 / 杠杆帽', en: 'Slot / Cluster / Leverage Caps', zhD: 'AI 云算力 0/1 槽 · 估算总杠杆 0.42×', enD: 'AI Cloud 0/1 slot · proj. lev 0.42x', m: '0.42x <= 3.0x' },
         { st: 'pass', zh: 'FOMC / 美股 ±24h 财报', en: 'FOMC & ±24h Earnings Blackout', zhD: 'FOMC 4h 窗口外 · 无财报冲突', enD: 'Outside FOMC 4h & ±24h earnings', m: 'CLEAR' },
-        { st: 'pass', zh: '24h 新鲜度新闻 VETO', en: '24h-Fresh News Catalyst VETO', zhD: '无针对 NBIS 的反向重磅利多', enD: 'No active counter-catalyst for NBIS', m: 'PASS' }
+        { st: 'pass', zh: '24h 新鲜度新闻 VETO', en: '24h-Fresh News Catalyst VETO', zhD: '无针对 NBIS 的反向重磅利多', enD: 'No active counter-catalyst for NBIS', m: 'PASS' },
+        { st: 'pass', zh: '节假日 / 薄盘禁新开', en: 'Holiday Entry Pause Switch', zhD: 'entry_pause 未启用 · 哨兵 PASS', enD: 'entry_pause inactive · Canary PASS', m: 'OPEN' }
       ],
       jsonHtml:
         '{\n' +
-        '  <span class="tk-key">"rule_version"</span>: <span class="tk-str">"atlas-pretrade-v1.4"</span>, <span class="tk-key">"mode"</span>: <span class="tk-str">"enforce"</span>,\n' +
+        '  <span class="tk-key">"rule_version"</span>: <span class="tk-str">"atlas-pretrade-v1.5"</span>, <span class="tk-key">"mode"</span>: <span class="tk-str">"enforce"</span>,\n' +
         '  <span class="tk-key">"account_id"</span>: <span class="tk-str">"desk-main"</span>, <span class="tk-key">"strategy_id"</span>: <span class="tk-str">"ai-breakout"</span>,\n' +
         '  <span class="tk-key">"allow"</span>: <span class="tk-bad">false</span>, <span class="tk-key">"decision"</span>: <span class="tk-bad">"DENY"</span>, <span class="tk-key">"outcome_type"</span>: <span class="tk-bad">"BUSINESS_REJECT"</span>,\n' +
         '  <span class="tk-key">"violations"</span>: [{<span class="tk-key">"policy"</span>: <span class="tk-str">"MAX_STOP_DISTANCE"</span>, <span class="tk-key">"code"</span>: <span class="tk-bad">"FINAL_STOP_DISTANCE_INVALID"</span>}],\n' +
@@ -81,11 +82,12 @@
         { st: 'pass', zh: '裸奔旧仓 Fail-Closed', en: 'Unprotected Live Stop Audit', zhD: '全盘在仓止损覆盖核验正常', enD: 'All open stops verified', m: '3/3 VERIFIED' },
         { st: 'pass', zh: '槽位 / 风险簇 / 杠杆帽', en: 'Slot / Cluster / Leverage Caps', zhD: '跨资产簇与杠杆在限额内', enD: 'Cluster slots & gross leverage OK', m: '0.42x <= 3.0x' },
         { st: 'pass', zh: 'FOMC / 美股 ±24h 财报', en: 'FOMC & ±24h Earnings Blackout', zhD: '无近期宏观与财报黑窗冲突', enD: 'No FOMC / earnings conflict', m: 'CLEAR' },
-        { st: 'pass', zh: '24h 新鲜度新闻 VETO', en: '24h-Fresh News Catalyst VETO', zhD: '无反向催化告警 · 写入 /metrics 统计', enD: 'Recorded to Prometheus /metrics', m: 'METRIC +1' }
+        { st: 'pass', zh: '24h 新鲜度新闻 VETO', en: '24h-Fresh News Catalyst VETO', zhD: '无反向催化告警 · 写入 /metrics 统计', enD: 'Recorded to Prometheus /metrics', m: 'METRIC +1' },
+        { st: 'pass', zh: '节假日 / 薄盘禁新开', en: 'Holiday Entry Pause Switch', zhD: 'entry_pause 未启用 · 可一键暂停新开仓', enD: 'entry_pause inactive · ready on demand', m: 'OPEN' }
       ],
       jsonHtml:
         '{\n' +
-        '  <span class="tk-key">"rule_version"</span>: <span class="tk-str">"atlas-pretrade-v1.4"</span>, <span class="tk-key">"mode"</span>: <span class="tk-ice">"shadow"</span>,\n' +
+        '  <span class="tk-key">"rule_version"</span>: <span class="tk-str">"atlas-pretrade-v1.5"</span>, <span class="tk-key">"mode"</span>: <span class="tk-ice">"shadow"</span>,\n' +
         '  <span class="tk-key">"allow"</span>: <span class="tk-ok">true</span>, <span class="tk-key">"would_block"</span>: <span class="tk-ice">true</span>, <span class="tk-key">"decision"</span>: <span class="tk-ice">"SHADOW_ALLOW"</span>,\n' +
         '  <span class="tk-key">"blocked_by"</span>: [], <span class="tk-key">"shadow_blocked_by"</span>: [<span class="tk-ice">"FINAL_STOP_DISTANCE_INVALID"</span>],\n' +
         '  <span class="tk-key">"outcome_type"</span>: <span class="tk-str">"BUSINESS_REJECT"</span>, <span class="tk-key">"audit"</span>: {<span class="tk-key">"seq"</span>: <span class="tk-num">43</span>, <span class="tk-key">"entry_sha256"</span>: <span class="tk-str">"9d09b9b381a0..."</span>}\n' +
@@ -101,11 +103,12 @@
         { st: 'pass', zh: '裸奔旧仓 Fail-Closed', en: 'Unprotected Live Stop Audit', zhD: '在仓 3 笔止损覆盖完整', enD: 'All 3 open stops verified', m: '3/3 VERIFIED' },
         { st: 'pass', zh: '槽位 / 风险簇 / 杠杆帽', en: 'Slot / Cluster / Leverage Caps', zhD: '大科技簇 0/1 槽 · 杠杆合规', enD: 'Megacap 0/1 slot · lev OK', m: '0.50x <= 3.0x' },
         { st: 'pass', zh: 'FOMC / 美股 ±24h 财报', en: 'FOMC & ±24h Earnings Blackout', zhD: '距离财报窗口 T+14d', enD: 'Next earnings T+14d', m: 'CLEAR' },
-        { st: 'fail', zh: '24h 新鲜度新闻 VETO', en: '24h-Fresh News Catalyst VETO', zhD: '18 分钟前捕获 $85 亿供应链重磅利多', enD: '$8.5B supply pact detected 18m ago', m: 'VETO · BULLISH' }
+        { st: 'fail', zh: '24h 新鲜度新闻 VETO', en: '24h-Fresh News Catalyst VETO', zhD: '18 分钟前捕获 $85 亿供应链重磅利多', enD: '$8.5B supply pact detected 18m ago', m: 'VETO · BULLISH' },
+        { st: 'pass', zh: '节假日 / 薄盘禁新开', en: 'Holiday Entry Pause Switch', zhD: 'entry_pause 未启用 · 哨兵 PASS', enD: 'entry_pause inactive · Canary PASS', m: 'OPEN' }
       ],
       jsonHtml:
         '{\n' +
-        '  <span class="tk-key">"rule_version"</span>: <span class="tk-str">"atlas-pretrade-v1.4"</span>, <span class="tk-key">"mode"</span>: <span class="tk-str">"enforce"</span>,\n' +
+        '  <span class="tk-key">"rule_version"</span>: <span class="tk-str">"atlas-pretrade-v1.5"</span>, <span class="tk-key">"mode"</span>: <span class="tk-str">"enforce"</span>,\n' +
         '  <span class="tk-key">"symbol"</span>: <span class="tk-str">"AAPL"</span>, <span class="tk-key">"side"</span>: <span class="tk-str">"SHORT"</span>, <span class="tk-key">"allow"</span>: <span class="tk-bad">false</span>, <span class="tk-key">"decision"</span>: <span class="tk-bad">"DENY"</span>,\n' +
         '  <span class="tk-key">"violations"</span>: [{<span class="tk-key">"policy"</span>: <span class="tk-str">"NEWS_CATALYST_VETO"</span>, <span class="tk-key">"code"</span>: <span class="tk-bad">"CATALYST_VETO_ACTIVE"</span>}],\n' +
         '  <span class="tk-key">"audit"</span>: {<span class="tk-key">"seq"</span>: <span class="tk-num">44</span>, <span class="tk-key">"entry_sha256"</span>: <span class="tk-str">"c14e8fa2093d..."</span>}\n' +
@@ -113,7 +116,7 @@
     },
     btc: {
       tone: 'allow',
-      pillZh: 'ALLOW · 7 层全部通过', pillEn: 'ALLOW · ALL 7 PASSED',
+      pillZh: 'ALLOW · 8 层全部通过', pillEn: 'ALLOW · ALL 8 PASSED',
       rows: [
         { st: 'pass', zh: '止损方向校验', en: 'Stop Direction Sanity', zhD: 'LONG 止损 91800 < 入场 94200', enD: 'LONG stop 91800 < entry 94200', m: 'OK' },
         { st: 'pass', zh: '分资产止损宽上限', en: 'Per-Asset Stop Ceiling', zhD: 'BTC 加密上限 8.0%', enD: 'BTC crypto ceiling 8.0%', m: '2.55% <= 8.0%' },
@@ -121,11 +124,12 @@
         { st: 'pass', zh: '裸奔旧仓 Fail-Closed', en: 'Unprotected Live Stop Audit', zhD: '全部现有持仓止损已核验', enD: 'All open stops verified', m: '3/3 VERIFIED' },
         { st: 'pass', zh: '槽位 / 风险簇 / 杠杆帽', en: 'Slot / Cluster / Leverage Caps', zhD: '加密簇 0/2 槽 · 总杠杆 0.60×', enD: 'Crypto 0/2 slots · lev 0.60x', m: '0.60x <= 3.0x' },
         { st: 'pass', zh: 'FOMC / 美股 ±24h 财报', en: 'FOMC & ±24h Earnings Blackout', zhD: '非 FOMC 黑窗 · 加密无财报冲突', enD: 'No FOMC / earnings conflict', m: 'CLEAR' },
-        { st: 'pass', zh: '24h 新鲜度新闻 VETO', en: '24h-Fresh News Catalyst VETO', zhD: '近 24h 无反向重大利空催化', enD: 'No counter-news in last 24h', m: 'PASS' }
+        { st: 'pass', zh: '24h 新鲜度新闻 VETO', en: '24h-Fresh News Catalyst VETO', zhD: '近 24h 无反向重大利空催化', enD: 'No counter-news in last 24h', m: 'PASS' },
+        { st: 'pass', zh: '节假日 / 薄盘禁新开', en: 'Holiday Entry Pause Switch', zhD: 'entry_pause 未启用 · 三轨哨兵 PASS', enD: 'entry_pause inactive · 3-track PASS', m: 'OPEN' }
       ],
       jsonHtml:
         '{\n' +
-        '  <span class="tk-key">"rule_version"</span>: <span class="tk-str">"atlas-pretrade-v1.4"</span>, <span class="tk-key">"mode"</span>: <span class="tk-str">"enforce"</span>,\n' +
+        '  <span class="tk-key">"rule_version"</span>: <span class="tk-str">"atlas-pretrade-v1.5"</span>, <span class="tk-key">"mode"</span>: <span class="tk-str">"enforce"</span>,\n' +
         '  <span class="tk-key">"symbol"</span>: <span class="tk-str">"BTC"</span>, <span class="tk-key">"side"</span>: <span class="tk-str">"LONG"</span>, <span class="tk-key">"allow"</span>: <span class="tk-ok">true</span>, <span class="tk-key">"decision"</span>: <span class="tk-ok">"ALLOW"</span>,\n' +
         '  <span class="tk-key">"outcome_type"</span>: <span class="tk-ok">"PASS"</span>, <span class="tk-key">"violations"</span>: [], <span class="tk-key">"latency_ms"</span>: <span class="tk-num">0.48</span>,\n' +
         '  <span class="tk-key">"audit"</span>: {<span class="tk-key">"seq"</span>: <span class="tk-num">45</span>, <span class="tk-key">"entry_sha256"</span>: <span class="tk-str">"a82f4e11d70c..."</span>}\n' +
@@ -210,23 +214,23 @@
 
   var DICT = {
     zh: {
-      title: 'Atlas Risk Cockpit v1.4 — 私有化 Fail-Closed 风控门禁 SDK 与 V5.0 多资产终端',
+      title: 'Atlas Risk Cockpit v1.5 — 本地 8 层风控防火墙 SDK 与 V5.1 多资产终端',
       brand_sub: '风控驾驶舱',
-      nav_prev: '实机终端', nav_arch: 'v1.4 风控门禁', nav_inc: '运维日志', nav_price: '版本与买断', nav_faq: 'FAQ', nav_demo: '体验 V5.0 Demo →',
-      hero_pill: '私有化自托管 · 零交易权限 · 本地 Fail-Closed 风控层 (v1.4 MIT + 商业套件)',
+      nav_prev: '实机终端', nav_arch: 'v1.5 风控防火墙', nav_inc: '运维日志', nav_price: '版本与买断', nav_faq: 'FAQ', nav_demo: '体验 V5.1 Demo →',
+      hero_pill: '私有化自托管 · 零交易权限 · 本地 8 层 Fail-Closed 风控防火墙 (v1.5 MIT + 商业套件)',
       hero_h1: 'AI 能替你写策略，<br />但没人替你盯止损、值夜班。',
-      hero_sub: '<strong>不卖黑盒策略、不碰下单权限、不承诺收益。</strong>MIT 开源本地 <strong>7 层 Pre-Trade 风控门禁 SDK</strong>（<code>shadow/enforce</code>、<code>AtlasGuardMixin</code>、<code>@atlas_guard</code>、<code>/metrics</code> 与 SHA-256 哈希链审计）+ <strong>V5.0 多资产 TradingView 驾驶舱</strong>。',
-      cta_demo: '进入 V5.0 在线 Demo →', cta_price: '对比开源与商业版', cta_gh: 'GitHub v1.4 (MIT) ↗',
-      p1_k: '7 层 Fail-Closed', p1_v: '配置损坏、超时或旧仓漏挂止损均默认拒单，区分业务拒绝与系统异常',
-      p2_k: 'Shadow → Enforce', p2_v: '支持先开影子模式只记录不拦截，核验拦截明细与指标后再切换强拦',
+      hero_sub: '<strong>不卖黑盒策略、不碰下单权限、不承诺收益。</strong>MIT 开源本地 <strong>8 层 Pre-Trade 风控门禁 SDK</strong>（<code>shadow/enforce</code>、节假日 <code>entry_pause</code>、盘前 <code>Pre-Flight Canary</code> 哨兵、<code>params_by</code>、<code>AtlasGuardMixin</code>、<code>/metrics</code> 与 SHA-256 哈希链审计）+ <strong>V5.1 多资产驾驶舱</strong>。',
+      cta_demo: '进入 V5.1 在线 Demo →', cta_price: '对比开源与商业版', cta_gh: 'GitHub v1.5 (MIT) ↗',
+      p1_k: '8 层 Fail-Closed', p1_v: '含节假日/薄盘一键禁新开 entry_pause；配置损坏、超时或漏挂止损默认拒单',
+      p2_k: 'Pre-Flight Canary', p2_v: '开盘前纯只读三轨自检哨兵 + Shadow 零风险影子试跑与独立诊断报告',
       p3_k: 'SHA-256 + /metrics', p3_v: '每笔校验写入防篡改哈希链 JSONL 审计日志，内置原生 Prometheus 指标',
       p4_k: '31 合约 · 零托管', p4_v: '100% 本地运行，31 合约衍生品脉冲 + 纯 SVG 多空仪 + 2×4 风险簇矩阵',
-      tab_console: '机构极简暗黑', tab_wall: '空间壁纸模式', tab_intel: '情报归因 & 纯比例曲线', tab_gate: 'v1.4 门禁 & 哈希链', tab_portal: '全息空间引导页',
+      tab_console: '机构极简暗黑', tab_wall: '空间壁纸模式', tab_intel: '情报归因 & 纯比例曲线', tab_gate: 'v1.5 门禁 & 哨兵', tab_portal: '全息空间引导页',
       auto_on: '轮播中', auto_off: '已暂停', zoom_btn: '全屏放大',
       arch_title: '1 行装饰器或 Mixin，给任何量化策略装上本地防爆气囊',
-      arch_sub: '不侵入策略核心、不交出下单密钥。先以 shadow 模式零风险试跑，观察 /metrics 拦截统计与 SHA-256 审计链后再切 enforce 严格拦单。',
-      wb_l_title: '7 层 Fail-Closed 校验链路（自动轮播 · 悬停暂停）',
-      wb_flow: '私有策略 (仅本地环回调用) → 7 层门禁校验',
+      arch_sub: '不侵入策略核心、不交出下单密钥。先以 shadow 模式零风险试跑，配盘前只读哨兵与节假日一键暂停开仓，核验 SHA-256 审计链后再切 enforce。',
+      wb_l_title: '8 层 Fail-Closed 校验链路（自动轮播 · 悬停暂停）',
+      wb_flow: '私有策略 (仅本地环回调用) → 8 层门禁校验',
       code_copy: '复制代码', code_copied: '已复制 ✓',
       rc_nbis: 'DENY · NBIS 宽止损', rc_shadow: 'SHADOW · 影子试跑', rc_aapl: 'DENY · AAPL VETO', rc_btc: 'ALLOW · BTC 放行',
       try_gate_link: '去 Demo 亲自实测 →',
@@ -244,12 +248,12 @@
       inc4_t: '3 秒本地可复现：止损天花板门禁 OFF vs ON 消融脚本',
       inc4_d: '运行 <code>python examples/ablation_stop_ceiling.py</code>，在完全相同的 60 笔合成高 Beta 数据集上对比门禁关闭与开启时的单笔最大亏损、最大回撤与拦截统计（零第三方依赖）。',
       inc4_f: '零依赖 · 60 笔合成集实测',
-      feat_title: '所见即所得：v1.4 SDK 与 V5.0 驾驶舱全部实装可验证',
+      feat_title: '所见即所得：v1.5 SDK 与 V5.1 驾驶舱全部实装可验证',
       feat_sub: '拒绝画饼与未实装承诺。以下 6 个模块均对应具体源码与测试，可直接本地运行或在线 Demo 体验。',
-      f1_t: '零依赖 v1.4 风控门禁 SDK（MIT 开源）',
-      f1_d: '内置 7 层 Fail-Closed 校验、shadow/enforce 双模式、防御式 Freqtrade AtlasGuardMixin（防漏写 super()）与 @atlas_guard 装饰器。',
-      f2_t: '防篡改 SHA-256 哈希链 & Prometheus /metrics',
-      f2_d: '多租户（account_id / strategy_id）审计留痕，配套 verify_audit 完整性校验 CLI、/health 探针与原生 Prometheus 延迟直方图。',
+      f1_t: '零依赖 v1.5 风控防火墙 SDK（MIT 开源）',
+      f1_d: '内置 8 层 Fail-Closed 校验（含节假日一键禁新开 entry_pause）、shadow/enforce 双模式、params_by 多租户覆写、Freqtrade AtlasGuardMixin 与 @atlas_guard。',
+      f2_t: '盘前自检哨兵、SHA-256 哈希链 & /metrics',
+      f2_d: '新增 Pre-Flight Canary 盘前只读三轨体检探针、atlas-audit-report 独立诊断报告、verify_audit 链校验与 Grafana/Prometheus 模板。',
       f3_t: 'V5.0 31 合约衍生品脉冲 & CSP 纯 SVG 多空仪',
       f3_d: '实时监控全盘 31 合约资金费率、4h OI 与大户多空异动，展开可排序全景矩阵；右栏纯 SVG 比例仪与 TradingView 4.2.3 K 线全严格 CSP 兼容。',
       f4_t: '组合风控治理栏 & 2×4 跨资产风险簇矩阵',
@@ -261,10 +265,10 @@
       price_title: '核心门禁 MIT 开源免费 · 商业运维套件一次买断',
       price_sub: '先用免费 MIT 开源版 v1.4 SDK（含完整 7 层门禁与 V5.0 控制台前端）与在线 Demo 零成本验证，需要开箱即用的只读实盘采集、AI 催化引擎与 7×24 运维套件再按需买断。',
       one_time: ' 买断',
-      t0_tag: 'MIT 开源 · 核心门禁全开放', t0_name: 'Open-Source v1.4', t0_unit: ' / 永久免费', t0_ren: 'Python 3.10+ 零依赖 · GitHub 代码全公开',
-      t0_1: '完整本地 7 层 Pre-Trade 门禁 API（enforce & shadow 双模式）',
-      t0_2: 'AtlasGuardMixin + @atlas_guard + SHA-256 哈希链验真 + /metrics',
-      t0_3: 'V5.0 TradingView 前端（衍生品脉冲 / 2×4 风险簇 / 极简暗黑）& 消融脚本',
+      t0_tag: 'MIT 开源 · 核心防火墙全开放', t0_name: 'Open-Source v1.5', t0_unit: ' / 永久免费', t0_ren: 'Python 3.10+ 零依赖 · GitHub 代码全公开',
+      t0_1: '完整本地 8 层 Pre-Trade 门禁 API（enforce/shadow + 节假日 entry_pause + params_by）',
+      t0_2: 'Pre-Flight Canary 盘前哨兵 + AtlasGuardMixin + atlas-audit-report + /metrics',
+      t0_3: 'V5.1 TradingView 前端（衍生品脉冲 / 治理栏哨兵 / 2×4 风险簇）& 确定性消融脚本',
       t0_n1: '不含币安只读实盘采集、硬件加密保险箱与 Windows .exe 托盘包',
       t0_n2: '不含自动 AI 催化 VETO 情报源与 Linux systemd 7×24 自愈套件',
       t0_btn: '体验 Demo / 下载 MIT 开源',
@@ -288,12 +292,12 @@
       t3_3: '完整私有化部署手册、多租户配置模板与团队交付支持',
       t3_4: '1 对 1 远程 VPS 部署协助与私有策略门禁接入指导',
       t3_btn: '获取白标定制版 ($999)',
-      delivery_note: '支持 USDT（Arbitrum One / BEP20 / ERC20）7×24 自动核验交付（弹窗内已预留 Creem 支付宝 / 国际银行卡通道），交付 v1.4 完整商业安装包 + RSA-2048 双设备激活码 + 双语 PDF 手册。',
-      cmp_col0: 'v1.4 · V5.0 真实代码交付模块', cmp_col1: '开源版 ($0)', cmp_col2: 'Pro ($199)', cmp_col3: 'Macro ($349)', cmp_col4: 'White-Label ($999)',
-      r1: '本地 7 层 Fail-Closed Pre-Trade 门禁 API（enforce & shadow 双模式）',
-      r2: 'Freqtrade AtlasGuardMixin + @atlas_guard 装饰器 + 零依赖 Python SDK',
-      r3: 'Prometheus /metrics、/health、多租户 SHA-256 哈希链审计与验真 CLI',
-      r4: 'V5.0 TradingView 终端（31 合约脉冲 / SVG 多空仪 / 2×4 风险簇 / 极简暗黑）',
+      delivery_note: '支持 USDT（Arbitrum One / BEP20 / ERC20）7×24 自动核验交付（弹窗内已预留 Creem 支付宝 / 国际银行卡通道），交付 v1.5 完整商业安装包 + RSA-2048 双设备激活码 + 双语 PDF 手册。',
+      cmp_col0: 'v1.5 · V5.1 真实代码交付模块', cmp_col1: '开源版 ($0)', cmp_col2: 'Pro ($199)', cmp_col3: 'Macro ($349)', cmp_col4: 'White-Label ($999)',
+      r1: '本地 8 层 Fail-Closed 门禁 API（enforce/shadow + 节假日 entry_pause + params_by）',
+      r2: 'Pre-Flight Canary 盘前哨兵 + AtlasGuardMixin + @atlas_guard + 零依赖 SDK',
+      r3: 'Prometheus /metrics、Grafana 模板、SHA-256 哈希链审计与 atlas-audit-report CLI',
+      r4: 'V5.1 TradingView 终端（31 合约脉冲 / 哨兵治理栏 / SVG 多空仪 / 2×4 风险簇）',
       r5: '零密钥币安公开行情脚本、Freqtrade 桥接与 3 秒止损上限消融脚本',
       r6: '币安期货只读实盘采集（余额 / 持仓 / 交易所硬止损覆盖率核验）',
       r7: '本机硬件指纹加密 API 保险箱 & 可视化风控参数热更新面板',
@@ -316,7 +320,7 @@
       fa5: '完全不需要。Atlas 100% 运行在你的 Windows 电脑、Mac 或私有 Linux VPS 上，零云端托管。商业版仅需只读 API 权限，本机硬件指纹加密落盘且前端永不回显。',
       fq6: '购买商业版后如何交付？支持哪些支付方式？',
       fa6: '支持 USDT（Arbitrum One / BEP20 / ERC20）7×24 链上核验并邮件交付 v1.4 完整商业包、双语 PDF 部署手册与 RSA-2048 双设备授权码；弹窗内同时预留 Creem（支付宝 / 国际银行卡）通道。',
-      ck_title: '获取正版自托管授权（v1.4 · V5.0）',
+      ck_title: '获取正版自托管授权（v1.5 · V5.1）',
       ck_tab_usdt: 'USDT 链上直付（7×24 自动发卡）',
       ck_tab_creem: '支付宝 / 银行卡（Creem 预留通道）',
       ck_s1: '步骤 1 · USDT 链上直付（独立 Web3 收款钱包）',
@@ -336,23 +340,23 @@
       official_notice: '<strong>官方唯一声明：</strong>本项目官方唯一地址为 <code>github.com/cezzv0816-max/atlas-risk-cockpit</code> 与 <code>cezzv0816-max.github.io/atlas-risk-cockpit</code>，与任何第三方喊单或代操网站无关。'
     },
     en: {
-      title: 'Atlas Risk Cockpit v1.4 — Self-Hosted Fail-Closed Pre-Trade Risk Gate SDK & V5.0 Cockpit',
+      title: 'Atlas Risk Cockpit v1.5 — Local 8-Layer Risk Firewall SDK & V5.1 Multi-Asset Terminal',
       brand_sub: 'RISK COCKPIT',
-      nav_prev: 'Console', nav_arch: 'v1.4 Risk Gate', nav_inc: 'Post-Mortems', nav_price: 'Pricing', nav_faq: 'FAQ', nav_demo: 'Live V5.0 Demo →',
-      hero_pill: 'Self-Hosted · Zero Order Custody · Fail-Closed Local Risk Layer (v1.4 MIT + Pro Kits)',
-      hero_h1: 'AI Writes Your Strategy.<br />Atlas Watches Your Night Shift.',
-      hero_sub: '<strong>Zero black-box advisory, zero execution keys, zero profit promises.</strong> Open-source MIT <strong>7-Layer Fail-Closed Pre-Trade Gate SDK</strong> (<code>shadow/enforce</code>, <code>AtlasGuardMixin</code>, <code>@atlas_guard</code>, <code>/metrics</code> &amp; SHA-256 hash-chained audit) + <strong>V5.0 Multi-Asset TradingView Cockpit</strong>.',
-      cta_demo: 'Launch V5.0 Interactive Demo →', cta_price: 'Compare Editions', cta_gh: 'GitHub v1.4 (MIT) ↗',
-      p1_k: '7-Layer Fail-Closed', p1_v: 'Corrupted configs, timeouts, or unprotected open positions always default-deny',
-      p2_k: 'Shadow → Enforce', p2_v: 'Start non-blocking in shadow mode, inspect receipts & /metrics, then flip to enforce',
+      nav_prev: 'Console', nav_arch: 'v1.5 Risk Firewall', nav_inc: 'Post-Mortems', nav_price: 'Pricing', nav_faq: 'FAQ', nav_demo: 'Live V5.1 Demo →',
+      hero_pill: 'Self-Hosted · Zero Order Custody · 8-Layer Local Risk Firewall (v1.5 MIT + Pro Kits)',
+      hero_h1: 'AI Writes Your Trading Bot.<br />Atlas Guards Your Stop-Losses at 3 AM.',
+      hero_sub: '<strong>Zero black-box advisory, zero execution keys, zero profit promises.</strong> Open-source MIT <strong>8-Layer Local Risk Firewall SDK</strong> (<code>shadow/enforce</code>, holiday <code>entry_pause</code>, read-only <code>Pre-Flight Canary</code>, <code>params_by</code>, <code>AtlasGuardMixin</code>, <code>/metrics</code> &amp; SHA-256 audit) + <strong>V5.1 Multi-Asset Cockpit</strong>.',
+      cta_demo: 'Launch V5.1 Interactive Demo →', cta_price: 'Compare Editions', cta_gh: 'GitHub v1.5 (MIT) ↗',
+      p1_k: '8-Layer Fail-Closed', p1_v: 'Includes holiday/thin-market entry_pause switch; broken config or timeout defaults to deny',
+      p2_k: 'Pre-Flight Canary', p2_v: 'Read-only pre-session 3-track self-check + non-blocking shadow mode & audit reports',
       p3_k: 'SHA-256 + /metrics', p3_v: 'Tamper-evident hash-chained JSONL audit log + native Prometheus exposition',
       p4_k: '31 Pairs · Zero Custody', p4_v: '100% local runtime: Derivatives Pulse Bar, CSP-safe SVG gauge & 2×4 Risk Clusters',
-      tab_console: 'Obsidian Dark Desk', tab_wall: 'Spatial Wallpaper', tab_intel: 'Attribution & % Curve', tab_gate: 'v1.4 Gate & Audit', tab_portal: 'Spatial Portal',
+      tab_console: 'Obsidian Dark Desk', tab_wall: 'Spatial Wallpaper', tab_intel: 'Attribution & % Curve', tab_gate: 'v1.5 Gate & Canary', tab_portal: 'Spatial Portal',
       auto_on: 'Playing', auto_off: 'Paused', zoom_btn: 'Full Screen',
       arch_title: 'One Mixin or Decorator. Add a Local Fail-Closed Airbag to Any Strategy.',
-      arch_sub: 'Keep your strategy 100% private and keep execution keys local. Validate non-blocking in shadow mode first, review /metrics and SHA-256 receipts, then flip to enforce.',
-      wb_l_title: '7-Layer Fail-Closed Evaluation Chain (Auto-Play · Hover to Pause)',
-      wb_flow: 'Your Private Strategy (Loopback Only) → 7-Layer Risk Gate',
+      arch_sub: 'Keep your strategy 100% private and keep execution keys local. Validate non-blocking in shadow mode with Pre-Flight Canary & holiday entry_pause, then flip to enforce.',
+      wb_l_title: '8-Layer Fail-Closed Evaluation Chain (Auto-Play · Hover to Pause)',
+      wb_flow: 'Your Private Strategy (Loopback Only) → 8-Layer Risk Firewall',
       code_copy: 'Copy Code', code_copied: 'Copied ✓',
       rc_nbis: 'DENY · NBIS Stop', rc_shadow: 'SHADOW · Dry Run', rc_aapl: 'DENY · AAPL VETO', rc_btc: 'ALLOW · BTC Pass',
       try_gate_link: 'Test Live in Demo →',
@@ -370,12 +374,12 @@
       inc4_t: 'Reproduce Locally in 3 Seconds: Stop-Ceiling Ablation Study',
       inc4_d: 'Run <code>python examples/ablation_stop_ceiling.py</code> to test Gate OFF vs Gate ON on the same 60-trade synthetic high-beta dataset and compare worst single-trade loss & max drawdown (zero pip deps).',
       inc4_f: 'Zero Deps · 60-Trade Dataset',
-      feat_title: 'What You See Is Shipped: Audited in v1.4 SDK & V5.0 Cockpit',
+      feat_title: 'What You See Is Shipped: Audited in v1.5 SDK & V5.1 Cockpit',
       feat_sub: 'No vaporware. Every capability below maps directly to shipped source files, unit tests, and the interactive Demo.',
-      f1_t: 'Zero-Dependency v1.4 Risk Gate SDK (MIT)',
-      f1_d: '7 Fail-Closed checks, global or per-request shadow/enforce mode, super()-safe Freqtrade AtlasGuardMixin, and @atlas_guard decorator.',
-      f2_t: 'Tamper-Evident SHA-256 Chain & Prometheus /metrics',
-      f2_d: 'Multi-tenant (account_id / strategy_id) audit logs, verify_audit integrity CLI, /health probe, and native Prometheus latency histograms.',
+      f1_t: 'Zero-Dependency v1.5 Risk Firewall SDK (MIT)',
+      f1_d: '8 Fail-Closed checks (including holiday entry_pause switch), shadow/enforce mode, params_by overrides, super()-safe Freqtrade AtlasGuardMixin, and @atlas_guard.',
+      f2_t: 'Pre-Flight Canary, SHA-256 Chain & /metrics',
+      f2_d: 'Read-only Pre-Flight Canary 3-track self-check, atlas-audit-report HTML/MD exporter, verify_audit CLI, and Grafana/Prometheus templates.',
       f3_t: 'V5.0 31-Contract Derivatives Pulse & Pure SVG Gauge',
       f3_d: 'Track funding rates, 4h OI spikes & top-trader positioning across 31 contracts with a sortable matrix drawer and strict-CSP pure SVG gauges.',
       f4_t: 'Portfolio Governance Bar & 2×4 Risk Cluster Matrix',
@@ -387,10 +391,10 @@
       price_title: 'Core Risk Gate Free Under MIT · One-Time Commercial Kits',
       price_sub: 'Validate your full workflow with the free MIT v1.4 SDK & V5.0 UI first. Upgrade once when you want turnkey read-only live collection, AI catalyst feeds, Windows packaging, and 24/7 systemd self-healing.',
       one_time: ' one-time',
-      t0_tag: 'MIT Open-Source · Full Core SDK', t0_name: 'Open-Source v1.4', t0_unit: ' / forever', t0_ren: 'Python 3.10+ Zero Deps · Public GitHub Repo',
-      t0_1: 'Full local 7-Layer Pre-Trade Gate API (enforce & shadow modes)',
-      t0_2: 'AtlasGuardMixin + @atlas_guard + SHA-256 audit verifier + /metrics',
-      t0_3: 'V5.0 TradingView UI (Derivatives Pulse / 2×4 Clusters / Obsidian Dark) & Ablation Script',
+      t0_tag: 'MIT Open-Source · Full Core SDK', t0_name: 'Open-Source v1.5', t0_unit: ' / forever', t0_ren: 'Python 3.10+ Zero Deps · Public GitHub Repo',
+      t0_1: 'Full local 8-Layer Risk Gate API (enforce/shadow + holiday entry_pause + params_by)',
+      t0_2: 'Pre-Flight Canary probe + AtlasGuardMixin + atlas-audit-report + /metrics',
+      t0_3: 'V5.1 TradingView UI (Derivatives Pulse / Canary Bar / 2×4 Clusters) & Ablation Script',
       t0_n1: 'No live read-only Binance collector, encrypted vault, or Windows .exe tray',
       t0_n2: 'No automated AI Catalyst VETO feed or Linux systemd 24/7 watchdog kit',
       t0_btn: 'Try Demo / GitHub MIT',
@@ -414,12 +418,12 @@
       t3_3: 'Private deployment runbook & multi-tenant configuration templates',
       t3_4: '1-on-1 remote VPS onboarding & private strategy gate integration support',
       t3_btn: 'Get White-Label ($999)',
-      delivery_note: 'Supports 24/7 automated USDT on-chain delivery (Arbitrum One / BEP20 / ERC20) with Creem Alipay / Visa / Mastercard checkout pre-wired. Delivers v1.4 commercial bundle + RSA-2048 2-device key + bilingual PDF guide.',
-      cmp_col0: 'Shipped v1.4 · V5.0 Deliverable Module', cmp_col1: 'MIT ($0)', cmp_col2: 'Pro ($199)', cmp_col3: 'Macro ($349)', cmp_col4: 'White-Label ($999)',
-      r1: 'Local 7-Layer Fail-Closed Pre-Trade Gate API (enforce & shadow modes)',
-      r2: 'Freqtrade AtlasGuardMixin + @atlas_guard Decorator + Zero-Dep Python SDK',
-      r3: 'Prometheus /metrics, /health, Multi-Tenant SHA-256 Audit Chain & Verifier',
-      r4: 'V5.0 TradingView UI (31-Pair Pulse / SVG Ratio Gauge / 2×4 Clusters / Dark)',
+      delivery_note: 'Supports 24/7 automated USDT on-chain delivery (Arbitrum One / BEP20 / ERC20) with Creem Alipay / Visa / Mastercard checkout pre-wired. Delivers v1.5 commercial bundle + RSA-2048 2-device key + bilingual PDF guide.',
+      cmp_col0: 'Shipped v1.5 · V5.1 Deliverable Module', cmp_col1: 'MIT ($0)', cmp_col2: 'Pro ($199)', cmp_col3: 'Macro ($349)', cmp_col4: 'White-Label ($999)',
+      r1: 'Local 8-Layer Fail-Closed Gate API (enforce/shadow + holiday entry_pause + params_by)',
+      r2: 'Pre-Flight Canary Probe + Freqtrade AtlasGuardMixin + @atlas_guard Zero-Dep SDK',
+      r3: 'Prometheus /metrics, Grafana JSON, SHA-256 Audit Chain & atlas-audit-report CLI',
+      r4: 'V5.1 TradingView UI (31-Pair Pulse / Canary Governance Bar / SVG Gauge / 2×4 Clusters)',
       r5: 'Zero-Key Binance Public Feed, Freqtrade Bridge & 3s Stop-Ceiling Ablation',
       r6: 'Live Read-Only Binance Futures Collector (Balance, Positions & Verified Stops)',
       r7: 'Hardware-Encrypted Local API Vault & Live Risk Parameter Control Panel',
@@ -442,7 +446,7 @@
       fa5: 'Never. Atlas runs 100% locally on your Windows PC, Mac, or private Linux VPS with zero cloud custody. Commercial live sync requires read-only API permissions only, encrypted at rest using your local machine fingerprint.',
       fq6: 'How are commercial editions delivered and what payment methods work?',
       fa6: 'Instant 24/7 automated delivery via USDT (Arbitrum One / BEP20 / ERC20) emails your v1.4 bundle, bilingual PDF guide, and RSA-2048 2-device key upon on-chain verification. Creem (Alipay / Visa / Mastercard) checkout is also pre-wired in the checkout modal.',
-      ck_title: 'Get Your Self-Hosted License (v1.4 · V5.0)',
+      ck_title: 'Get Your Self-Hosted License (v1.5 · V5.1)',
       ck_tab_usdt: 'USDT On-Chain (24/7 Auto-Delivery)',
       ck_tab_creem: 'Alipay / Card (Creem Reserved)',
       ck_s1: 'Step 1 · Pay via USDT (Dedicated Web3 Wallet)',

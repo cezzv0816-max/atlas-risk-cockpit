@@ -25,9 +25,12 @@ from atlas_risk_guard import (
     GateConfig,
     PreTradeRiskGate,
     build_audit_report,
+    read_entry_pause,
     render_html_report,
     render_markdown_report,
+    run_preflight_canary,
     verify_audit_chain,
+    write_entry_pause,
 )
 
 WEB_DIR = ROOT / 'web'
@@ -449,6 +452,8 @@ def _build_status(pair_filter: str | None = None):
         crypto_derivatives=deriv_map,
         derivatives_radar=deriv_radar,
         portfolio_governance=portfolio_gov,
+        entry_pause={'schema': 'atlas_entry_pause_v1', 'active': False, 'status': 'INACTIVE', 'reason': None, 'until': None, 'remaining_minutes': None},
+        preflight_canary={'schema': 'atlas_preflight_canary_v1', 'checked_at': now.isoformat(), 'status': 'PASS', 'failure_count': 0, 'failures': [], 'tracks': {'crypto_4h': 'READY', 'commodities_4h': 'READY', 'equity_1h': 'READY'}},
         holding_exit_policies={'XAU/USDT:USDT': 'net-postfill-structure-v1', 'BTC/USDT:USDT': 'native-quote-target-v1'},
     )
     return filter_workspace_status(payload, pair_filter)
@@ -566,12 +571,16 @@ class DemoHandler(BaseHTTPRequestHandler):
 
     def do_POST(self):
         sp = urlsplit(self.path)
-        if sp.path != '/api/v1/pre-trade-check':
+        if sp.path not in ('/api/v1/pre-trade-check', '/api/v1/entry-pause', '/api/v1/preflight-canary'):
             return self._send_json({'ok': False, 'error': 'NOT_FOUND'}, code=404)
         try:
             length = int(self.headers.get('Content-Length') or '0')
         except ValueError:
             return self._send_json({'ok': False, 'error': 'INVALID_CONTENT_LENGTH'}, code=400)
+        if sp.path == '/api/v1/preflight-canary' and length == 0:
+            rep = run_preflight_canary(self.gate, output_path=self.gate.canary_path)
+            self.gate.set_canary_status(rep)
+            return self._send_json(rep, code=200 if rep.get('status') == 'PASS' else 503)
         if length <= 0 or length > 65536:
             return self._send_json({'ok': False, 'error': 'PAYLOAD_SIZE_OUT_OF_RANGE'}, code=400)
         try:
@@ -580,6 +589,27 @@ class DemoHandler(BaseHTTPRequestHandler):
             return self._send_json({'ok': False, 'error': f'INVALID_JSON: {exc}'}, code=400)
         if not isinstance(payload, dict):
             return self._send_json({'ok': False, 'error': 'JSON_OBJECT_REQUIRED'}, code=400)
+        if sp.path == '/api/v1/entry-pause':
+            try:
+                paused = bool(payload.get('paused'))
+                hrs = payload.get('hours')
+                hrs_val = float(hrs) if (hrs is not None and str(hrs).strip() != '') else None
+                st = write_entry_pause(
+                    paused=paused,
+                    reason=payload.get('reason'),
+                    until=payload.get('until'),
+                    hours=hrs_val,
+                    path=self.gate.entry_pause_path,
+                    data_dir=self.gate.data_dir,
+                    operator=str(payload.get('operator') or 'http'),
+                )
+                return self._send_json(st, code=200)
+            except ValueError as exc:
+                return self._send_json({'ok': False, 'error': str(exc)}, code=400)
+        if sp.path == '/api/v1/preflight-canary':
+            rep = run_preflight_canary(self.gate, output_path=self.gate.canary_path)
+            self.gate.set_canary_status(rep)
+            return self._send_json(rep, code=200 if rep.get('status') == 'PASS' else 503)
         verdict = self.gate.evaluate(payload)
         http_code = 503 if verdict.get('outcome_type') == 'SYSTEM_ERROR' else 200
         return self._send_json(verdict, code=http_code)
@@ -628,11 +658,28 @@ class DemoHandler(BaseHTTPRequestHandler):
             if fmt == 'html':
                 return self._send_text(render_html_report(rep), ctype='text/html; charset=utf-8', code=code)
             return self._send_json(rep, code=code)
+        if path == '/api/v1/entry-pause':
+            st = read_entry_pause(path=self.gate.entry_pause_path, data_dir=self.gate.data_dir)
+            return self._send_json(st, code=200 if st.get('status') != 'INVALID_FAIL_CLOSED' else 503)
+        if path == '/api/v1/preflight-canary':
+            refresh = ((qs.get('refresh') or ['0'])[0] or '0').strip().lower() in ('1', 'true', 'yes')
+            rep = self.gate.cached_canary_status()
+            if refresh or rep is None:
+                rep = run_preflight_canary(self.gate, output_path=self.gate.canary_path)
+                self.gate.set_canary_status(rep)
+            return self._send_json(rep, code=200 if rep.get('status') == 'PASS' else 503)
         if path == '/api/branding':
             return self._send_json(json.loads(BRANDING_PATH.read_text(encoding='utf-8')))
         if path == '/api/status':
             pair_q = (qs.get('pair') or [None])[0] if (qs.get('view') or [''])[0] == 'workspace' else None
-            return self._send_json(_build_status(pair_q))
+            st = _build_status(pair_q)
+            st['entry_pause'] = read_entry_pause(path=self.gate.entry_pause_path, data_dir=self.gate.data_dir)
+            canary = self.gate.cached_canary_status()
+            if canary is None:
+                canary = run_preflight_canary(self.gate, output_path=self.gate.canary_path)
+                self.gate.set_canary_status(canary)
+            st['preflight_canary'] = canary
+            return self._send_json(st)
         if path == '/api/analytics':
             return self._send_json(_build_analytics())
         if path == '/api/news-workbench':

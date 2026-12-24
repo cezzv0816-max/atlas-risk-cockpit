@@ -22,8 +22,15 @@ import threading
 import time
 from typing import Any, Callable
 
+from .entry_pause import (
+    REASON_ENTRY_PAUSE_ACTIVE,
+    REASON_ENTRY_PAUSE_INVALID,
+    default_entry_pause_path,
+    read_entry_pause,
+)
+
 SCHEMA_VERSION = "atlas_pre_trade_check_v1"
-RULE_VERSION = "atlas-pretrade-v1.4"
+RULE_VERSION = "atlas-pretrade-v1.5"
 MAX_AUDIT_LINES = 5000
 GENESIS_HASH = "0" * 64
 VALID_MODES = frozenset(("enforce", "shadow"))
@@ -339,16 +346,20 @@ class PreTradeRiskGate:
         config: GateConfig | None = None,
         config_path: pathlib.Path | str | None = None,
         context_provider: Callable[[], tuple[dict[str, Any], dict[str, Any]]] | None = None,
+        entry_pause_path: pathlib.Path | str | None = None,
     ):
         self.data_dir = pathlib.Path(data_dir)
         self.data_dir.mkdir(parents=True, exist_ok=True)
         self.audit_path = self.data_dir / "pre_trade_audit.jsonl"
+        self.entry_pause_path = pathlib.Path(entry_pause_path) if entry_pause_path else default_entry_pause_path(self.data_dir)
+        self.canary_path = self.data_dir / "preflight_canary.json"
         self.config_path = pathlib.Path(config_path) if config_path else None
         self._static_config = config or GateConfig()
         self._context_provider = context_provider
         self._lock = threading.Lock()
         self._started_monotonic = time.monotonic()
         self._last_audit_ts: str | None = None
+        self._last_canary: dict[str, Any] | None = None
         self._seq = 0
         self._prev_hash = GENESIS_HASH
 
@@ -387,17 +398,39 @@ class PreTradeRiskGate:
         except Exception as exc:
             return GateConfig(config_error=f"Invalid in-memory GateConfig: {exc}")
 
+    def entry_pause_status(self) -> dict[str, Any]:
+        return read_entry_pause(path=self.entry_pause_path, data_dir=self.data_dir)
+
+    def cached_canary_status(self) -> dict[str, Any] | None:
+        if self._last_canary is not None:
+            return self._last_canary
+        if self.canary_path.is_file():
+            try:
+                data = json.loads(self.canary_path.read_text(encoding="utf-8"))
+                if isinstance(data, dict):
+                    return data
+            except Exception:
+                return None
+        return None
+
+    def set_canary_status(self, report: dict[str, Any]) -> None:
+        self._last_canary = report
+
     def health_snapshot(self) -> dict[str, Any]:
         cfg = self.active_config()
-        healthy = cfg.config_error is None
+        ep = self.entry_pause_status()
+        canary = self.cached_canary_status()
+        healthy = cfg.config_error is None and ep.get("status") != "INVALID_FAIL_CLOSED"
         return {
             "ok": healthy,
             "status": "READY" if healthy else "DEGRADED_FAIL_CLOSED",
-            "version": "1.4.0",
+            "version": "1.5.0",
             "rule_version": RULE_VERSION,
             "mode": cfg.mode,
-            "config_healthy": healthy,
+            "config_healthy": cfg.config_error is None,
             "config_error": cfg.config_error,
+            "entry_pause": ep,
+            "preflight_canary": canary,
             "uptime_seconds": round(time.monotonic() - self._started_monotonic, 2),
             "last_audit_ts": self._last_audit_ts,
             "audit_seq": self._seq,
@@ -536,6 +569,9 @@ class PreTradeRiskGate:
             lines.append(f'atlas_pre_trade_check_latency_seconds_bucket{{le="+Inf"}} {self._latency_count}')
             lines.append(f"atlas_pre_trade_check_latency_seconds_sum {self._latency_sum:.6f}")
             lines.append(f"atlas_pre_trade_check_latency_seconds_count {self._latency_count}")
+        ep = self.entry_pause_status()
+        canary = self.cached_canary_status()
+        canary_val = 1 if (canary is None or canary.get("status") == "PASS") else 0
         lines.extend([
             "# HELP atlas_gate_uptime_seconds Seconds since Atlas Pre-Trade Risk Gate started.",
             "# TYPE atlas_gate_uptime_seconds gauge",
@@ -543,10 +579,16 @@ class PreTradeRiskGate:
             "# HELP atlas_gate_config_healthy 1 if risk gate configuration loaded cleanly, 0 if fail-closed.",
             "# TYPE atlas_gate_config_healthy gauge",
             f"atlas_gate_config_healthy {1 if cfg.config_error is None else 0}",
+            "# HELP atlas_entry_pause_active 1 if holiday/thin-market entry pause switch is active, 0 otherwise.",
+            "# TYPE atlas_entry_pause_active gauge",
+            f"atlas_entry_pause_active {1 if ep.get('active') else 0}",
+            "# HELP atlas_preflight_canary_ok 1 if latest read-only Pre-Flight Canary passed, 0 if degraded.",
+            "# TYPE atlas_preflight_canary_ok gauge",
+            f"atlas_preflight_canary_ok {canary_val}",
         ])
         return "\n".join(lines) + "\n"
 
-    def evaluate(self, payload: dict[str, Any]) -> dict[str, Any]:
+    def evaluate(self, payload: dict[str, Any], *, dry_run: bool = False) -> dict[str, Any]:
         t0 = time.monotonic()
         now = datetime.now(timezone.utc)
         req_id = "ptc_" + secrets.token_hex(6)
@@ -594,7 +636,46 @@ class PreTradeRiskGate:
                     "code": "CONFIG_INVALID_FAIL_CLOSED", "detail": cfg.config_error,
                 }],
             }
-            return self._commit_audit_and_metrics(receipt, elapsed_s)
+            return receipt if dry_run else self._commit_audit_and_metrics(receipt, elapsed_s)
+
+        # Layer 8 System Fail-Closed check: corrupted entry_pause file MUST deny even in shadow!
+        ep = self.entry_pause_status()
+        if ep.get("status") == "INVALID_FAIL_CLOSED":
+            ep_reason = str(ep.get("reason") or REASON_ENTRY_PAUSE_INVALID)
+            violation = {
+                "policy": "ENTRY_PAUSE",
+                "code": REASON_ENTRY_PAUSE_INVALID,
+                "reason": ep_reason,
+                "details": {"fail_mode": "fail_closed", "path": ep.get("path")},
+            }
+            elapsed_s = time.monotonic() - t0
+            receipt = {
+                "schema": SCHEMA_VERSION,
+                "request_id": req_id,
+                "rule_version": RULE_VERSION,
+                "checked_at": now.isoformat(),
+                "latency_ms": round(elapsed_s * 1000.0, 3),
+                "mode": "enforce",
+                "account_id": account_id,
+                "strategy_id": strategy_id,
+                "symbol": sym,
+                "side": side,
+                "sector": sec,
+                "allow": False,
+                "would_block": True,
+                "decision": "ERROR",
+                "outcome_type": "SYSTEM_ERROR",
+                "fail_mode": "fail_closed",
+                "blocked_by": [REASON_ENTRY_PAUSE_INVALID],
+                "shadow_blocked_by": [],
+                "applied_overrides": applied_overrides,
+                "violations": [violation],
+                "checks": [{
+                    "rule": "ENTRY_PAUSE", "passed": False,
+                    "code": REASON_ENTRY_PAUSE_INVALID, "detail": ep_reason,
+                }],
+            }
+            return receipt if dry_run else self._commit_audit_and_metrics(receipt, elapsed_s)
 
         # Resolve mode (global or per-request shadow/enforce override)
         req_mode = str(safe_payload.get("mode") or "").strip().lower()
@@ -636,7 +717,7 @@ class PreTradeRiskGate:
                     "code": "CONTEXT_PROVIDER_ERROR_FAIL_CLOSED", "detail": err_msg,
                 }],
             }
-            return self._commit_audit_and_metrics(receipt, elapsed_s)
+            return receipt if dry_run else self._commit_audit_and_metrics(receipt, elapsed_s)
 
         entry = _num(safe_payload.get("entry_price"))
         stop = _num(safe_payload.get("stop_price"))
@@ -823,6 +904,16 @@ class PreTradeRiskGate:
         else:
             record("NEWS_CATALYST_VETO", True, "OK", "no active counter-catalyst veto")
 
+        # 8. Holiday / thin-market operational entry_pause switch (blocks brand-new entries only)
+        if ep.get("active"):
+            ep_detail = str(ep.get("reason") or "Holiday / thin-market entry pause active")
+            if ep.get("until"):
+                ep_detail += f" (until {ep['until']})"
+            record("ENTRY_PAUSE", False, REASON_ENTRY_PAUSE_ACTIVE, ep_detail,
+                   {"reason": ep.get("reason"), "until": ep.get("until"), "remaining_minutes": ep.get("remaining_minutes")})
+        else:
+            record("ENTRY_PAUSE", True, "OK", "entry pause inactive")
+
         would_block = len(failed_codes) > 0
         if not would_block:
             allow = True
@@ -867,4 +958,4 @@ class PreTradeRiskGate:
             "violations": violations,
             "checks": checks,
         }
-        return self._commit_audit_and_metrics(receipt, elapsed_s)
+        return receipt if dry_run else self._commit_audit_and_metrics(receipt, elapsed_s)

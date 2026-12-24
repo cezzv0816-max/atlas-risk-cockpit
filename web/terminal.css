@@ -1642,19 +1642,19 @@ body.minimal-dark .glass {
   align-items: center;
   flex-wrap: nowrap;
   overflow: hidden;
-  gap: 4px;
+  gap: 3px;
   margin-bottom: 1px;
   font-family: var(--mono);
   font-variant-numeric: tabular-nums;
-  font-size: 9.2px;
+  font-size: 9px;
   line-height: 1.2;
 }
 .portfolio-gov-bar:empty { display: none; }
 .pgov-pill {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  padding: 2px 7px;
+  gap: 3px;
+  padding: 1.5px 5px;
   border-radius: 999px;
   border: 1px solid rgba(255,255,255,0.12);
   background: rgba(255,255,255,0.04);
@@ -3624,6 +3624,67 @@ body.minimal-dark .sb-item.active {
   background: rgba(126, 194, 177, 0.18);
   border-color: rgba(126, 194, 177, 0.45);
   color: var(--teal);
+}
+.set-btn.warn {
+  background: rgba(246, 200, 114, 0.15);
+  border-color: rgba(246, 200, 114, 0.45);
+  color: #f6d594;
+}
+.ops-guard-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.ops-guard-box {
+  padding: 11px 12px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.ops-guard-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 12.2px;
+}
+.ops-guard-box .set-note {
+  margin: 0;
+  font-size: 11.2px;
+  line-height: 1.48;
+  color: var(--muted);
+}
+.ops-guard-box .set-note code {
+  font-family: var(--mono);
+  font-size: 10.6px;
+  color: #cde8f5;
+}
+.ops-guard-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+.ops-guard-row .set-input {
+  flex: 1 1 150px;
+  min-width: 120px;
+}
+.ops-hrs-sel {
+  flex: 0 0 132px !important;
+}
+.ops-canary-tracks {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+  flex: 1;
+}
+@media (max-width: 960px) {
+  .ops-guard-grid { grid-template-columns: 1fr; }
 }
 .set-btn:hover { filter: brightness(1.14); }
 .set-msg { margin: 0; font-size: 11.5px; color: var(--gold); min-height: 16px; }

@@ -9,9 +9,9 @@
 <p align="center">
   <a href="https://github.com/cezzv0816-max/atlas-risk-cockpit/actions/workflows/ci.yml"><img src="https://github.com/cezzv0816-max/atlas-risk-cockpit/actions/workflows/ci.yml/badge.svg" alt="CI Status" /></a>
   <a href="https://cezzv0816-max.github.io/atlas-risk-cockpit/"><img src="https://img.shields.io/badge/Website-Live-7ec2b1?style=flat-square" alt="Live Website" /></a>
-  <a href="https://cezzv0816-max.github.io/atlas-risk-cockpit/demo/"><img src="https://img.shields.io/badge/Interactive%20Demo-V5.0-ebd197?style=flat-square" alt="Interactive Demo" /></a>
+  <a href="https://cezzv0816-max.github.io/atlas-risk-cockpit/demo/"><img src="https://img.shields.io/badge/Interactive%20Demo-V5.1-ebd197?style=flat-square" alt="Interactive Demo" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-9ad0dc?style=flat-square" alt="MIT License" /></a>
-  <img src="https://img.shields.io/badge/Release-v1.4-6ce0c2?style=flat-square" alt="v1.4" />
+  <img src="https://img.shields.io/badge/Release-v1.5-6ce0c2?style=flat-square" alt="v1.5" />
   <img src="https://img.shields.io/badge/Python-3.10%2B%20Zero%20Deps-a78bfa?style=flat-square" alt="Python 3.10+ Zero Deps" />
 </p>
 
@@ -23,8 +23,8 @@
   <a href="#4-shadow-audit-report-observability-prometheus--grafana--quick-start"><strong>3-Minute Quick Start / 快速部署</strong></a>
 </p>
 
-> **What it does**: Runs 100% locally on `127.0.0.1:8899` (zero cloud custody, zero `pip` runtime deps, never touches exchange order keys) to check every order before execution against **7 safety rules** (`shadow` dry-run or `enforce` hard block, scoped `params_by` overrides, Freqtrade `AtlasGuardMixin`, `@atlas_guard`, SHA-256 tamper-evident audit logs + `atlas-audit-report`, Prometheus `/metrics` + Grafana) paired with a **V5.0 Multi-Asset Risk Console** (31-contract derivatives pulse, news catalyst VETO, and pure-`%` review).  
-> **核心定位**：纯本地运行的下单前风控拦截网关 + V5.0 多资产实时作战室。不碰下单密钥、不卖黑盒策略、零第三方依赖；支持先开 `shadow` 影子模式零风险试跑并导出审计诊断报告，验证无误后一键切 `enforce` 严格拦截异常止损、突发逆向利空/利多与过载杠杆。
+> **What it does**: Runs 100% locally on `127.0.0.1:8899` (zero cloud custody, zero `pip` runtime deps, never touches exchange order keys) to check every order before execution against **8 safety rules** (`shadow` dry-run or `enforce` hard block, one-click holiday **`entry_pause`** switch, pre-session read-only **`Pre-Flight Canary`** probe, scoped `params_by` overrides, Freqtrade `AtlasGuardMixin`, `@atlas_guard`, SHA-256 tamper-evident audit logs + `atlas-audit-report`, Prometheus `/metrics` + Grafana) paired with a **V5.1 Multi-Asset Risk Console** (31-contract derivatives pulse, news catalyst VETO, and pure-`%` review).  
+> **核心定位**：纯本地运行的 8 层下单前风控防火墙 + V5.1 多资产实时作战室。不碰下单密钥、不卖黑盒策略、零第三方依赖；支持先开 `shadow` 影子模式零风险试跑、一键开启节假日/薄盘禁新开（`entry_pause`）与开盘前只读自检哨兵（`Pre-Flight Canary`），验证无误后切 `enforce` 严格拦截异常止损、突发逆向利空/利多与过载杠杆。
 
 <p align="center">
   <img src="web/media/risk-moment-demo.webp" alt="Atlas Risk Cockpit v1.4 V5.0 Walkthrough: 31-Contract Neural Arc, News x K-Line Linkage, 31-Pair Pure-SVG Pulse Matrix, Local Risk Firewall, and AI Review" width="100%" />
@@ -81,7 +81,7 @@ Apply stricter thresholds per desk, strategy, or high-beta ticker with determini
 
 ---
 
-## 2. Seven Fail-Closed Rules (Each Born From a Real Production Incident)
+## 2. Eight Fail-Closed Rules (Each Born From a Real Production Incident)
 
 Every evaluation writes a tenant-tagged (`account_id`, `strategy_id`), **SHA-256 hash-chained** audit receipt (`seq`, `prev_sha256`, `entry_sha256`) to `data/pre_trade_audit.jsonl`, exposes structured `violations: [{policy, code, reason, details}]`, and separates **`BUSINESS_REJECT`** from **`SYSTEM_ERROR`**:
 
@@ -92,6 +92,7 @@ Every evaluation writes a tenant-tagged (`account_id`, `strategy_id`), **SHA-256
 5. **Open Slot, Correlated Sector & Gross Leverage Caps** (`POSITION_SLOT_FULL`, `SECTOR_CORRELATION_CAP`, `LEVERAGE_EXCEEDS_LIMIT`) — *see [Post-Mortem #3](#post-mortem-3)*: Enforces `max_open_positions`, `max_sector_positions`, and `max_total_leverage`.
 6. **FOMC & US ±24h Earnings Blackout Windows** (`FOMC_MACRO_BLACKOUT_ACTIVE`, `EARNINGS_WINDOW_24H_PROTECTION`) — *see [Post-Mortem #1](#post-mortem-1)*: Automatically blocks entries ahead of FOMC decisions and within ±24h of a stock's earnings release.
 7. **24h-Freshness News Catalyst VETO** (`CATALYST_VETO_ACTIVE`) — *see [Post-Mortem #1](#post-mortem-1) & [Post-Mortem #3](#post-mortem-3)*: Blocks counter-news entries while dropping stale `>24h` re-ingested headlines.
+8. **Holiday / Thin-Market One-Click Entry Pause (`entry_pause`)** (`ENTRY_PAUSE_ACTIVE`, `ENTRY_PAUSE_FILE_INVALID`): Atomic file-backed switch (`atlas-entry-pause on --hours 24` or Console Settings toggle) that blocks brand-new entries during thin holiday sessions while keeping exits, existing stop protection, and monitoring 100% active. Corrupted pause files fail closed as `SYSTEM_ERROR`.
 
 ---
 
@@ -139,8 +140,10 @@ curl -s http://127.0.0.1:8899/metrics                                     # Prom
 python examples/pre_trade_check_client.py                                 # runs enforce + shadow + allow checks
 python -m atlas_risk_guard.verify_audit data/pre_trade_audit.jsonl        # verifies SHA-256 hash chain integrity
 python -m atlas_risk_guard.audit_report data/pre_trade_audit.jsonl --format html --out audit-report.html
+python -m atlas_risk_guard.entry_pause on --reason "Holiday thin market" --hours 24
+python -m atlas_risk_guard.preflight_canary --data-dir data               # read-only 3-track pre-session probe
 ```
-- Also exposed directly via HTTP: `GET /api/v1/pre-trade-check/report?format=json|md|html&account_id=...`
+- Also exposed directly via HTTP: `GET /api/v1/pre-trade-check/report?format=json|md|html`, `GET/POST /api/v1/entry-pause`, and `GET /api/v1/preflight-canary?refresh=1`.
 - **Grafana & Prometheus templates**: import [`deploy/grafana-atlas-gate.json`](deploy/grafana-atlas-gate.json) (7 panels: config health, rejection/shadow rate %, fail-closed errors, latency P50/P95, 24h reasons breakdown) and scrape config + alert rules in [`deploy/prometheus-atlas-gate.yml`](deploy/prometheus-atlas-gate.yml).
 - **Risk Console UI**: `http://127.0.0.1:8899/#console` · **Spatial Portal**: `http://127.0.0.1:8899/`
 
@@ -160,14 +163,14 @@ python -m atlas_risk_guard.audit_report data/pre_trade_audit.jsonl --format html
 
 ---
 
-## 5. Editions & Honest Deliverable Matrix (v1.4) | 开源版 vs 买断商业套件
+## 5. Editions & Honest Deliverable Matrix (v1.5) | 开源版 vs 买断商业套件
 
 | Shipped Deliverable / 真实交付模块 | Open-Source (\$0, MIT) | Pro Ops (\$199) | Macro Unattended (\$349) | White-Label (\$999) |
 |---|:---:|:---:|:---:|:---:|
-| Local `POST /api/v1/pre-trade-check` 7-Layer Fail-Closed Gate (`enforce` & `shadow`, `params_by`) | ✓ | ✓ | ✓ | ✓ |
-| `AtlasGuardMixin` (Freqtrade) + `@atlas_guard` Decorator + Zero-Dep Python SDK | ✓ | ✓ | ✓ | ✓ |
+| Local `POST /api/v1/pre-trade-check` 8-Layer Fail-Closed Gate (`enforce/shadow`, `entry_pause`, `params_by`) | ✓ | ✓ | ✓ | ✓ |
+| Read-Only `Pre-Flight Canary` Probe + `AtlasGuardMixin` + `@atlas_guard` Zero-Dep Python SDK | ✓ | ✓ | ✓ | ✓ |
 | Prometheus `/metrics`, Grafana Dashboard, `/health`, SHA-256 Audit Verifier & `atlas-audit-report` | ✓ | ✓ | ✓ | ✓ |
-| V5.0 TradingView UI (31-Pair Derivatives Pulse / SVG Ratio Gauge / 2×4 Clusters / Minimal Dark / ZH-EN) | ✓ | ✓ | ✓ | ✓ |
+| V5.1 TradingView UI (31-Pair Derivatives Pulse / Canary Governance Bar / SVG Ratio Gauge / 2×4 Clusters / ZH-EN) | ✓ | ✓ | ✓ | ✓ |
 | Zero-Key Binance Feed (`EXCHANGE_PROXY`), Freqtrade Bridge & Deterministic Ablation Snapshot | ✓ | ✓ | ✓ | ✓ |
 | Live Read-Only Binance Futures Collector (Balance, Positions & Verified Stops) | ✕ | ✓ | ✓ | ✓ |
 | Hardware-Encrypted Local API Vault & Risk Parameter Panel | ✕ | ✓ | ✓ | ✓ |

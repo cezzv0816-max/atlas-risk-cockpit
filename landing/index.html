@@ -39,7 +39,7 @@
   ]
 }
 </script>
-<link rel="stylesheet" href="/landing.css?v=5.0.1" />
+<link rel="stylesheet" href="/landing.css?v=5.1.0" />
 </head>
 <body data-media-prefix="/media/">
 <div class="ambient-canvas" aria-hidden="true"></div>
@@ -51,11 +51,11 @@
     <a class="logo" href="./" translate="no">
       <img src="/media/atlas-avatar-512.png" alt="Atlas" />
       <span>ATLAS <b data-i18n="brand_sub">风控驾驶舱</b></span>
-      <span class="ver-tag">v1.4 · V5.0</span>
+      <span class="ver-tag">v1.5 · V5.1</span>
     </a>
     <nav class="links">
       <a href="#stage" data-i18n="nav_prev">实机终端</a>
-      <a href="#architecture" data-i18n="nav_arch">v1.4 风控门禁</a>
+      <a href="#architecture" data-i18n="nav_arch">v1.5 风控防火墙</a>
       <a href="#incidents" data-i18n="nav_inc">运维日志</a>
       <a href="#pricing" data-i18n="nav_price">版本与买断</a>
       <a href="#faq" data-i18n="nav_faq">FAQ</a>
@@ -63,7 +63,7 @@
         <button type="button" class="lang-btn active" data-lang="zh">中</button>
         <button type="button" class="lang-btn" data-lang="en">EN</button>
       </div>
-      <a href="/?tour=1" class="nav-cta" data-i18n="nav_demo">体验 V5.0 Demo →</a>
+      <a href="/?tour=1" class="nav-cta" data-i18n="nav_demo">体验 V5.1 Demo →</a>
     </nav>
   </div>
 </header>
@@ -73,29 +73,29 @@
   <section class="hero-section" id="stage">
     <div class="hero-top">
       <div class="hero-left">
-        <div class="hero-eyebrow"><i></i><span data-i18n="hero_pill">私有化自托管 · 零交易权限 · 本地 Fail-Closed 风控层 (v1.4 MIT + 商业套件)</span></div>
+        <div class="hero-eyebrow"><i></i><span data-i18n="hero_pill">私有化自托管 · 零交易权限 · 本地 8 层 Fail-Closed 风控防火墙 (v1.5 MIT + 商业套件)</span></div>
         <h1 data-i18n-html="hero_h1">AI 能替你写策略，<br />但没人替你盯止损、值夜班。</h1>
       </div>
       <div class="hero-right">
         <p data-i18n-html="hero_sub">
-          <strong>不卖黑盒策略、不碰下单权限、不承诺收益。</strong>MIT 开源本地 <strong>7 层 Pre-Trade 风控门禁 SDK</strong>（<code>shadow/enforce</code>、<code>AtlasGuardMixin</code>、<code>@atlas_guard</code>、<code>/metrics</code> 与 SHA-256 哈希链审计）+ <strong>V5.0 多资产 TradingView 驾驶舱</strong>。
+          <strong>不卖黑盒策略、不碰下单权限、不承诺收益。</strong>MIT 开源本地 <strong>8 层 Pre-Trade 风控门禁 SDK</strong>（<code>shadow/enforce</code>、节假日 <code>entry_pause</code>、盘前 <code>Pre-Flight Canary</code> 哨兵、<code>params_by</code>、<code>AtlasGuardMixin</code>、<code>/metrics</code> 与 SHA-256 哈希链审计）+ <strong>V5.1 多资产驾驶舱</strong>。
         </p>
         <div class="hero-actions">
-          <a class="btn-primary" href="/?tour=1" data-i18n="cta_demo">进入 V5.0 在线 Demo →</a>
+          <a class="btn-primary" href="/?tour=1" data-i18n="cta_demo">进入 V5.1 在线 Demo →</a>
           <a class="btn-ghost" href="#pricing" data-i18n="cta_price">对比开源与商业版</a>
-          <a class="btn-link" href="https://github.com/cezzv0816-max/atlas-risk-cockpit" target="_blank" rel="noopener" data-i18n="cta_gh">GitHub v1.4 (MIT) ↗</a>
+          <a class="btn-link" href="https://github.com/cezzv0816-max/atlas-risk-cockpit" target="_blank" rel="noopener" data-i18n="cta_gh">GitHub v1.5 (MIT) ↗</a>
         </div>
       </div>
     </div>
 
     <div class="proof-strip">
       <div class="proof-cell">
-        <span class="proof-k" data-i18n="p1_k">7 层 Fail-Closed</span>
-        <span class="proof-v" data-i18n="p1_v">配置损坏、超时或旧仓漏挂止损均默认拒单，区分业务拒绝与系统异常</span>
+        <span class="proof-k" data-i18n="p1_k">8 层 Fail-Closed</span>
+        <span class="proof-v" data-i18n="p1_v">含节假日/薄盘一键禁新开 entry_pause；配置损坏、超时或漏挂止损默认拒单</span>
       </div>
       <div class="proof-cell">
-        <span class="proof-k ice" data-i18n="p2_k">Shadow → Enforce</span>
-        <span class="proof-v" data-i18n="p2_v">支持先开影子模式只记录不拦截，核验拦截明细与指标后再切换强拦</span>
+        <span class="proof-k ice" data-i18n="p2_k">Pre-Flight Canary</span>
+        <span class="proof-v" data-i18n="p2_v">开盘前纯只读三轨自检哨兵 + Shadow 零风险影子试跑与独立诊断报告</span>
       </div>
       <div class="proof-cell">
         <span class="proof-k teal" data-i18n="p3_k">SHA-256 + /metrics</span>
@@ -113,7 +113,7 @@
           <button type="button" class="stage-tab active playing" data-shot="console"><span data-i18n="tab_console">机构极简暗黑</span><i class="tab-prog"></i></button>
           <button type="button" class="stage-tab" data-shot="wallpaper"><span data-i18n="tab_wall">空间壁纸模式</span><i class="tab-prog"></i></button>
           <button type="button" class="stage-tab" data-shot="intel"><span data-i18n="tab_intel">情报归因 &amp; 纯比例曲线</span><i class="tab-prog"></i></button>
-          <button type="button" class="stage-tab" data-shot="gate"><span data-i18n="tab_gate">v1.4 门禁 &amp; 哈希链</span><i class="tab-prog"></i></button>
+          <button type="button" class="stage-tab" data-shot="gate"><span data-i18n="tab_gate">v1.5 门禁 &amp; 哨兵</span><i class="tab-prog"></i></button>
           <button type="button" class="stage-tab" data-shot="portal"><span data-i18n="tab_portal">全息空间引导页</span><i class="tab-prog"></i></button>
         </div>
         <div class="stage-tools">
@@ -123,36 +123,36 @@
       </div>
 
       <div class="stage-viewport" id="stage-viewport">
-        <img class="stage-img-layer visible" id="stage-img-a" src="/media/preview-console.png?v=5.1.0" alt="Atlas Risk Cockpit v1.4 V5.0 Console" />
-        <img class="stage-img-layer" id="stage-img-b" src="" alt="Atlas Risk Cockpit v1.4 V5.0 Preview" />
+        <img class="stage-img-layer visible" id="stage-img-a" src="/media/preview-console.png?v=5.1.1" alt="Atlas Risk Cockpit v1.5 V5.1 Console" />
+        <img class="stage-img-layer" id="stage-img-b" src="" alt="Atlas Risk Cockpit v1.5 V5.1 Preview" />
       </div>
 
       <div class="stage-caption-bar">
         <span id="stage-caption"></span>
-        <code id="stage-counter">01 / 05 · v1.4 · V5.0</code>
+        <code id="stage-counter">01 / 05 · v1.5 · V5.1</code>
       </div>
     </div>
   </section>
 
-  <!-- 2. Interactive v1.4 Pre-Trade Risk Gate Split Workbench -->
+  <!-- 2. Interactive v1.5 Pre-Trade Risk Gate Split Workbench -->
   <section class="section-block" id="architecture">
     <div class="sec-head">
       <div>
         <h2 data-i18n="arch_title">1 行装饰器或 Mixin，给任何量化策略装上本地防爆气囊</h2>
-        <p data-i18n="arch_sub">不侵入策略核心、不交出下单密钥。先以 shadow 模式零风险试跑，观察 /metrics 拦截统计与 SHA-256 审计链后再切 enforce 严格拦单。</p>
+        <p data-i18n="arch_sub">不侵入策略核心、不交出下单密钥。先以 shadow 模式零风险试跑，配盘前只读哨兵与节假日一键暂停开仓，核验 SHA-256 审计链后再切 enforce。</p>
       </div>
-      <span class="sec-meta">atlas_risk_guard v1.4 · MIT</span>
+      <span class="sec-meta">atlas_risk_guard v1.5 · MIT</span>
     </div>
 
     <div class="workbench" id="gate-workbench">
       <div class="wb-left">
         <div class="wb-pane-head">
-          <span class="wb-pane-title" data-i18n="wb_l_title">7 层 Fail-Closed 校验链路（自动轮播 · 悬停暂停）</span>
+          <span class="wb-pane-title" data-i18n="wb_l_title">8 层 Fail-Closed 校验链路（自动轮播 · 悬停暂停）</span>
           <span class="wb-verdict-pill deny" id="wb-verdict-pill">DENY · BUSINESS_REJECT</span>
         </div>
         <ul class="rule-list" id="rule-list"></ul>
         <div class="wb-flow-foot">
-          <span data-i18n="wb_flow">私有策略 (仅本地环回调用) → 7 层门禁校验</span>
+          <span data-i18n="wb_flow">私有策略 (仅本地环回调用) → 8 层门禁校验</span>
           <b>SHA-256 pre_trade_audit.jsonl</b>
         </div>
       </div>
@@ -265,7 +265,7 @@
         <h2 data-i18n="feat_title">所见即所得：v1.4 SDK 与 V5.0 驾驶舱全部实装可验证</h2>
         <p data-i18n="feat_sub">拒绝画饼与未实装承诺。以下 6 个模块均对应具体源码与测试，可直接本地运行或在线 Demo 体验。</p>
       </div>
-      <span class="sec-meta">SHIPPED IN v1.4.0 · V5.0</span>
+      <span class="sec-meta">SHIPPED IN v1.5.0 · V5.1</span>
     </div>
 
     <div class="bento-grid">
@@ -504,6 +504,6 @@
   </div>
 </footer>
 
-<script src="/landing.js?v=5.1.0" defer></script>
+<script src="/landing.js?v=5.1.1" defer></script>
 </body>
 </html>

@@ -153,7 +153,26 @@
     '开启 FOMC 会议风控黑窗': 'Enable FOMC macro blackout window',
     '开启财报窗口 ±24h 避险': 'Enable US ±24h earnings guard',
     '保存风控参数': 'Save Risk Rules',
-    '本地下单前风控门禁实测（v1.4 · POST /api/v1/pre-trade-check · Shadow / Enforce）': 'Interactive Pre-Trade Risk Gate Tester (v1.4 · Shadow / Enforce)',
+    'v1.5 运维护栏：节假日一键禁新开（entry_pause）& 盘前只读自检哨兵（Pre-Flight Canary）': 'v1.5 Ops Guardrails: Holiday Entry Pause & Pre-Flight Canary',
+    '正常运行 · 哨兵 PASS': 'Active · Canary PASS',
+    '暂停开仓 · 哨兵 PASS': 'Entries Paused · Canary PASS',
+    '开盘哨兵异常': 'Canary FAIL',
+    '哨兵 PASS': 'Canary PASS',
+    '哨兵异常': 'Canary FAIL',
+    '暂停开仓': 'PAUSED',
+    '一键「节假日 / 薄盘禁新开」开关（第 8 层 Fail-Closed）': 'Holiday / Thin-Market Entry Pause (Layer 8 Fail-Closed)',
+    'INACTIVE · 正常开仓': 'INACTIVE · Open',
+    'ACTIVE · 暂停新开仓': 'ACTIVE · Paused',
+    '12h 后自动恢复': 'Auto-resume 12h',
+    '24h 后自动恢复': 'Auto-resume 24h',
+    '72h 后自动恢复': 'Auto-resume 72h',
+    '手动恢复': 'Manual resume',
+    '暂停新开仓': 'Pause Entries',
+    '恢复开仓': 'Resume',
+    '开盘前只读自检哨兵（Pre-Flight Canary）': 'Read-Only Pre-Flight Canary Probe',
+    'PASS · 3/3 轨道就绪': 'PASS · 3/3 Tracks Ready',
+    '立即盘前自检 →': 'Run Canary Now →',
+    '本地下单前风控门禁实测（v1.5 · 8 层 · POST /api/v1/pre-trade-check · Shadow / Enforce）': 'Interactive Pre-Trade Risk Gate Tester (v1.5 · 8 Layers · Shadow / Enforce)',
     'AtlasGuardMixin · @atlas_guard · SHA-256 哈希链审计': 'AtlasGuardMixin · @atlas_guard · SHA-256 Hash-Chained Audit',
     '一键场景：': 'Presets:',
     'DENY · NBIS 宽止损 (8.22%)': 'DENY · NBIS Wide Stop (8.22%)',
@@ -260,7 +279,8 @@
       .replace(/^年([+-]?\d+%)$/, 'APR $1')
       .replace(/^QQQ\s*牛市\s*([+-]?[0-9.]+%)$/, 'QQQ BULL $1')
       .replace(/^QQQ\s*熊市\s*([+-]?[0-9.]+%)$/, 'QQQ BEAR $1')
-      .replace(/^股票\s*(\d+\/\d+)\s*·\s*Beta≤(\d+u)$/, 'Eq $1 · Beta≤$2')
+      .replace(/^股票\s*(\d+\/\d+)\s*·\s*Beta≤(\d+u)$/, 'Eq $1·Beta≤$2')
+      .replace(/^股票\s*(\d+\/\d+)·Beta≤(\d+u)$/, 'Eq $1·Beta≤$2')
       .replace(/^防退化\s*(\d+\/\d+)$/, 'Watch $1')
       .replace(/^(\d+\/\d+)仓$/, '$1')
       .replace(/^满槽\s*·\s*持仓\s*(.+)$/, 'Full · $1')

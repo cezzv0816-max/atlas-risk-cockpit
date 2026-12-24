@@ -48,15 +48,19 @@ jobs:
             fi
           done
 
-      - name: Live HTTP smoke test (/health, /metrics, POST /api/v1/pre-trade-check, /verify, /report)
+      - name: Live HTTP smoke test (/health, /metrics, /pre-trade-check, /entry-pause, /preflight-canary, /verify, /report)
         run: |
           ATLAS_DATA_DIR=/tmp/atlas-ci-data python adapter/demo_server.py &
           SERVER_PID=$!
           sleep 2
-          curl -fsS http://127.0.0.1:8899/health | python -c "import sys, json; d=json.load(sys.stdin); assert d['ok'] is True and d['version']=='1.4.0'; print('HEALTH_OK')"
-          curl -fsS http://127.0.0.1:8899/api/status | python -c "import sys, json; d=json.load(sys.stdin); assert 'schema' in d; print('STATUS_OK:', d.get('schema'))"
+          curl -fsS http://127.0.0.1:8899/health | python -c "import sys, json; d=json.load(sys.stdin); assert d['ok'] is True and d['version']=='1.5.0'; print('HEALTH_OK')"
+          curl -fsS http://127.0.0.1:8899/api/status | python -c "import sys, json; d=json.load(sys.stdin); assert 'schema' in d and 'preflight_canary' in d; print('STATUS_OK:', d.get('schema'))"
+          curl -fsS "http://127.0.0.1:8899/api/v1/preflight-canary?refresh=1" | python -c "import sys, json; d=json.load(sys.stdin); assert d['status']=='PASS'; print('CANARY_OK')"
+          curl -fsS -X POST http://127.0.0.1:8899/api/v1/entry-pause -H 'Content-Type: application/json' -d '{"paused":true,"reason":"CI holiday test","hours":1}' | python -c "import sys, json; d=json.load(sys.stdin); assert d['active'] is True; print('PAUSE_ON_OK')"
+          curl -fsS -X POST http://127.0.0.1:8899/api/v1/entry-pause -H 'Content-Type: application/json' -d '{"paused":false}' | python -c "import sys, json; d=json.load(sys.stdin); assert d['active'] is False; print('PAUSE_OFF_OK')"
           python examples/pre_trade_check_client.py
-          curl -fsS http://127.0.0.1:8899/metrics | grep -q "atlas_pre_trade_check_requests_total"
+          curl -fsS http://127.0.0.1:8899/metrics | grep -q "atlas_entry_pause_active"
+          curl -fsS http://127.0.0.1:8899/metrics | grep -q "atlas_preflight_canary_ok"
           curl -fsS http://127.0.0.1:8899/api/v1/pre-trade-check/verify | python -c "import sys, json; d=json.load(sys.stdin); assert d['ok'] is True and d['checked']>=3; print('AUDIT_CHAIN_OK:', d['checked'])"
           curl -fsS "http://127.0.0.1:8899/api/v1/pre-trade-check/report?format=json" | python -c "import sys, json; d=json.load(sys.stdin); assert d['chain']['ok'] is True and d['summary']['total_checks']>=3; print('REPORT_API_OK')"
           python -m atlas_risk_guard.audit_report /tmp/atlas-ci-data/pre_trade_audit.jsonl --format md > /tmp/atlas-ci-report.md

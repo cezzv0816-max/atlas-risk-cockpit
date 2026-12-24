@@ -1,1 +1,1 @@
-{"ok": true, "status": "READY", "version": "1.4.0", "rule_version": "atlas-pretrade-v1.4", "mode": "enforce", "mode_env": "STATIC_DEMO", "config_healthy": true, "display_only": true}
+{"ok": true, "status": "READY", "version": "1.5.0", "rule_version": "atlas-pretrade-v1.5", "mode": "enforce", "mode_env": "STATIC_DEMO", "config_healthy": true, "display_only": true}

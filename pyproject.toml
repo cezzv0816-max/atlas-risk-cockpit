@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "atlas-risk-guard"
-version = "1.4.0"
+version = "1.5.0"
 description = "Strategy-agnostic Fail-Closed local Pre-Trade Risk Gate, Freqtrade Mixin, and @atlas_guard decorator (zero dependencies)"
 readme = "README.md"
 license = {text = "MIT"}
@@ -34,6 +34,8 @@ Issues = "https://github.com/cezzv0816-max/atlas-risk-cockpit/issues"
 [project.scripts]
 atlas-verify-audit = "atlas_risk_guard.verify_audit:main"
 atlas-audit-report = "atlas_risk_guard.audit_report:main"
+atlas-entry-pause = "atlas_risk_guard.entry_pause:main"
+atlas-preflight-canary = "atlas_risk_guard.preflight_canary:main"
 
 [tool.setuptools.packages.find]
 include = ["atlas_risk_guard*"]

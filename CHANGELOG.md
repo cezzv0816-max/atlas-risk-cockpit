@@ -2,6 +2,18 @@
 
 All notable changes to **Atlas Risk Cockpit** are documented here.
 
+## [1.5.0] - 2026-12-24
+
+### Added
+- **Layer 8 Fail-Closed Holiday / Thin-Market Entry Pause (`entry_pause`)**:
+  - Added atomic file-backed operational switch (`atlas_risk_guard/entry_pause.py`, CLI `atlas-entry-pause on/off/status`, HTTP `GET/POST /api/v1/entry-pause`) with `--hours` / `--until` auto-resume and Fail-Closed protection (`ENTRY_PAUSE_FILE_INVALID`) on corrupted state files.
+  - Blocks brand-new opening entries (`ENTRY_PAUSE_ACTIVE`) while keeping exits, reductions, stop-loss monitoring, and health checks 100% operational.
+- **Read-Only Pre-Flight Canary Probe (`Pre-Flight Canary`)**:
+  - Added zero-execution, zero-audit-mutation pre-session probe (`atlas_risk_guard/preflight_canary.py`, CLI `atlas-preflight-canary`, HTTP `GET/POST /api/v1/preflight-canary`) checking config health, SHA-256 audit chain integrity, `entry_pause` integrity, context freshness, and 3-track synthetic dry runs (`crypto_4h`, `commodities_4h`, `equity_1h`).
+  - Exposed `atlas_entry_pause_active` and `atlas_preflight_canary_ok` gauges in Prometheus `/metrics` and added `packaging/systemd/atlas-preflight-canary.{service,timer}` for commercial unattended deployments.
+- **V5.1 Console & Storefront Upgrade**:
+  - Added live `哨兵 PASS / 暂停开仓` (`Canary PASS / PAUSED`) governance pills to the Portfolio Governance Bar and a one-click Holiday Pause & Pre-Flight Canary control card in Settings (`⚙ 设置与门禁`), fully interactive in both self-hosted mode and the static GitHub Pages Demo.
+
 ## [1.4.2] - 2026-12-23
 
 ### Added
