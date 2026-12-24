@@ -185,12 +185,12 @@ main { max-width: 1320px; margin: 0 auto; padding: 0 28px 96px; }
   white-space: nowrap; flex-shrink: 0;
 }
 
-/* 1. Asymmetric Institutional Hero + Proof Strip + V5.0 Stage */
-.hero-section { padding: 44px 0 56px; }
+/* 1. Asymmetric Institutional Hero + Proof Strip + V5.1 Stage */
+.hero-section { padding: 34px 0 54px; }
 
 .hero-top {
-  display: grid; grid-template-columns: 1.28fr 0.92fr; gap: 38px; align-items: end;
-  margin-bottom: 26px;
+  display: grid; grid-template-columns: 1.12fr 1fr; gap: 40px; align-items: center;
+  margin-bottom: 24px;
 }
 
 .hero-eyebrow {
@@ -208,20 +208,24 @@ main { max-width: 1320px; margin: 0 auto; padding: 0 28px 96px; }
 
 .hero-left h1 {
   margin: 0;
-  font-size: clamp(32px, 4.0vw, 49px);
-  line-height: 1.14;
+  font-size: clamp(32px, 3.85vw, 48px);
+  line-height: 1.16;
   letter-spacing: -0.028em;
   font-weight: 800;
   color: #f8fbff;
 }
 
+.hero-right { display: flex; flex-direction: column; justify-content: center; }
+
 .hero-right p {
-  margin: 0 0 20px; font-size: 14.3px; color: var(--muted); line-height: 1.7;
+  margin: 0 0 18px; font-size: 14.1px; color: var(--muted); line-height: 1.66;
 }
 
 .hero-right strong { color: var(--text); font-weight: 600; }
 
 .hero-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.hero-actions .btn-primary, .hero-actions .btn-ghost { padding: 10px 17px; white-space: nowrap; }
+.hero-actions .btn-link { padding: 10px 8px; white-space: nowrap; font-size: 13.2px; }
 
 /* 4-Column Institutional Telemetry Proof Bar */
 .proof-strip {
