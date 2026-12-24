@@ -210,6 +210,8 @@
     'PASS · 3/3 轨道就绪': 'PASS · 3/3 Tracks Ready',
     '立即盘前自检 →': 'Run Canary Now →',
     '本地下单前风控门禁实测（v1.5 · 8 层 · POST /api/v1/pre-trade-check · Shadow / Enforce）': 'Interactive Pre-Trade Risk Gate Tester (v1.5 · 8 Layers · Shadow / Enforce)',
+    '这是干什么用的？模拟你的量化机器人准备下单 → Atlas 在 1ms 内先做 8 层风控校验，再返回放行（ALLOW）或拦单（DENY）。点下方任意「一键场景」，即可看到通俗中文结论与给程序读取的原始 JSON 回执。': 'What is this for? Simulate your trading bot about to send an order → Atlas checks 8 risk layers in <1ms and returns ALLOW or DENY. Click any preset below to read both the plain-English verdict and the raw JSON receipt for your bot.',
+    '给机器人 / 程序读取的原始 JSON 回执（API 响应体）': 'Raw JSON receipt returned to your trading bot (API response payload)',
     'AtlasGuardMixin · @atlas_guard · SHA-256 哈希链审计': 'AtlasGuardMixin · @atlas_guard · SHA-256 Hash-Chained Audit',
     '一键场景：': 'Presets:',
     'DENY · NBIS 宽止损 (8.22%)': 'DENY · NBIS Wide Stop (8.22%)',
@@ -381,7 +383,7 @@
       var node;
       while ((node = walker.nextNode())) {
         var parent = node.parentElement;
-        if (!parent || parent.tagName === 'SCRIPT' || parent.tagName === 'STYLE' || parent.tagName === 'PRE' || parent.id === 'btn-ui-lang') continue;
+        if (!parent || parent.tagName === 'SCRIPT' || parent.tagName === 'STYLE' || parent.tagName === 'PRE' || parent.id === 'btn-ui-lang' || (parent.closest && parent.closest('#ptc-human-box'))) continue;
         var raw = node.nodeValue;
         if (!raw || !raw.trim()) continue;
         var trimmed = raw.trim();

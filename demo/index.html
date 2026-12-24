@@ -8,7 +8,7 @@
 <meta name="color-scheme" content="dark" />
 <title>Atlas Risk Cockpit v1.5 — Local Risk Firewall &amp; Multi-Asset Console</title>
 <link rel="stylesheet" href="./style.css?v=5.1.0" />
-<link rel="stylesheet" href="./terminal.css?v=5.1.6" />
+<link rel="stylesheet" href="./terminal.css?v=5.1.8" />
 </head>
 <body>
 <script src="./static-fetch-shim.js?v=5.1.7"></script>
@@ -471,7 +471,7 @@
           </div>
         </article>
 
-        <article class="glass set-card set-card-wide">
+        <article class="glass set-card set-card-wide" id="card-ops-guard">
           <div class="sec-head">
             <h3>v1.5 运维护栏：节假日一键禁新开（entry_pause）&amp; 盘前只读自检哨兵（Pre-Flight Canary）</h3>
             <span class="badge teal" id="ops-guard-badge">正常运行 · 哨兵 PASS</span>
@@ -516,11 +516,12 @@
           </div>
         </article>
 
-        <article class="glass set-card set-card-wide">
+        <article class="glass set-card set-card-wide" id="card-ptc-tester">
           <div class="sec-head">
             <h3>本地下单前风控门禁实测（v1.5 · 8 层 · POST /api/v1/pre-trade-check · Shadow / Enforce）</h3>
             <span class="badge ice">AtlasGuardMixin · @atlas_guard · SHA-256 哈希链审计</span>
           </div>
+          <p class="set-note ptc-intro-note" id="ptc-intro-note">这是干什么用的？模拟你的量化机器人准备下单 → Atlas 在 1ms 内先做 8 层风控校验，再返回放行（ALLOW）或拦单（DENY）。点下方任意「一键场景」，即可看到通俗中文结论与给程序读取的原始 JSON 回执。</p>
           <div class="ptc-presets" id="ptc-presets">
             <span class="ptc-presets-lbl">一键场景：</span>
             <button type="button" class="ptc-preset-btn deny" data-ptc-preset="nbis-enforce">DENY · NBIS 宽止损 (8.22%)</button>
@@ -541,7 +542,9 @@
             <div class="rf-item ptc-btn-col"><button type="button" class="set-btn primary" id="btn-ptc-test">运行 Pre-Trade 检查 →</button></div>
           </div>
           <div class="ptc-verdict-bar" id="ptc-verdict-bar" hidden></div>
-          <pre class="ptc-out" id="ptc-out">点击上方「一键场景」或「运行 Pre-Trade 检查」，实时体验 v1.5 enforce / shadow 双模式、结构化 violations 拒绝枚举与防篡改 SHA-256 审计链校验…</pre>
+          <div class="ptc-human-box" id="ptc-human-box" hidden></div>
+          <div class="ptc-json-cap" id="ptc-json-cap" hidden>给机器人 / 程序读取的原始 JSON 回执（API 响应体）</div>
+          <pre class="ptc-out" id="ptc-out">点击上方任意「一键场景」（如 NBIS 宽止损 / AAPL 新闻 VETO / BTC 合规放行），这里会实时展示通俗拦截解读与 API 原始 JSON 回执…</pre>
         </article>
 
         <article class="glass set-card set-card-wide">
@@ -726,9 +729,9 @@
     </div>
   </div>
 
-<script src="./app.js?v=5.1.7" defer></script>
-<script src="./demo-tour.js?v=5.1.0" defer></script>
-<script src="./i18n-ui.js?v=5.1.7" defer></script>
+<script src="./app.js?v=5.1.8" defer></script>
+<script src="./demo-tour.js?v=5.1.8" defer></script>
+<script src="./i18n-ui.js?v=5.1.8" defer></script>
 <!-- Cloudflare Web Analytics --><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "a77c980c976d49538b5074bfc4aedb20"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>

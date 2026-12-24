@@ -5894,11 +5894,186 @@
     });
 
     var ptcBtn = $('btn-ptc-test'), ptcOut = $('ptc-out'), ptcBar = $('ptc-verdict-bar');
+    var ptcHuman = $('ptc-human-box'), ptcJsonCap = $('ptc-json-cap');
+    var lastPtcState = null;
+
+    function isUiEn() {
+      return String(document.documentElement.lang || '').toLowerCase().indexOf('en') === 0;
+    }
+
+    function explainViolation(v, en) {
+      var code = String((v && v.code) || '');
+      var d = (v && v.details) || {};
+      var reason = String((v && v.reason) || '');
+      if (code === 'FINAL_STOP_DISTANCE_INVALID') {
+        var sp = isNum(d.stop_pct) ? Number(d.stop_pct).toFixed(2) + '%' : '';
+        var mp = isNum(d.max_stop_pct) ? Number(d.max_stop_pct).toFixed(1) + '%' : '';
+        return en
+          ? ('<b>Stop too wide:</b> planned stop distance ' + (sp ? sp + ' ' : '') + 'exceeds the ' + (mp || 'configured') + ' cap for this asset class — prevents chasing extended moves.')
+          : ('<b>止损太宽被拦：</b>计划止损宽度' + (sp ? (' ' + sp + ' ') : '') + '超出了当前板块上限' + (mp ? (' ' + mp) : '') + '，防止追高杀跌扛大单。');
+      }
+      if (code === 'TRADE_RISK_EXCEEDS_LIMIT') {
+        var lp = isNum(d.projected_loss_pct) ? Number(d.projected_loss_pct).toFixed(2) + '%' : '';
+        var lim = isNum(d.limit_pct) ? Number(d.limit_pct).toFixed(2) + '%' : '';
+        return en
+          ? ('<b>Single-trade risk exceeds budget:</b> stopping out would lose ' + (lp || 'too much') + ', above your ' + (lim || '1.00%') + ' per-trade risk ceiling.')
+          : ('<b>单笔亏损超红线：</b>按当前仓位和止损宽度测算，一旦扫损将亏损 ' + (lp || '超标') + '，高于你设定的单笔上限 ' + (lim || '1.00%') + '。');
+      }
+      if (code === 'CATALYST_VETO_ACTIVE') {
+        var hl = (Array.isArray(d.headlines) && d.headlines[0]) ? d.headlines[0] : reason;
+        return en
+          ? ('<b>Counter-trend News VETO:</b> a fresh major catalyst (' + esc(hl) + ') contradicts this trade direction — blocks fighting breaking headlines.')
+          : ('<b>重大新闻逆向拦截（VETO）：</b>检测到 24h 内反向催化消息（' + esc(hl) + '），禁止顶着重大消息硬开逆势单。');
+      }
+      if (code === 'ENTRY_PAUSE_ACTIVE') {
+        var epR = d.reason || reason || 'Holiday / thin-market pause';
+        return en
+          ? ('<b>Layer-8 Holiday Entry Pause active:</b> ' + esc(epR) + ' — blocks brand-new entries only; open stops & exits remain unaffected.')
+          : ('<b>第 8 层「节假日 / 薄盘禁新开」已开启：</b>' + esc(epR) + '；仅拦截全新开仓，不影响现有持仓止损与平仓。');
+      }
+      if (code === 'ENTRY_PAUSE_FILE_INVALID') {
+        return en
+          ? ('<b>Fail-Closed system lock:</b> entry_pause file is corrupted or unreadable, so all new entries are denied by default.')
+          : ('<b>系统 Fail-Closed 保护拦截：</b>entry_pause 开关文件损坏或无法读取，门禁默认拒单保护账户。');
+      }
+      if (code === 'EARNINGS_WINDOW_24H_PROTECTION') {
+        var evTxt = (Array.isArray(d.events) && d.events[0]) ? d.events[0] : reason;
+        return en
+          ? ('<b>US Earnings ±24h Guard:</b> ' + esc(evTxt) + ' — blocks opening new positions right into earnings gap risk.')
+          : ('<b>美股财报 ±24h 避险拦截：</b>' + esc(evTxt) + '，避免在财报跳空窗口前开新仓赌财报。');
+      }
+      if (code === 'FOMC_MACRO_BLACKOUT_ACTIVE') {
+        var mTxt = (Array.isArray(d.events) && d.events[0]) ? d.events[0] : reason;
+        return en
+          ? ('<b>Macro Blackout Window:</b> ' + esc(mTxt) + ' — pauses new entries before high-volatility Fed / CPI / NFP releases.')
+          : ('<b>宏观高波黑窗拦截：</b>' + esc(mTxt) + '，在 FOMC / CPI / 非农发布窗口内暂停开新仓。');
+      }
+      if (code === 'STOP_PRICE_MISSING') {
+        return en
+          ? ('<b>Missing hard stop-loss:</b> Fail-Closed rule requires both a positive entry price and stop price before any order is allowed.')
+          : ('<b>缺少硬止损价：</b>Fail-Closed 规则强制每笔开仓都必须同时给出有效的入场价与止损价，严禁裸奔下单。');
+      }
+      if (code === 'STOP_DIRECTION_INVALID') {
+        return en
+          ? ('<b>Stop price on wrong side:</b> LONG stops must be below entry; SHORT stops must be above entry.')
+          : ('<b>止损方向填反了：</b>做多（LONG）止损必须低于入场价，做空（SHORT）止损必须高于入场价。');
+      }
+      if (code === 'EXISTING_POSITION_UNPROTECTED') {
+        var syms = Array.isArray(d.unprotected_symbols) ? d.unprotected_symbols.join(', ') : '';
+        return en
+          ? ('<b>Unprotected open position detected:</b> ' + esc(syms || reason) + ' has no exchange stop-loss; new entries are locked until covered.')
+          : ('<b>检测到未挂硬止损的裸仓：</b>' + esc(syms || reason) + ' 缺少交易所止损单，补齐保护前禁止再开任何新仓。');
+      }
+      if (code === 'POSITION_SLOT_FULL') {
+        return en
+          ? ('<b>Portfolio slot cap reached:</b> open positions (' + esc(String(d.open_count || '')) + '/' + esc(String(d.limit || '')) + ') are already at max capacity.')
+          : ('<b>总持仓槽位已满：</b>当前在仓数量（' + esc(String(d.open_count || '')) + '/' + esc(String(d.limit || '')) + '）已达上限，需先平仓腾槽。');
+      }
+      if (code === 'SECTOR_CORRELATION_CAP') {
+        return en
+          ? ('<b>Sector correlation cap:</b> cluster ' + esc(String(d.sector || '')) + ' already holds max slots — prevents correlated drawdown.')
+          : ('<b>同板块相关性限仓：</b>风险簇 ' + esc(String(d.sector || '')) + ' 持仓已达上限，防止同向波动连环亏损。');
+      }
+      if (code === 'LEVERAGE_EXCEEDS_LIMIT') {
+        return en
+          ? ('<b>Total leverage cap exceeded:</b> projected account leverage (' + esc(String(d.projected_leverage || '')) + 'x) exceeds your ' + esc(String(d.limit || '')) + 'x limit.')
+          : ('<b>账户总杠杆超限：</b>加上这笔订单后总杠杆将达到 ' + esc(String(d.projected_leverage || '')) + 'x，超过上限 ' + esc(String(d.limit || '')) + 'x。');
+      }
+      if (code === 'INVALID_SYMBOL_OR_SIDE') {
+        return en
+          ? ('<b>Incomplete order payload:</b> valid symbol and direction (LONG / SHORT) are required.')
+          : ('<b>下单参数不完整：</b>必须提供有效的合约代码与方向（LONG / SHORT）。');
+      }
+      return '<b>' + esc(code || 'RISK_RULE') + '：</b>' + esc(reason || code);
+    }
+
+    function renderPreTradeHuman() {
+      if (!ptcHuman || !lastPtcState) return;
+      var en = isUiEn();
+      if (lastPtcState.kind === 'verify') {
+        var vj = lastPtcState.data || {};
+        var ok = !!vj.ok;
+        var cnt = Number(vj.checked || 0);
+        ptcHuman.hidden = false;
+        if (ptcJsonCap) ptcJsonCap.hidden = false;
+        ptcHuman.className = 'ptc-human-box ' + (ok ? (cnt > 0 ? 'ok' : 'shadow') : 'blocked');
+        if (ok && cnt > 0) {
+          ptcHuman.innerHTML =
+            '<div class="ptc-hm-head">' + (en
+              ? ('✓ SHA-256 Audit Chain Verified (' + cnt + ' records intact)')
+              : ('✓ 防篡改审计链完整无缺（已逐条核验 ' + cnt + ' 条记录）')) + '</div>' +
+            '<div class="ptc-hm-tip">' + (en
+              ? ('Every decision from seq #' + vj.first_seq + ' to #' + vj.last_seq + ' chains its SHA-256 hash to the previous line — altering even 1 byte breaks verification.')
+              : ('从序号 #' + vj.first_seq + ' 到 #' + vj.last_seq + '，每条放行/拦单回执都把上一条的 SHA-256 指纹锁进下一条；事后哪怕改动 1 个字符都会立刻报红。')) + '</div>';
+        } else if (ok) {
+          ptcHuman.innerHTML =
+            '<div class="ptc-hm-head">' + (en
+              ? 'ℹ Audit chain is empty (0 checks recorded yet)'
+              : 'ℹ 审计链目前还没有记录（0 条）') + '</div>' +
+            '<div class="ptc-hm-tip">' + (en
+              ? 'Click any preset button above first to generate a Pre-Trade decision receipt, then verify the SHA-256 hash chain.'
+              : '先点击上方任意一个「一键场景」按钮生成风控回执，再点「校验 SHA-256 审计链」即可看到逐条链式验真结果。') + '</div>';
+        } else {
+          ptcHuman.innerHTML =
+            '<div class="ptc-hm-head">' + (en ? '✕ Audit Chain Tamper / Integrity Error' : '✕ 审计链校验失败（检测到异常或篡改）') + '</div>' +
+            '<div class="ptc-hm-tip">' + esc(String(vj.error || 'Unknown error')) + '</div>';
+        }
+        return;
+      }
+
+      var j = lastPtcState.data || {};
+      var dec = String(j.decision || (j.allow ? 'ALLOW' : 'DENY'));
+      var isShadow = dec === 'SHADOW_ALLOW';
+      var isOk = dec === 'ALLOW';
+      var tone = isShadow ? 'shadow' : (isOk ? 'ok' : 'blocked');
+      var symLabel = esc(String(j.symbol || '—')) + ' ' + esc(String(j.side || ''));
+      var viols = Array.isArray(j.violations) ? j.violations : [];
+      var head = '';
+      var tip = '';
+      if (isOk) {
+        head = en
+          ? ('✓ ALLOWED — All 8 risk layers passed for ' + symLabel + '; your bot may submit this order.')
+          : ('✓ 合规放行（ALLOW）— ' + symLabel + ' 已通过全部 8 层风控校验，机器人可以正常发单。');
+        tip = en
+          ? 'Stop width, per-trade risk budget, stop coverage, earnings/macro windows, news veto, and entry_pause are all clear.'
+          : '止损宽度、单笔亏损预算、现有持仓止损覆盖、财报/宏观黑窗、新闻催化与第 8 层暂停开关全部通过，并已写入 SHA-256 审计链。';
+      } else if (isShadow) {
+        head = en
+          ? ('◎ SHADOW ALLOW (Dry Run) — ' + symLabel + ' triggered ' + viols.length + ' rule(s), logged to audit & /metrics without blocking your bot.')
+          : ('◎ 影子试跑放行（SHADOW_ALLOW）— ' + symLabel + ' 触发了 ' + viols.length + ' 条风控红线；本次不中断机器人发单，但已完整记入审计链与 /metrics。');
+        tip = en
+          ? 'Use shadow mode for your first 1–2 weeks to verify false positives with zero live impact; switch to enforce when ready to hard-block.'
+          : '为什么有影子模式？刚接入自己策略时先开 shadow 零风险试跑几天，确认规则不误杀后再一键切到 enforce 严格拦单。';
+      } else {
+        head = en
+          ? ('✕ BLOCKED (DENY) — ' + symLabel + ' failed ' + viols.length + ' risk rule(s); your bot receives allow: false and will NOT place the order.')
+          : ('✕ 严格拦单（DENY）— ' + symLabel + ' 触发了 ' + viols.length + ' 条风控红线，机器人收到 allow: false 后不会向交易所发单：');
+        tip = en
+          ? 'Tip: Click "SHADOW · NBIS Dry Run" to see audit-only mode, or "ALLOW · BTC Compliant" to see a clean pass. The black box below is the raw JSON your Freqtrade/CCXT bot parses.'
+          : '对照体验：点上方「SHADOW · NBIS 影子试跑」可对比仅记录不拦单，点「ALLOW · BTC 合规放行」可看通过态；下方黑框是给 Freqtrade / CCXT 程序读取的原始 JSON。';
+      }
+      var listHtml = viols.length
+        ? ('<ol class="ptc-hm-list">' + viols.map(function (v) { return '<li>' + explainViolation(v, en) + '</li>'; }).join('') + '</ol>')
+        : '';
+      ptcHuman.hidden = false;
+      if (ptcJsonCap) ptcJsonCap.hidden = false;
+      ptcHuman.className = 'ptc-human-box ' + tone;
+      ptcHuman.innerHTML =
+        '<div class="ptc-hm-head">' + head + '</div>' +
+        listHtml +
+        '<div class="ptc-hm-tip">' + tip + '</div>';
+    }
+
+    window.addEventListener('atlas:lang-change', function () {
+      if (lastPtcState) setTimeout(renderPreTradeHuman, 20);
+    });
+
     function runPreTradeTest() {
       if (!ptcOut) return;
       ptcOut.textContent = '正在调用 POST /api/v1/pre-trade-check …';
       ptcOut.className = 'ptc-out';
       if (ptcBar) ptcBar.hidden = true;
+      if (ptcHuman) ptcHuman.hidden = true;
       var payload = {
         mode: ($('ptc-mode') && $('ptc-mode').value) || 'enforce',
         account_id: ($('ptc-acct') && $('ptc-acct').value) || 'desk-main',
@@ -5929,6 +6104,8 @@
             '<span class="ptc-vpill gold">' + esc(latTxt) + '</span>' +
             '<span class="ptc-vpill">' + esc(seqTxt) + '</span>';
         }
+        lastPtcState = { kind: 'check', data: j };
+        renderPreTradeHuman();
       }).catch(function (e) {
         ptcOut.className = 'ptc-out blocked';
         ptcOut.textContent = '调用失败：' + e.message;
@@ -5975,6 +6152,8 @@
               '<span class="ptc-vpill">checked: ' + esc(String(j.checked || 0)) + '</span>' +
               '<span class="ptc-vpill gold">seq: ' + esc(String(j.first_seq || 0)) + ' → ' + esc(String(j.last_seq || 0)) + '</span>';
           }
+          lastPtcState = { kind: 'verify', data: j };
+          renderPreTradeHuman();
         }).catch(function (e) {
           ptcOut.className = 'ptc-out blocked';
           ptcOut.textContent = '审计链校验失败：' + e.message;
