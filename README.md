@@ -1,9 +1,9 @@
-<h1 align="center">Atlas Risk Cockpit</h1>
+<h1 align="center">Atlas Risk Guard &amp; Cockpit</h1>
 
 <p align="center">
-  <strong>Local Risk Firewall &amp; Live Multi-Asset Terminal for Trading Bots.</strong><br />
-  <em>AI can write your trading bot. Atlas guards your stop-losses at 3 AM.</em><br />
-  <strong>量化机器人的本地风控防火墙 &amp; 多资产实盘终端</strong> — AI 可以替你写策略，Atlas 替你守止损、值夜班。
+  <strong>Local Fail-Closed Pre-Trade Risk Gate for Trading Bots (Python 3.10+, Zero Runtime Dependencies).</strong><br />
+  <em>A loopback-only safety checkpoint between your Freqtrade/CCXT strategy and the exchange — plus a local V5.1 monitoring console.</em><br />
+  <strong>量化机器人的纯本地 Fail-Closed 下单前风控网关</strong> — 零第三方依赖、与策略彻底解耦的 8 层风控防火墙与本地观测台。
 </p>
 
 <p align="center">
@@ -12,69 +12,66 @@
   <a href="https://deepwiki.com/cezzv0816-max/atlas-risk-cockpit"><img src="https://img.shields.io/badge/DeepWiki-Ask%20AI-4c9aff?style=flat-square" alt="Ask DeepWiki" /></a>
   <a href="https://securityscorecards.dev/viewer/?uri=github.com/cezzv0816-max/atlas-risk-cockpit"><img src="https://api.securityscorecards.dev/projects/github.com/cezzv0816-max/atlas-risk-cockpit/badge" alt="OpenSSF Scorecard" /></a>
   <br />
-  <a href="https://cezzv0816-max.github.io/atlas-risk-cockpit/"><img src="https://img.shields.io/badge/Website-Live-7ec2b1?style=flat-square" alt="Live Website" /></a>
   <a href="https://cezzv0816-max.github.io/atlas-risk-cockpit/demo/"><img src="https://img.shields.io/badge/Interactive%20Demo-V5.1-ebd197?style=flat-square" alt="Interactive Demo" /></a>
+  <a href="https://cezzv0816-max.github.io/atlas-risk-cockpit/verify/"><img src="https://img.shields.io/badge/Audit%20Ledger-Day--0-7ec2b1?style=flat-square" alt="Forward Audit Ledger" /></a>
   <a href="https://github.com/cezzv0816-max/atlas-risk-cockpit/blob/main/LICENSE"><img src="https://img.shields.io/badge/License-MIT-9ad0dc?style=flat-square" alt="MIT License" /></a>
   <img src="https://img.shields.io/badge/Python-3.10%2B%20Zero%20Deps-a78bfa?style=flat-square" alt="Python 3.10+ Zero Deps" />
 </p>
 
 <p align="center">
-  <a href="https://cezzv0816-max.github.io/atlas-risk-cockpit/"><strong>Official Website / 官网</strong></a>
+  <a href="https://cezzv0816-max.github.io/atlas-risk-cockpit/demo/"><strong>Interactive Browser Demo</strong></a>
   &nbsp;·&nbsp;
-  <a href="https://cezzv0816-max.github.io/atlas-risk-cockpit/demo/"><strong>Interactive V5.1 Demo / 在线演示</strong></a>
-  &nbsp;·&nbsp;
-  <a href="https://cezzv0816-max.github.io/atlas-risk-cockpit/verify/"><strong>Forward Audit Ledger / 公开验证账本</strong></a>
+  <a href="https://cezzv0816-max.github.io/atlas-risk-cockpit/verify/"><strong>90-Day Forward Audit Ledger</strong></a>
   &nbsp;·&nbsp;
   <a href="https://pypi.org/project/atlas-risk-guard/"><strong>PyPI (<code>pip install atlas-risk-guard</code>)</strong></a>
   &nbsp;·&nbsp;
-  <a href="https://t.me/AtlasRISK"><strong>Telegram (<code>@AtlasRISK</code>)</strong></a>
+  <a href="https://deepwiki.com/cezzv0816-max/atlas-risk-cockpit"><strong>Architecture Wiki</strong></a>
+  &nbsp;·&nbsp;
+  <a href="https://cezzv0816-max.github.io/atlas-risk-cockpit/"><strong>Project Website</strong></a>
 </p>
 
-> **What it does**: Runs 100% locally on `127.0.0.1:8899` (zero cloud custody, zero `pip` runtime deps, never touches exchange order keys) to check every order before execution against **8 safety rules** (`shadow` dry-run or `enforce` hard block, one-click holiday **`entry_pause`** switch, pre-session read-only **`Pre-Flight Canary`** probe, scoped `params_by` overrides, Freqtrade `AtlasGuardMixin`, `@atlas_guard`, SHA-256 tamper-evident audit logs + `atlas-audit-report`, Prometheus `/metrics` + Grafana) paired with a **V5.1 Multi-Asset Risk Console** (31-contract derivatives pulse, news catalyst VETO, and pure-`%` review).  
-> **核心定位**：纯本地运行的 8 层下单前风控防火墙 + V5.1 多资产实时作战室。不碰下单密钥、不卖黑盒策略、零第三方依赖；支持先开 `shadow` 影子模式零风险试跑、一键开启节假日/薄盘禁新开（`entry_pause`）与开盘前只读自检哨兵（`Pre-Flight Canary`），验证无误后切 `enforce` 严格拦截异常止损、突发逆向利空/利多与过载杠杆。
-
-<p align="center">
-  <img src="https://raw.githubusercontent.com/cezzv0816-max/atlas-risk-cockpit/main/web/media/risk-moment-demo.webp" alt="Atlas Risk Cockpit v1.5 V5.1 Walkthrough: 31-Contract Neural Arc, News x K-Line Linkage, 31-Pair Pure-SVG Pulse Matrix, 8-Layer Risk Firewall, and AI Review" width="100%" />
-</p>
+> **What it is**: A deterministic, rule-based pre-trade risk firewall running locally on `127.0.0.1:8899` (**not** a black-box trading strategy and **not** an AI signal generator). It has **zero third-party runtime dependencies** (`dependencies = []`), never touches exchange order-signing keys, and evaluates every proposed trade in `< 1ms` against **8 Fail-Closed rules** — returning structured `ALLOW` / `DENY` / `SHADOW_ALLOW` verdicts with SHA-256 hash-chained audit logs, Prometheus `/metrics`, and an optional local V5.1 monitoring UI.
 
 ---
 
-## 🤖 Let Your AI Agent Deploy It Locally (1-Prompt Setup)
+## 1. 30-Second Quickstart (Start in Non-Blocking `shadow` Mode)
 
-Using **Claude Code, Cursor, Codex, Antigravity, Windsurf, or Cline**? Copy this single prompt into your AI coding agent — it follows our verifiable [`llms.txt`](https://cezzv0816-max.github.io/atlas-risk-cockpit/llms.txt) protocol (loopback-only `127.0.0.1:8899`, never touches exchange order keys, starts safely in non-blocking `shadow` mode, and runs `atlas-preflight-canary` verification):
-
-```text
-Read https://cezzv0816-max.github.io/atlas-risk-cockpit/llms.txt and deploy Atlas Risk Cockpit v1.5 locally for me: install atlas-risk-guard, start the loopback risk firewall on 127.0.0.1:8899 in non-blocking shadow mode (never touch exchange order keys), wire my Freqtrade/CCXT strategy if present, and verify with atlas-preflight-canary and /health.
-```
-
-> **中文一行部署指令（直接复制发给你的 AI 编程助手）**：
-> ```text
-> 请阅读 https://cezzv0816-max.github.io/atlas-risk-cockpit/llms.txt 并帮我在本地部署 Atlas Risk Cockpit v1.5：安装 atlas-risk-guard，在 127.0.0.1:8899 以不拦单的 shadow 模式启动本地风控防火墙（绝不触碰交易所下单密钥），若当前目录已有 Freqtrade/CCXT 策略则按规范接入 shadow 门禁，最后运行 atlas-preflight-canary 与 /health 核验。
-> ```
-
----
-
-## 1. Drop-In Integration: `pip install`, Freqtrade Mixin, or `@atlas_guard`
-
-Install the zero-dependency SDK directly from PyPI (published exclusively via GitHub Actions OIDC Trusted Publishing with PEP 740 provenance attestations; `dependencies = []`, pure Python stdlib source):
+Install the zero-dependency SDK + CLIs from PyPI (published via GitHub Actions OIDC Trusted Publishing with PEP 740 provenance attestations):
 
 ```bash
 pip install atlas-risk-guard
 ```
 
-Keep your strategy 100% private on your own machine. Start in **`shadow`** mode (records would-be blocks without halting trades), export a 7-day diagnostic report with `atlas-audit-report`, then flip to **`enforce`**.
+Or run the local loopback risk gate directly from source (Python 3.10+ stdlib only, zero `pip install`):
 
-### Option A — Freqtrade `AtlasGuardMixin` (No `super()` Footgun)
-`AtlasGuardMixin.__init_subclass__` automatically wraps your `confirm_trade_entry` callback so forgetting `super()` can **never** silently bypass the risk gate:
+```bash
+git clone https://github.com/cezzv0816-max/atlas-risk-cockpit.git
+cd atlas-risk-cockpit
+ATLAS_GATE_MODE=shadow python adapter/demo_server.py
+```
+
+Verify the gate, run sample checks, and generate a standalone HTML/Markdown shadow audit report:
+
+```bash
+atlas-preflight-canary --data-dir data                                    # read-only pre-session health probe
+python examples/pre_trade_check_client.py                                 # sample enforce / shadow / allow checks
+atlas-verify-audit data/pre_trade_audit.jsonl                             # verify SHA-256 tamper-evident hash chain
+atlas-audit-report data/pre_trade_audit.jsonl --format html --out shadow-report.html
+```
+
+Docker Compose is also included (`docker compose up -d`, loopback-only `127.0.0.1:8899`, persists `data/pre_trade_audit.jsonl`).
+
+### Option A — Freqtrade `AtlasGuardMixin` (Prevents Missing `super()` Bypass)
+Start in **`shadow`** mode for a week (records would-be blocks without halting trades), inspect `shadow-report.html`, then flip to **`enforce`**. `AtlasGuardMixin.__init_subclass__` automatically wraps `confirm_trade_entry` so forgetting `super()` can never silently skip the risk gate:
 
 ```python
 from atlas_risk_guard import AtlasGuardMixin
 from freqtrade.strategy import IStrategy
 
-class MyAIStrategy(AtlasGuardMixin, IStrategy):
+class MyStrategy(AtlasGuardMixin, IStrategy):
     atlas_guard_url = "http://127.0.0.1:8899"
     atlas_guard_account_id = "main-usdm"
-    atlas_guard_mode = "shadow"       # flip to "enforce" after reviewing your shadow audit report
+    atlas_guard_mode = "shadow"       # logs would-be blocks only; switch to "enforce" when verified
     atlas_guard_timeout = 1.0         # explicit 1.0s timeout, fail_closed=True by default
     stoploss = -0.04
 
@@ -83,137 +80,103 @@ class MyAIStrategy(AtlasGuardMixin, IStrategy):
         return True  # AtlasGuardMixin enforces the gate before this body executes
 ```
 
-### Option B — One-Line `@atlas_guard` Decorator for AI-Generated / CCXT Scripts
+### Option B — One-Line `@atlas_guard` Decorator for CCXT / Custom Python Bots
 ```python
 from atlas_risk_guard import atlas_guard
 
-@atlas_guard(url="http://127.0.0.1:8899", account_id="ai-desk-1", mode="enforce")
+@atlas_guard(url="http://127.0.0.1:8899", account_id="desk-1", mode="shadow")
 def place_order(symbol, side, entry_price, stop_price, notional_usdt, equity_usdt=1000.0):
-    ...  # only executes if Atlas returns allow=True
+    ...  # only executes if Atlas returns allow=True (or shadow dry-run)
 ```
 
-### Option C — Per-Account, Per-Strategy & Per-Symbol Overrides (`params_by`)
-Apply stricter thresholds per desk, strategy, or high-beta ticker with deterministic precedence (`base < accounts < strategies < symbols`) — see [`examples/gate_config_params_by.json`](https://github.com/cezzv0816-max/atlas-risk-cockpit/blob/main/examples/gate_config_params_by.json):
+### Option C — Scoped Overrides (`params_by`) with Strict Fail-Closed Config Validation
+Tighten limits per account, strategy, or high-beta symbol (`base < accounts < strategies < symbols`) — see [`examples/gate_config_params_by.json`](https://github.com/cezzv0816-max/atlas-risk-cockpit/blob/main/examples/gate_config_params_by.json):
+
 ```json
 {
   "mode": "enforce",
   "max_stop_distance_equity_pct": 6.0,
   "params_by": {
     "accounts": { "conservative-desk": { "max_loss_per_trade_pct": 0.5, "max_total_leverage": 2.0 } },
-    "strategies": { "ai-breakout-15m": { "max_stop_distance_equity_pct": 5.0 } },
+    "strategies": { "breakout-15m": { "max_stop_distance_equity_pct": 5.0 } },
     "symbols": { "NBIS": { "max_stop_distance_equity_pct": 4.5, "max_loss_per_trade_pct": 0.75 } }
   }
 }
 ```
-> Any unknown key or invalid threshold inside `params_by` fails closed (`SYSTEM_ERROR / CONFIG_INVALID_FAIL_CLOSED`) instead of falling back to permissive defaults.
+> Any unknown key, invalid threshold, or unreadable config file fails closed (`SYSTEM_ERROR / CONFIG_INVALID_FAIL_CLOSED`) instead of falling back to permissive defaults — even when `mode="shadow"` is requested.
 
 ---
 
-## 2. Eight Fail-Closed Rules (Each Born From a Real Production Incident)
+## 2. Eight Fail-Closed Pre-Trade Rules (100% Functional Under MIT)
 
-Every evaluation writes a tenant-tagged (`account_id`, `strategy_id`), **SHA-256 hash-chained** audit receipt (`seq`, `prev_sha256`, `entry_sha256`) to `data/pre_trade_audit.jsonl`, exposes structured `violations: [{policy, code, reason, details}]`, and separates **`BUSINESS_REJECT`** from **`SYSTEM_ERROR`**:
+Every check writes a tenant-tagged (`account_id`, `strategy_id`), **SHA-256 hash-chained** receipt (`seq`, `prev_sha256`, `entry_sha256`) to `data/pre_trade_audit.jsonl`, returns structured `violations: [{policy, code, reason, details}]`, and strictly separates **`BUSINESS_REJECT`** from **`SYSTEM_ERROR`**:
 
-1. **Input & Stop Direction Sanity** (`STOP_PRICE_MISSING`, `STOP_DIRECTION_INVALID`) — *see [Post-Mortem #2](#post-mortem-2)*: Rejects missing stops or inverted stops (`LONG` stop `>= entry` / `SHORT` stop `<= entry`).
-2. **Per-Asset Stop-Width Ceiling** (`FINAL_STOP_DISTANCE_INVALID`) — *see [Post-Mortem #2](#post-mortem-2)*: Caps stop distance (`<= 6.0%` equities / `<= 8.0%` crypto, overridable via `symbol_max_stop_pct` or `params_by`).
-3. **Single-Trade Risk Budget %** (`TRADE_RISK_EXCEEDS_LIMIT`) — *see [Post-Mortem #2](#post-mortem-2)*: Enforces `stop_distance_pct * notional / equity <= max_loss_per_trade_pct`.
-4. **Fail-Closed Live Stop Coverage Audit** (`EXISTING_POSITION_UNPROTECTED`) — *see [Post-Mortem #3](#post-mortem-3)*: Refuses new entries whenever any existing live open position lacks verified exchange stop coverage.
-5. **Open Slot, Correlated Sector & Gross Leverage Caps** (`POSITION_SLOT_FULL`, `SECTOR_CORRELATION_CAP`, `LEVERAGE_EXCEEDS_LIMIT`) — *see [Post-Mortem #3](#post-mortem-3)*: Enforces `max_open_positions`, `max_sector_positions`, and `max_total_leverage`.
-6. **FOMC & US ±24h Earnings Blackout Windows** (`FOMC_MACRO_BLACKOUT_ACTIVE`, `EARNINGS_WINDOW_24H_PROTECTION`) — *see [Post-Mortem #1](#post-mortem-1)*: Automatically blocks entries ahead of FOMC decisions and within ±24h of a stock's earnings release.
-7. **24h-Freshness News Catalyst VETO** (`CATALYST_VETO_ACTIVE`) — *see [Post-Mortem #1](#post-mortem-1) & [Post-Mortem #3](#post-mortem-3)*: Blocks counter-news entries while dropping stale `>24h` re-ingested headlines.
-8. **Holiday / Thin-Market One-Click Entry Pause (`entry_pause`)** (`ENTRY_PAUSE_ACTIVE`, `ENTRY_PAUSE_FILE_INVALID`): Atomic file-backed switch (`atlas-entry-pause on --hours 24` or Console Settings toggle) that blocks brand-new entries during thin holiday sessions while keeping exits, existing stop protection, and monitoring 100% active. Corrupted pause files fail closed as `SYSTEM_ERROR`.
+1. **Input & Stop Direction Sanity** (`STOP_PRICE_MISSING`, `STOP_DIRECTION_INVALID`): Rejects missing stops or inverted stops (`LONG` stop `>= entry` / `SHORT` stop `<= entry`).
+2. **Per-Asset & Per-Symbol Stop-Width Ceiling** (`FINAL_STOP_DISTANCE_INVALID`): Caps structural stop distance (`<= 6.0%` equities / `<= 8.0%` crypto by default, overridable via `params_by`).
+3. **Post-Rounding Single-Trade Risk Budget %** (`TRADE_RISK_EXCEEDS_LIMIT`): Re-verifies `stop_distance_pct * notional / equity <= max_loss_per_trade_pct` *after* exchange `MIN_NOTIONAL` / `stepSize` rounding so a `1.0%` risk rule is never silently inflated to `2.7%`.
+4. **Live Open-Position Stop Coverage Audit** (`EXISTING_POSITION_UNPROTECTED`): Refuses brand-new entries whenever any currently open position lacks a verified exchange stop-loss. *(In open-source deployments, pass your bot's current `open_positions` directly in the `POST /api/v1/pre-trade-check` payload or connect [`examples/freqtrade_bridge.py`](https://github.com/cezzv0816-max/atlas-risk-cockpit/blob/main/examples/freqtrade_bridge.py) — all 8 layers work in live production without proprietary components.)*
+5. **Open Slot, Correlated Sector & Gross Leverage Caps** (`POSITION_SLOT_FULL`, `SECTOR_CORRELATION_CAP`, `LEVERAGE_EXCEEDS_LIMIT`): Prevents correlated concentration (e.g., stacking multiple high-beta semis or crypto perps simultaneously).
+6. **Macro & Earnings Blackout Windows** (`FOMC_MACRO_BLACKOUT_ACTIVE`, `EARNINGS_WINDOW_24H_PROTECTION`): Blocks entries during configured FOMC windows and within ±24h of a stock's earnings release.
+7. **24h-Freshness News Catalyst VETO** (`CATALYST_VETO_ACTIVE`): Blocks counter-news entries when active catalyst flags are supplied, while hard-dropping stale `>24h` re-ingested headlines.
+8. **Holiday / Thin-Market One-Click Entry Pause (`entry_pause`)** (`ENTRY_PAUSE_ACTIVE`, `ENTRY_PAUSE_FILE_INVALID`): Atomic file-backed switch (`atlas-entry-pause on --hours 24`) that halts brand-new entries only while keeping exits, active exchange stops, and monitoring 100% online. Corrupted pause files fail closed as `SYSTEM_ERROR`.
 
 ---
 
-## 3. Real Production Post-Mortems & Deterministic Ablation Proof
+## 3. Project Origin, Timeline & Deterministic Verification
 
-Three concrete cases pulled from our 7×24 Linux production logs (dollar sizes omitted; engineering disclosure only — **not a profitability claim**):
+**Timeline Transparency**: The public repository was created in **December 2026** (`v1.0.0 → v1.5.1`) by extracting and decoupling the strategy-agnostic pre-trade risk layer from a private 7×24 multi-asset trading engine (`200+` internal iterations). To keep accountability strictly verifiable going forward rather than relying on private history, a separate pre-registered **90-day forward audit ledger** starts from **Trade #0** on [`/verify/`](https://cezzv0816-max.github.io/atlas-risk-cockpit/verify/) with locked canonical ruleset SHA-256 hashes and zero dollar balances disclosed.
 
-- <a id="post-mortem-1"></a>**Post-Mortem #1 — `AAPL` Catalyst VETO (`CATALYST_VETO_ACTIVE`)**: When `AAPL` spiked `2.5×` normal 15m volatility `0.66%` from a 4h short trigger, the catalyst gate flagged the breaking \$8.5B US supply pact (`MAJOR_CATALYST_BULLISH`) and automatically blocked counter-news shorting.
-- <a id="post-mortem-2"></a>**Post-Mortem #2 — `NBIS` Fail-Closed Wide-Stop Rejection (`FINAL_STOP_DISTANCE_INVALID`)**: High-beta AI equity `NBIS` triggered at `84.88` with a structural stop at `91.86` (`8.22% > 6.0%` equity ceiling). The Fail-Closed gate refused the oversized chase entry and recorded the audit receipt.
-- <a id="post-mortem-3"></a>**Post-Mortem #3 — Overnight SQLite WAL Bloat & Stale-News Replay Hardening**: Multi-week unattended runs exposed unbounded SQLite growth and re-ingested `>24h` headlines causing false blocks — now hardened with rolling retention watchdogs and a strict 24h freshness boundary.
+**Failure Modes Extracted to Prevent** *(engineering design rationale from internal pre-extraction incidents — not a live profitability claim)*:
+- **Wide-Stop + `MIN_NOTIONAL` Amplification (`NBIS` 8.22% stop)**: An exchange minimum order size forced a wide chase breakout above the `1.0%` per-trade loss budget (`FINAL_STOP_DISTANCE_INVALID` + `TRADE_RISK_EXCEEDS_LIMIT`).
+- **Counter-News Shorting (`AAPL` Breaking Supply Pact)**: Pure price-action signals triggered short entries during a `2.5×` volatility news spike (`CATALYST_VETO_ACTIVE`).
+- **Stale Headline Replay & Unbounded State Growth**: Re-ingested `>24h` headlines caused phantom blocks and long-running state files needed bounded retention — hardened via the 24h freshness cutoff and atomic state checks.
 
-### Reproduce the Bit-for-Bit Deterministic Ablation Study (3 Seconds, Zero Deps)
+### Deterministic Regression Benchmark (3 Seconds, Zero Deps)
 ```bash
 python examples/ablation_stop_ceiling.py
 ```
-Reads the immutable 60-trade synthetic snapshot [`examples/ablation_snapshot_v1.json`](https://github.com/cezzv0816-max/atlas-risk-cockpit/blob/main/examples/ablation_snapshot_v1.json) (`Snapshot SHA-256: 9bce840069f7...`) and produces identical verified output across machines (`Result SHA-256: a61cde908e87...`, asserted in CI):
+Replays a fixed, immutable **60-signal synthetic test snapshot** ([`examples/ablation_snapshot_v1.json`](https://github.com/cezzv0816-max/atlas-risk-cockpit/blob/main/examples/ablation_snapshot_v1.json), `Snapshot SHA-256: 9bce840069f7...`) to verify bit-for-bit gate filtering behavior in CI (`Result SHA-256: a61cde908e87...` — synthetic regression harness only, **not** live trading proof):
 
-| Metric (Fixed 60-Signal Synthetic Snapshot) | Gate OFF (Unfiltered) | Gate ON (6% Stop / 1% Risk) | Risk Impact |
+| Fixed 60-Signal Synthetic Snapshot | Gate OFF | Gate ON (6% Stop / 1% Risk) | Filter Effect |
 |---|---:|---:|---|
-| Trades Executed / Blocked | `60` / `0` | `44` / `16` | 16 wide-stop / risk-cap violations blocked |
-| Worst Single-Trade Loss (%) | `-2.59%` | **`-1.12%`** | **-56.8%** single-trade tail compression |
-| Max Drawdown (%) | `-13.39%` | **`-3.80%`** | **-71.6%** drawdown compression |
+| Signals Allowed / Blocked | `60` / `0` | `44` / `16` | 16 wide-stop / risk-cap violations blocked |
+| Worst Single-Signal Loss (%) | `-2.59%` | **`-1.12%`** | **-56.8%** tail-loss reduction |
+| Synthetic Max Drawdown (%) | `-13.39%` | **`-3.80%`** | **-71.6%** drawdown reduction |
 
 ---
 
-## 4. Shadow Audit Report, Observability (Prometheus + Grafana) & Quick Start
+## 4. Observability, Operational CLIs & Local V5.1 Console UI
 
-```bash
-# Option A: Docker Compose (persists data/pre_trade_audit.jsonl, loopback-only 127.0.0.1:8899)
-git clone https://github.com/cezzv0816-max/atlas-risk-cockpit.git
-cd atlas-risk-cockpit
-docker compose up -d
-
-# Option B: Local Python 3.10+ (Zero pip install; set ATLAS_GATE_MODE=shadow to test non-blocking)
-python adapter/demo_server.py
-
-# Option C: Install the zero-dependency SDK + CLIs directly from PyPI (OIDC + PEP 740 provenance verified)
-pip install atlas-risk-guard
-# Or editable from source:
-# pip install -e .
-```
-
-Verify every endpoint & generate a standalone **Pre-Trade & Shadow Risk Audit Report** in 5 seconds:
 ```bash
 curl -s http://127.0.0.1:8899/health                                      # readiness + uptime + config health
 curl -s http://127.0.0.1:8899/metrics                                     # Prometheus counters & latency buckets
-python examples/pre_trade_check_client.py                                 # runs enforce + shadow + allow checks
-atlas-verify-audit data/pre_trade_audit.jsonl                             # verifies SHA-256 hash chain integrity
-atlas-audit-report data/pre_trade_audit.jsonl --format html --out audit-report.html
 atlas-entry-pause on --reason "Holiday thin market" --hours 24            # Layer-8 fail-closed holiday pause
 atlas-preflight-canary --data-dir data                                    # read-only 3-track pre-session probe
 ```
-- Also exposed directly via HTTP: `GET /api/v1/pre-trade-check/report?format=json|md|html`, `GET/POST /api/v1/entry-pause`, and `GET /api/v1/preflight-canary?refresh=1`.
-- **Grafana & Prometheus templates**: import [`deploy/grafana-atlas-gate.json`](https://github.com/cezzv0816-max/atlas-risk-cockpit/blob/main/deploy/grafana-atlas-gate.json) (7 panels: config health, rejection/shadow rate %, fail-closed errors, latency P50/P95, 24h reasons breakdown) and scrape config + alert rules in [`deploy/prometheus-atlas-gate.yml`](https://github.com/cezzv0816-max/atlas-risk-cockpit/blob/main/deploy/prometheus-atlas-gate.yml).
-- **Risk Console UI**: `http://127.0.0.1:8899/#console` · **Spatial Portal**: `http://127.0.0.1:8899/`
+- **HTTP API**: `POST /api/v1/pre-trade-check`, `GET /api/v1/pre-trade-check/verify`, `GET /api/v1/pre-trade-check/report?format=json|md|html`, `GET/POST /api/v1/entry-pause`, `GET /api/v1/preflight-canary?refresh=1`.
+- **Grafana & Prometheus**: Ready-to-import dashboard in [`deploy/grafana-atlas-gate.json`](https://github.com/cezzv0816-max/atlas-risk-cockpit/blob/main/deploy/grafana-atlas-gate.json) and scrape/alert rules in [`deploy/prometheus-atlas-gate.yml`](https://github.com/cezzv0816-max/atlas-risk-cockpit/blob/main/deploy/prometheus-atlas-gate.yml).
+- **Local Monitoring Console UI**: `http://127.0.0.1:8899/#console` (browser-only zero-install preview at [`/demo/`](https://cezzv0816-max.github.io/atlas-risk-cockpit/demo/)).
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/cezzv0816-max/atlas-risk-cockpit/main/web/media/preview-console.png" alt="Atlas Multi-Asset Risk Cockpit Console (V5.1 2x Retina)" width="100%" />
+  <img src="https://raw.githubusercontent.com/cezzv0816-max/atlas-risk-cockpit/main/web/media/preview-console.png" alt="Atlas Multi-Asset Risk Cockpit Console (V5.1)" width="100%" />
 </p>
 
-### Ready-to-Run Examples & Tests
-- [`atlas_risk_guard/`](https://github.com/cezzv0816-max/atlas-risk-cockpit/tree/main/atlas_risk_guard) — Zero-dependency `PreTradeRiskGate` (with `params_by` overrides), `entry_pause`, `preflight_canary`, `AtlasGuardClient`, `AtlasGuardMixin`, `@atlas_guard`, Prometheus `/metrics`, SHA-256 chain verifier, and `audit_report` diagnostic exporter.
-- [`examples/gate_config_params_by.json`](https://github.com/cezzv0816-max/atlas-risk-cockpit/blob/main/examples/gate_config_params_by.json) — Multi-tenant / per-strategy / per-symbol override example.
-- [`examples/pre_trade_check_client.py`](https://github.com/cezzv0816-max/atlas-risk-cockpit/blob/main/examples/pre_trade_check_client.py) — `/health` probe + `enforce` / `shadow` / `allow` demo.
-- [`examples/freqtrade_mixin_strategy.py`](https://github.com/cezzv0816-max/atlas-risk-cockpit/blob/main/examples/freqtrade_mixin_strategy.py) — Freqtrade `AtlasGuardMixin` + `@atlas_guard` decorator demo.
-- [`examples/ablation_stop_ceiling.py`](https://github.com/cezzv0816-max/atlas-risk-cockpit/blob/main/examples/ablation_stop_ceiling.py) + [`examples/ablation_snapshot_v1.json`](https://github.com/cezzv0816-max/atlas-risk-cockpit/blob/main/examples/ablation_snapshot_v1.json) — Deterministic Gate OFF vs Gate ON risk ablation study.
-- [`deploy/grafana-atlas-gate.json`](https://github.com/cezzv0816-max/atlas-risk-cockpit/blob/main/deploy/grafana-atlas-gate.json) + [`deploy/prometheus-atlas-gate.yml`](https://github.com/cezzv0816-max/atlas-risk-cockpit/blob/main/deploy/prometheus-atlas-gate.yml) — Observability & alerting templates.
-- [`examples/binance_public_feed.py`](https://github.com/cezzv0816-max/atlas-risk-cockpit/blob/main/examples/binance_public_feed.py) & [`examples/freqtrade_bridge.py`](https://github.com/cezzv0816-max/atlas-risk-cockpit/blob/main/examples/freqtrade_bridge.py) — Zero-API-key Binance public feed & read-only Freqtrade REST bridge.
-- [`tests/test_atlas_risk_guard.py`](https://github.com/cezzv0816-max/atlas-risk-cockpit/blob/main/tests/test_atlas_risk_guard.py) — Full stdlib `unittest` suite (`python -m unittest discover -s tests -v`).
+### Repository Map & Tests
+- [`atlas_risk_guard/`](https://github.com/cezzv0816-max/atlas-risk-cockpit/tree/main/atlas_risk_guard) — Core zero-dep `PreTradeRiskGate` (`params_by`), `entry_pause`, `preflight_canary`, `AtlasGuardClient`, `AtlasGuardMixin`, `@atlas_guard`, Prometheus `/metrics`, SHA-256 verifier, `audit_report`, and PEP 561 `py.typed`.
+- [`adapter/demo_server.py`](https://github.com/cezzv0816-max/atlas-risk-cockpit/blob/main/adapter/demo_server.py) — Local stdlib HTTP server hosting the risk gate API and console UI (`127.0.0.1:8899`).
+- [`examples/`](https://github.com/cezzv0816-max/atlas-risk-cockpit/tree/main/examples) — `freqtrade_mixin_strategy.py`, `freqtrade_bridge.py`, `binance_public_feed.py`, `pre_trade_check_client.py`, `gate_config_params_by.json`, and `ablation_stop_ceiling.py`.
+- [`tests/test_atlas_risk_guard.py`](https://github.com/cezzv0816-max/atlas-risk-cockpit/blob/main/tests/test_atlas_risk_guard.py) — Stdlib `unittest` suite (`python -m unittest discover -s tests -v`), tested in CI across Python `3.10–3.13` (Linux) and `3.12` (Windows).
 
 ---
 
-## 5. Editions & Honest Deliverable Matrix (v1.5) | 开源版 vs 买断商业套件
+## 5. AI Coding Assistants Reference (`llms.txt`)
 
-| Shipped Deliverable / 真实交付模块 | Open-Source (\$0, MIT) | Pro Ops (\$199) | Macro Unattended (\$349) | White-Label (\$999) |
-|---|:---:|:---:|:---:|:---:|
-| Local `POST /api/v1/pre-trade-check` 8-Layer Fail-Closed Gate (`enforce/shadow`, `entry_pause`, `params_by`) | ✓ | ✓ | ✓ | ✓ |
-| Read-Only `Pre-Flight Canary` Probe + `AtlasGuardMixin` + `@atlas_guard` Zero-Dep Python SDK | ✓ | ✓ | ✓ | ✓ |
-| Prometheus `/metrics`, Grafana Dashboard, `/health`, SHA-256 Audit Verifier & `atlas-audit-report` | ✓ | ✓ | ✓ | ✓ |
-| V5.1 TradingView UI (31-Pair Derivatives Pulse / Canary Governance Bar / SVG Ratio Gauge / 2×4 Clusters / ZH-EN) | ✓ | ✓ | ✓ | ✓ |
-| Zero-Key Binance Feed (`EXCHANGE_PROXY`), Freqtrade Bridge & Deterministic Ablation Snapshot | ✓ | ✓ | ✓ | ✓ |
-| Live Read-Only Binance Futures Collector (Balance, Positions & Verified Stops) | ✕ | ✓ | ✓ | ✓ |
-| Hardware-Encrypted Local API Vault & Risk Parameter Panel | ✕ | ✓ | ✓ | ✓ |
-| Windows `.exe` Tray Launcher + Bilingual PDF Ops Guide + 48h Support SLA | ✕ | ✓ | ✓ | ✓ |
-| Automated AI News Catalyst VETO, 15m Anomaly Attribution & FOMC/Earnings Feeds | ✕ | ✕ | ✓ | ✓ |
-| Linux `systemd` 7×24 Self-Healing Kit (Heartbeat / Disk / SQLite WAL) + Private Bot | Basic alert | ✕ | ✓ | ✓ |
-| White-Label Rebranding (Name / Logo / Footer) & 1-on-1 Remote VPS Setup | ✕ | ✕ | ✕ | ✓ |
+If you use Claude Code, Cursor, Codex, or Windsurf to help wire `atlas-risk-guard` into an existing repository, a plain-text integration specification is checked into this repo at [`llms.txt`](https://github.com/cezzv0816-max/atlas-risk-cockpit/blob/main/llms.txt). **Please inspect the file directly before passing it to any coding agent** — it specifies loopback-only binding (`127.0.0.1:8899`), non-blocking `shadow` mode first, zero strategy modification, and zero access to exchange API keys.
 
 ---
 
-## Security, Supply-Chain Provenance & Disclaimer
+## 6. Security, Supply-Chain Provenance & License
 
-- **Verifiable Supply Chain**: Published exclusively from GitHub Actions via **OIDC Trusted Publishing** with **PEP 740 cryptographic provenance attestations** (verifiable on PyPI's *Verified details* panel), zero third-party runtime dependencies (`dependencies = []`), and pure Python stdlib source auditable in minutes.
-- **Official Support**: Telegram [`@AtlasRISK`](https://t.me/AtlasRISK) (only official Telegram handle — never DMs first and never asks for exchange API secrets or seed phrases).
-- Read [`SECURITY.md`](https://github.com/cezzv0816-max/atlas-risk-cockpit/blob/main/SECURITY.md) for loopback-only binding rules, fail-closed config/transport semantics, and audit hash-chain verification.
-- This software is provided strictly for **local pre-trade risk validation and read-only operational visualization**. It does not constitute financial advice and makes no profitability guarantees. Licensed under the [MIT License](https://github.com/cezzv0816-max/atlas-risk-cockpit/blob/main/LICENSE).
+- **Auditable Supply Chain**: Zero third-party runtime dependencies (`dependencies = []`), pure Python stdlib source, GitHub Actions OIDC Trusted Publishing with **PEP 740 provenance attestations** on PyPI, CodeQL SAST, and OpenSSF Scorecard monitoring. Read [`SECURITY.md`](https://github.com/cezzv0816-max/atlas-risk-cockpit/blob/main/SECURITY.md) for loopback binding, fail-closed semantics, and private vulnerability reporting.
+- **Open-Source Boundary**: Everything in this repository — the 8-layer SDK, Freqtrade/CCXT adapters, audit & canary CLIs, Prometheus/Grafana templates, and V5.1 Console UI — is **MIT-licensed** ([`LICENSE`](https://github.com/cezzv0816-max/atlas-risk-cockpit/blob/main/LICENSE)). For teams that prefer a pre-packaged self-hosted desktop/ops deployment instead of wiring standalone collectors and daemon tooling themselves, optional packaging details are maintained separately on the [project website](https://cezzv0816-max.github.io/atlas-risk-cockpit/).
+- **Disclaimer**: Provided strictly for local pre-trade risk validation, audit logging, and read-only visualization. Not financial advice; makes no profitability guarantees.
