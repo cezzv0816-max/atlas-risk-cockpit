@@ -28,12 +28,12 @@ jobs:
           - os: windows-latest
             python-version: "3.12"
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
       - name: Set up Python ${{ matrix.python-version }}
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: ${{ matrix.python-version }}
 
@@ -60,17 +60,17 @@ jobs:
     name: Full HTTP Smoke & JS Syntax Check
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
       - name: Set up Python 3.12
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
 
       - name: Set up Node.js 20
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: "20"
 
@@ -83,20 +83,75 @@ jobs:
           done
 
       - name: Live HTTP smoke test (/health, /metrics, /pre-trade-check, /entry-pause, /preflight-canary, /verify, /report)
+        shell: python
         run: |
-          ATLAS_DATA_DIR=/tmp/atlas-ci-data python adapter/demo_server.py &
-          SERVER_PID=$!
-          sleep 2
-          curl -fsS http://127.0.0.1:8899/health | python -c "import sys, json; d=json.load(sys.stdin); assert d['ok'] is True and d['version']=='1.5.1'; print('HEALTH_OK')"
-          curl -fsS http://127.0.0.1:8899/api/status | python -c "import sys, json; d=json.load(sys.stdin); assert 'schema' in d and 'preflight_canary' in d; print('STATUS_OK:', d.get('schema'))"
-          curl -fsS "http://127.0.0.1:8899/api/v1/preflight-canary?refresh=1" | python -c "import sys, json; d=json.load(sys.stdin); assert d['status']=='PASS'; print('CANARY_OK')"
-          curl -fsS -X POST http://127.0.0.1:8899/api/v1/entry-pause -H 'Content-Type: application/json' -d '{"paused":true,"reason":"CI holiday test","hours":1}' | python -c "import sys, json; d=json.load(sys.stdin); assert d['active'] is True; print('PAUSE_ON_OK')"
-          curl -fsS -X POST http://127.0.0.1:8899/api/v1/entry-pause -H 'Content-Type: application/json' -d '{"paused":false}' | python -c "import sys, json; d=json.load(sys.stdin); assert d['active'] is False; print('PAUSE_OFF_OK')"
-          python examples/pre_trade_check_client.py
-          curl -fsS http://127.0.0.1:8899/metrics | grep -q "atlas_entry_pause_active"
-          curl -fsS http://127.0.0.1:8899/metrics | grep -q "atlas_preflight_canary_ok"
-          curl -fsS http://127.0.0.1:8899/api/v1/pre-trade-check/verify | python -c "import sys, json; d=json.load(sys.stdin); assert d['ok'] is True and d['checked']>=3; print('AUDIT_CHAIN_OK:', d['checked'])"
-          curl -fsS "http://127.0.0.1:8899/api/v1/pre-trade-check/report?format=json" | python -c "import sys, json; d=json.load(sys.stdin); assert d['chain']['ok'] is True and d['summary']['total_checks']>=3; print('REPORT_API_OK')"
-          python -m atlas_risk_guard.audit_report /tmp/atlas-ci-data/pre_trade_audit.jsonl --format md > /tmp/atlas-ci-report.md
-          grep -q "Pre-Trade & Shadow Risk Audit Report" /tmp/atlas-ci-report.md
-          kill $SERVER_PID || true
+          import json, os, subprocess, time, urllib.request
+
+          env = dict(os.environ, ATLAS_DATA_DIR="/tmp/atlas-ci-data")
+          srv = subprocess.Popen(["python", "adapter/demo_server.py"], env=env)
+          try:
+              time.sleep(2)
+              base = "http://127.0.0.1:8899"
+
+              def get_json(path):
+                  with urllib.request.urlopen(base + path, timeout=5) as r:
+                      return json.loads(r.read().decode("utf-8"))
+
+              def post_json(path, payload):
+                  req = urllib.request.Request(
+                      base + path,
+                      data=json.dumps(payload).encode("utf-8"),
+                      headers={"Content-Type": "application/json"},
+                      method="POST",
+                  )
+                  with urllib.request.urlopen(req, timeout=5) as r:
+                      return json.loads(r.read().decode("utf-8"))
+
+              h = get_json("/health")
+              assert h["ok"] is True and h["version"] == "1.5.1", h
+              print("HEALTH_OK")
+
+              st = get_json("/api/status")
+              assert "schema" in st and "preflight_canary" in st
+              print("STATUS_OK:", st.get("schema"))
+
+              cn = get_json("/api/v1/preflight-canary?refresh=1")
+              assert cn["status"] == "PASS", cn
+              print("CANARY_OK")
+
+              p_on = post_json("/api/v1/entry-pause", {"paused": True, "reason": "CI holiday test", "hours": 1})
+              assert p_on["active"] is True, p_on
+              print("PAUSE_ON_OK")
+
+              p_off = post_json("/api/v1/entry-pause", {"paused": False})
+              assert p_off["active"] is False, p_off
+              print("PAUSE_OFF_OK")
+
+              subprocess.run(["python", "examples/pre_trade_check_client.py"], check=True)
+
+              with urllib.request.urlopen(base + "/metrics", timeout=5) as r:
+                  metrics = r.read().decode("utf-8")
+              assert "atlas_entry_pause_active" in metrics
+              assert "atlas_preflight_canary_ok" in metrics
+              print("METRICS_OK")
+
+              ver = get_json("/api/v1/pre-trade-check/verify")
+              assert ver["ok"] is True and ver["checked"] >= 3, ver
+              print("AUDIT_CHAIN_OK:", ver["checked"])
+
+              rep = get_json("/api/v1/pre-trade-check/report?format=json")
+              assert rep["chain"]["ok"] is True and rep["summary"]["total_checks"] >= 3, rep
+              print("REPORT_API_OK")
+
+              md = subprocess.check_output(
+                  ["python", "-m", "atlas_risk_guard.audit_report", "/tmp/atlas-ci-data/pre_trade_audit.jsonl", "--format", "md"],
+                  text=True,
+              )
+              assert "Pre-Trade & Shadow Risk Audit Report" in md
+              print("REPORT_CLI_OK")
+          finally:
+              srv.terminate()
+              try:
+                  srv.wait(timeout=5)
+              except subprocess.TimeoutExpired:
+                  srv.kill()
