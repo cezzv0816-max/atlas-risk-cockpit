@@ -39,7 +39,7 @@
   ]
 }
 </script>
-<link rel="stylesheet" href="./landing/landing.css?v=5.1.3" />
+<link rel="stylesheet" href="./landing/landing.css?v=5.1.4" />
 </head>
 <body data-media-prefix="./web/media/">
 <div class="ambient-canvas" aria-hidden="true"></div>
@@ -389,6 +389,11 @@
 
     <p class="delivery-note" data-i18n="delivery_note">支持 USDT（Arbitrum One / BEP20 / ERC20）7×24 自动核验交付（弹窗内已预留 Creem 支付宝 / 国际银行卡通道），交付 v1.5 完整商业安装包 + RSA-2048 双设备激活码 + 双语 PDF 手册。</p>
 
+    <div class="presales-tg-bar">
+      <span class="ptg-txt" data-i18n="presales_tg_txt">购买前有疑问（交易所兼容 / Ubuntu 部署 / 白标定制）或需要极速人工核验？</span>
+      <a class="ptg-btn" id="presales-tg-link" href="https://t.me/AtlasRISK" target="_blank" rel="noopener" data-i18n="presales_tg_btn">Telegram 售前直聊 (@AtlasRISK) ↗</a>
+    </div>
+
     <div class="compare-wrap">
       <table class="compare-table">
         <thead>
@@ -494,7 +499,8 @@
         <p class="ck-note" data-i18n="ck_note">转账后将「版本 + 交易哈希 (TxID) + 可选本机指纹」发至上方邮箱，核验到账后发送 v1.5 完整商业包（国内夸克网盘 + 全球 Google Drive）+ RSA-2048 双设备激活码 + 双语 PDF 手册。</p>
       </div>
       <div class="ck-actions">
-        <a class="btn-primary full" id="ck-mailto" href="mailto:cezzv0816@gmail.com" data-i18n="ck_mailto">一键打开邮件发送凭证 →</a>
+        <a class="btn-primary full" id="ck-tg-btn" href="https://t.me/AtlasRISK" target="_blank" rel="noopener" data-i18n="ck_tg_usdt">Telegram 极速发 TxID 核验 (@AtlasRISK) ↗</a>
+        <a class="btn-ghost full" id="ck-mailto" href="mailto:cezzv0816@gmail.com" data-i18n="ck_mailto">一键打开邮件发送凭证 →</a>
       </div>
     </div>
 
@@ -513,11 +519,11 @@
 <footer class="site-footer">
   <div class="footer-inner">
     <p data-i18n-html="disclaimer"><strong>免责声明：</strong>本软件仅用于本地交易前风控参数校验、行情可视化与只读运维观测，不构成任何投资、财务或交易建议，亦不保证任何策略盈利。所有实盘操作均由用户自有账户与自有代码独立执行，风险自担。</p>
-    <p data-i18n-html="official_notice"><strong>官方唯一声明：</strong>本项目官方唯一地址为 <code>github.com/cezzv0816-max/atlas-risk-cockpit</code>、<code>pypi.org/project/atlas-risk-guard</code> 与 <code>cezzv0816-max.github.io/atlas-risk-cockpit</code>，与任何第三方喊单或代操网站无关。</p>
+    <p data-i18n-html="official_notice"><strong>官方唯一声明：</strong>本项目官方唯一地址为 <code>github.com/cezzv0816-max/atlas-risk-cockpit</code>、<code>pypi.org/project/atlas-risk-guard</code>、<code>cezzv0816-max.github.io/atlas-risk-cockpit</code> 与唯一官方 Telegram <code>t.me/AtlasRISK</code>（绝不主动私聊，绝不索要 API Secret 或助记词），与任何第三方喊单或代操网站无关。</p>
     <small translate="no">© 2026 Atlas Risk Cockpit · Self-Hosted Pre-Trade Risk Gate &amp; Market Intelligence</small>
   </div>
 </footer>
 
-<script src="./landing/landing.js?v=5.1.3" defer></script>
+<script src="./landing/landing.js?v=5.1.4" defer></script>
 </body>
 </html>

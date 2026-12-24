@@ -22,7 +22,9 @@
   &nbsp;·&nbsp;
   <a href="https://pypi.org/project/atlas-risk-guard/"><strong>PyPI (<code>pip install atlas-risk-guard</code>)</strong></a>
   &nbsp;·&nbsp;
-  <a href="#4-shadow-audit-report-observability-prometheus--grafana--quick-start"><strong>3-Minute Quick Start / 快速部署</strong></a>
+  <a href="https://t.me/AtlasRISK"><strong>Telegram (<code>@AtlasRISK</code>)</strong></a>
+  &nbsp;·&nbsp;
+  <a href="#4-shadow-audit-report-observability-prometheus--grafana--quick-start"><strong>Quick Start / 快速部署</strong></a>
 </p>
 
 > **What it does**: Runs 100% locally on `127.0.0.1:8899` (zero cloud custody, zero `pip` runtime deps, never touches exchange order keys) to check every order before execution against **8 safety rules** (`shadow` dry-run or `enforce` hard block, one-click holiday **`entry_pause`** switch, pre-session read-only **`Pre-Flight Canary`** probe, scoped `params_by` overrides, Freqtrade `AtlasGuardMixin`, `@atlas_guard`, SHA-256 tamper-evident audit logs + `atlas-audit-report`, Prometheus `/metrics` + Grafana) paired with a **V5.1 Multi-Asset Risk Console** (31-contract derivatives pulse, news catalyst VETO, and pure-`%` review).  
@@ -209,5 +211,6 @@ atlas-preflight-canary --data-dir data                                    # read
 ## Security, Supply-Chain Provenance & Disclaimer
 
 - **Verifiable Supply Chain**: Published exclusively from GitHub Actions via **OIDC Trusted Publishing** with **PEP 740 cryptographic provenance attestations** (verifiable on PyPI's *Verified details* panel), zero third-party runtime dependencies (`dependencies = []`), and pure Python stdlib source auditable in minutes.
+- **Official Support**: Telegram [`@AtlasRISK`](https://t.me/AtlasRISK) (only official Telegram handle — never DMs first and never asks for exchange API secrets or seed phrases).
 - Read [`SECURITY.md`](https://github.com/cezzv0816-max/atlas-risk-cockpit/blob/main/SECURITY.md) for loopback-only binding rules, fail-closed config/transport semantics, and audit hash-chain verification.
 - This software is provided strictly for **local pre-trade risk validation and read-only operational visualization**. It does not constitute financial advice and makes no profitability guarantees. Licensed under the [MIT License](https://github.com/cezzv0816-max/atlas-risk-cockpit/blob/main/LICENSE).
