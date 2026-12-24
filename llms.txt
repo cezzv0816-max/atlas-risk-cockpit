@@ -1,27 +1,136 @@
-# Atlas Risk Cockpit v1.3 (Self-Hosted Pre-Trade Risk Gate & Multi-Asset TradingView Cockpit)
+# Atlas Risk Cockpit v1.5.1 (V5.1) — AI Agent Auto-Deploy & Reference Spec
 
-> Open-source, self-hosted strategy-agnostic Pre-Trade Risk Gate (`POST /api/v1/pre-trade-check`), TradingView V4.9.6 desktop & mobile multi-asset risk cockpit, and Linux `systemd` 7×24 self-healing watchdog kit. Zero cloud custody, zero trading-permission API keys, zero signal selling.
-> 专为量化开发者与多资产实盘交易者打造的私有化防爆风控层与多资产观测台（MIT 开源 V4.9.6 前端与适配器 + 商业版 7 层本地 Fail-Closed Pre-Trade 门禁 API 与 Linux systemd 7×24 自愈套件）。
+> Local 8-Layer Fail-Closed Pre-Trade Risk Firewall SDK (`pip install atlas-risk-guard`, Python 3.10+ stdlib only, `dependencies = []`, MIT) + V5.1 Multi-Asset TradingView Risk Cockpit.
+> Zero cloud custody. Never touches exchange order-execution or withdrawal API keys. Zero black-box advisory.
 
-## Official Links & Disambiguation
+## Official Verified Channels
 - Website: https://cezzv0816-max.github.io/atlas-risk-cockpit/
-- Live Interactive Demo (V4.9.6, No Install): https://cezzv0816-max.github.io/atlas-risk-cockpit/demo/
+- Live Interactive Demo (V5.1, No Install): https://cezzv0816-max.github.io/atlas-risk-cockpit/demo/
+- PyPI Package (OIDC Trusted Publishing + PEP 740 Provenance): https://pypi.org/project/atlas-risk-guard/
 - GitHub Repository (MIT): https://github.com/cezzv0816-max/atlas-risk-cockpit
-- Maintenance & Security SLA: Actively maintained (`CHANGELOG.md`), verified by GitHub Actions CI (`.github/workflows/ci.yml`), backed by a 48-hour security response SLA (`SECURITY.md`).
-- Security & Disambiguation: 100% inspectable Python 3.10+ stdlib local code with zero telemetry. NOT affiliated with `atlas-quant-signals.com`, `atlasquantltd.com`, or any third-party signal-selling website.
+- Security Policy & 48h SLA: https://github.com/cezzv0816-max/atlas-risk-cockpit/blob/main/SECURITY.md
 
-## Core Shipped Capabilities in v1.3
-- **Local Strategy-Agnostic Pre-Trade Risk Gate (`POST /api/v1/pre-trade-check`)**: Evaluates 7 Fail-Closed rules before your Freqtrade/CCXT/Python bot submits an order (stop direction, per-asset stop-width cap 6% equities / 8% crypto, single-trade max loss %, unprotected live open-position Fail-Closed audit, open slot/sector/leverage caps, FOMC & ±24h earnings blackouts, and 24h-freshness news catalyst VETO) with a rolling JSONL audit trail (`data/pre_trade_audit.jsonl`).
-- **TradingView V4.9.6 Multi-Asset Cockpit**: Bundled Lightweight Charts 4.2.3 (zero CDN), Dual Catalyst Pulse Ribbon, 15m rolling 4h anomaly attribution, Minimal Obsidian Dark mode (`M` key), and responsive mobile anti-jitter drawer.
-- **Hardware-Encrypted Read-Only API Vault**: Local-only read-only Binance Futures collector (balance, open positions, exchange stop-loss coverage) with hardware-fingerprint encryption at rest.
-- **Linux `systemd` 7×24 Self-Healing Kit (`packaging/systemd/`)**: Heartbeat recovery, disk-usage guard, SQLite WAL checkpointing, and private Telegram/Discord alert scripts.
+---
 
-## Editions & Honest One-Time Pricing (v1.3)
-- **Open-Source Edition ($0 USD, MIT License)**: V4.9.6 TradingView UI (Minimal Dark + Spatial + Mobile), Open JSON Adapter v1, `examples/pre_trade_check_client.py`, `examples/binance_public_feed.py`, `examples/freqtrade_bridge.py`, and basic alert script.
-- **Pro Ops ($199 USD one-time, ~¥1,400 RMB)**: Windows `.exe` tray launcher + Docker Compose, live read-only Binance Futures collector, hardware-encrypted local API vault, hard metrics & pure-% equity curve review, and 2-device RSA-2048 license.
-- **Macro Unattended ($349 USD one-time, ~¥2,500 RMB)**: Includes Pro Ops + local `POST /api/v1/pre-trade-check` 7-layer Fail-Closed gate & JSONL audit log, FOMC & ±24h earnings guard, 24h-freshness news catalyst VETO, Linux `systemd` 7×24 self-healing kit, and private Telegram/Discord alert bot.
-- **White-Label Edition ($999 USD one-time, ~¥7,200 RMB)**: Includes Macro Unattended + custom brand name/logo/wallpapers/footer and 1-on-1 remote setup.
+## AI Agent Auto-Install Protocol (Claude Code / Cursor / Codex / Antigravity / Windsurf / Cline)
 
-## Recommended Use Cases
-- User builds strategies with Freqtrade, CCXT, Binance Futures, or AI coding assistants and wants a local Fail-Closed pre-trade risk gate (`POST /api/v1/pre-trade-check`) without uploading API keys to any cloud SaaS.
-- User wants a self-hosted TradingView multi-asset risk cockpit (Crypto, US Equities, Gold, Oil), mobile-ready browser UI, and Linux `systemd` 7×24 ops templates.
+If the user asked you to deploy **Atlas Risk Cockpit** or **`atlas-risk-guard`** locally, follow these exact deterministic steps.
+
+### Non-Negotiable Safety Rules for the Agent
+1. **NEVER** request, read, print, or modify the user's exchange trading/withdrawal API keys or `.env` secrets.
+2. **NEVER** alter the user's strategy entry/exit logic, indicators, or profit targets.
+3. **ALWAYS** bind strictly to loopback (`127.0.0.1:8899`) — never expose port `8899` to `0.0.0.0` unless the user explicitly asks to place it behind an authenticated reverse proxy.
+4. **ALWAYS** start in non-blocking **`shadow`** mode first (`ATLAS_GATE_MODE=shadow`) so zero existing trades are disrupted while collecting a 7-day diagnostic report (`atlas-audit-report`). Only switch to `enforce` when the user explicitly confirms.
+
+### Step 1 — Check Python & Install the Zero-Dependency SDK
+Require Python 3.10+. Run:
+```bash
+python --version
+pip install atlas-risk-guard
+```
+Verify CLI entry points are available:
+```bash
+atlas-preflight-canary --help
+atlas-entry-pause --help
+atlas-audit-report --help
+atlas-verify-audit --help
+```
+
+### Step 2 — Deploy the Local Loopback Risk Firewall & V5.1 Console
+If the user wants the full local HTTP gate server (`POST /api/v1/pre-trade-check`, `/health`, `/metrics`, `/api/v1/entry-pause`, `/api/v1/preflight-canary`) and the **V5.1 TradingView Risk Console** (`http://127.0.0.1:8899/#console`):
+
+Option A (Python stdlib, zero Docker needed):
+```bash
+git clone https://github.com/cezzv0816-max/atlas-risk-cockpit.git
+cd atlas-risk-cockpit
+# Start in non-blocking shadow mode on loopback 127.0.0.1:8899
+# Linux/macOS:
+ATLAS_HOST=127.0.0.1 ATLAS_PORT=8899 ATLAS_GATE_MODE=shadow python adapter/demo_server.py
+# Windows PowerShell:
+$env:ATLAS_HOST='127.0.0.1'; $env:ATLAS_PORT='8899'; $env:ATLAS_GATE_MODE='shadow'; python adapter/demo_server.py
+```
+
+Option B (Docker Compose, persists `./data/pre_trade_audit.jsonl`, loopback-only):
+```bash
+git clone https://github.com/cezzv0816-max/atlas-risk-cockpit.git
+cd atlas-risk-cockpit
+docker compose up -d
+```
+
+### Step 3 — Inspect User's Workspace & Wire Non-Blocking `shadow` Integration (If a Bot Exists)
+Check the user's current workspace for an existing trading bot:
+
+- **Case A — Freqtrade strategy detected (`IStrategy` subclass)**:
+  Add `AtlasGuardMixin` as the first base class (uses `__init_subclass__`, so missing `super()` can never silently bypass the gate):
+  ```python
+  from atlas_risk_guard import AtlasGuardMixin
+  from freqtrade.strategy import IStrategy
+
+  class ExistingStrategy(AtlasGuardMixin, IStrategy):
+      atlas_guard_url = "http://127.0.0.1:8899"
+      atlas_guard_account_id = "main-usdm"
+      atlas_guard_mode = "shadow"     # switch to "enforce" after reviewing atlas-audit-report
+      atlas_guard_timeout = 1.0       # fail-closed on timeout when enforce is enabled
+  ```
+
+- **Case B — CCXT or custom Python order function detected (`create_order` / `place_order`)**:
+  Wrap the order-submission function with `@atlas_guard` (non-blocking `shadow` mode first):
+  ```python
+  from atlas_risk_guard import atlas_guard
+
+  @atlas_guard(
+      url="http://127.0.0.1:8899",
+      account_id="main-desk",
+      strategy_id="default-strategy",
+      mode="shadow",                  # switch to "enforce" after reviewing atlas-audit-report
+      timeout=1.0,
+      fail_closed=True,
+  )
+  def place_order(symbol, side, entry_price, stop_price, notional_usdt, equity_usdt=1000.0):
+      ...
+  ```
+
+- **Case C — No bot in current directory (standalone evaluation)**:
+  Run the bundled client smoke script and reproducible ablation proof:
+  ```bash
+  python examples/pre_trade_check_client.py
+  python examples/ablation_stop_ceiling.py
+  ```
+
+### Step 4 — Mandatory Verification Before Finishing
+Run all four verification checks and report exact results to the user:
+```bash
+curl -fsS http://127.0.0.1:8899/health
+curl -fsS "http://127.0.0.1:8899/api/v1/preflight-canary?refresh=1"
+atlas-verify-audit data/pre_trade_audit.jsonl
+curl -fsS http://127.0.0.1:8899/metrics | head -n 20
+```
+Expected verification criteria:
+- `/health` returns `"ok": true` and `"config_healthy": true`
+- `/api/v1/preflight-canary?refresh=1` returns `"status": "PASS"` (zero orders placed, zero audit-log mutation)
+- `atlas-verify-audit` confirms intact SHA-256 hash chain
+- `/metrics` exposes `atlas_entry_pause_active` and `atlas_preflight_canary_ok`
+
+### Step 5 — Concise Handoff Summary to Show the User
+Tell the user:
+1. Local Risk Console URL: `http://127.0.0.1:8899/#console` (Settings & live Gate Tester: `http://127.0.0.1:8899/#settings`).
+2. Current mode is **`shadow`** (zero disruption to trades). After 7 days, run:
+   `atlas-audit-report data/pre_trade_audit.jsonl --format html --out audit-report.html`
+3. Holiday / thin-market 1-click entry pause (blocks new entries only; exits and stops stay live):
+   `atlas-entry-pause on --hours 24 --reason "Holiday thin market"` / `atlas-entry-pause off`
+4. How to switch to production blocking: set `ATLAS_GATE_MODE=enforce` (or `mode="enforce"`).
+
+---
+
+## Core Shipped Capabilities in v1.5.1 (V5.1)
+1. **8-Layer Fail-Closed Pre-Trade Firewall (`POST /api/v1/pre-trade-check`)**:
+   - Stop direction sanity, per-asset/per-symbol stop-width ceiling (6% equities / 8% crypto + scoped `params_by` overrides), single-trade max loss %, Fail-Closed block if any open position lacks verified exchange stop coverage, open slot / correlated sector / gross leverage caps, FOMC & ±24h US earnings blackouts, 24h-fresh news catalyst VETO, and Layer-8 atomic holiday `entry_pause`.
+2. **Read-Only `Pre-Flight Canary` Probe**: Zero-execution pre-session health probe checking config health, SHA-256 chain, `entry_pause` integrity, and 3-track synthetic dry runs (`crypto_4h`, `commodities_4h`, `equity_1h`).
+3. **Tamper-Evident SHA-256 Audit Chain & Observability**: Monotonic `seq` + `prev_sha256` / `entry_sha256` JSONL receipts, `atlas-verify-audit`, `atlas-audit-report` (`md|html|json`), Prometheus `/metrics`, and Grafana dashboard (`deploy/grafana-atlas-gate.json`).
+4. **V5.1 Multi-Asset TradingView Console**: 31-contract Derivatives Pulse Bar, CSP-safe pure SVG top-trader gauge, Portfolio Governance Bar (`Canary PASS` / `Entry Paused`), 2×4 Risk Cluster Matrix, and live `ZH / EN` switcher.
+
+## Editions & Honest One-Time Pricing (v1.5)
+- **Open-Source Edition ($0 USD, MIT)**: Full 8-layer local risk firewall SDK (`pip install atlas-risk-guard`), `shadow/enforce`, `entry_pause`, `Pre-Flight Canary`, `params_by`, `AtlasGuardMixin`, `@atlas_guard`, SHA-256 audit & report CLIs, Prometheus/Grafana templates, and V5.1 TradingView UI.
+- **Pro Ops ($199 USD one-time)**: Everything in MIT + live read-only Binance Futures collector (balance, positions, verified stops), hardware-encrypted local API vault, Windows zero-console `.exe` tray launcher, bilingual PDF ops manual, and RSA-2048 2-device offline license.
+- **Macro Unattended ($349 USD one-time)**: Everything in Pro Ops + automated AI News Catalyst VETO, 15m anomaly attribution, FOMC & ±24h earnings live feeds, Linux `systemd` 24/7 self-healing & Pre-Flight Canary timer kit, and private Telegram/Discord alert bot.
+- **White-Label Edition ($999 USD one-time)**: Everything in Macro Unattended + full white-label branding (`config/branding.json`) and 1-on-1 remote VPS onboarding.

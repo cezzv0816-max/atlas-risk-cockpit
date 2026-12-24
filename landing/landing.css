@@ -718,6 +718,58 @@ main { max-width: 1320px; margin: 0 auto; padding: 0 28px 96px; }
 .ck-actions { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
 .ck-toast { min-height: 18px; margin-top: 8px; font-size: 12px; color: var(--teal); text-align: center; }
 
+/* AI Agent 1-Prompt Local Deploy Bar */
+.ai-prompt-bar {
+  margin: 0 0 22px;
+  padding: 13px 16px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, rgba(14, 22, 34, 0.92), rgba(10, 15, 24, 0.96));
+  border: 1px solid rgba(108, 224, 194, 0.30);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.32);
+}
+
+.aip-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  margin-bottom: 9px; flex-wrap: wrap;
+}
+
+.aip-title-wrap { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+.aip-badge {
+  font-family: var(--mono); font-size: 11px; font-weight: 700; letter-spacing: 0.4px;
+  color: var(--teal); padding: 2px 8px; border-radius: 4px;
+  background: rgba(108, 224, 194, 0.12); border: 1px solid rgba(108, 224, 194, 0.35);
+}
+
+.aip-tools { font-size: 12.6px; color: var(--muted); }
+.aip-actions { display: flex; align-items: center; gap: 10px; }
+
+.aip-spec-link {
+  font-family: var(--mono); font-size: 11.8px; color: var(--ice);
+  text-decoration: none; opacity: 0.88;
+}
+.aip-spec-link:hover { opacity: 1; text-decoration: underline; }
+
+.aip-copy-btn {
+  padding: 6px 13px; border-radius: 6px; cursor: pointer;
+  border: 1px solid rgba(230, 201, 137, 0.48);
+  background: rgba(230, 201, 137, 0.14); color: var(--gold);
+  font-size: 12.2px; font-weight: 700;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+.aip-copy-btn:hover { background: rgba(230, 201, 137, 0.24); }
+.aip-copy-btn.copied {
+  border-color: rgba(108, 224, 194, 0.55);
+  background: rgba(108, 224, 194, 0.18); color: var(--teal);
+}
+
+.aip-cmd {
+  padding: 10px 13px; border-radius: 7px;
+  background: rgba(4, 7, 13, 0.78); border: 1px solid var(--line);
+  font-family: var(--mono); font-size: 12.3px; line-height: 1.58;
+  color: #e6eef9; user-select: all; word-break: break-word;
+}
+
 /* Footer */
 .site-footer {
   border-top: 1px solid var(--line); padding: 28px 28px;
@@ -742,6 +794,8 @@ main { max-width: 1320px; margin: 0 auto; padding: 0 28px 96px; }
   .proof-strip, .faq-grid, .ck-tabs { grid-template-columns: 1fr; }
   .hero-section { padding-top: 26px; }
   .nav-inner, main { padding-left: 16px; padding-right: 16px; }
+  .aip-head { align-items: flex-start; }
+  .aip-actions { width: 100%; justify-content: space-between; }
 }
 
 @media (max-width: 640px) {

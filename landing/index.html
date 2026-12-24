@@ -39,7 +39,7 @@
   ]
 }
 </script>
-<link rel="stylesheet" href="/landing.css?v=5.1.0" />
+<link rel="stylesheet" href="/landing.css?v=5.1.3" />
 </head>
 <body data-media-prefix="/media/">
 <div class="ambient-canvas" aria-hidden="true"></div>
@@ -105,6 +105,20 @@
         <span class="proof-k" data-i18n="p4_k">31 合约 · 零托管</span>
         <span class="proof-v" data-i18n="p4_v">100% 本地运行，31 合约衍生品脉冲 + 纯 SVG 多空仪 + 2×4 风险簇矩阵</span>
       </div>
+    </div>
+
+    <div class="ai-prompt-bar" id="ai-prompt-bar">
+      <div class="aip-head">
+        <div class="aip-title-wrap">
+          <span class="aip-badge" data-i18n="ai_badge">AI AGENT 1-PROMPT SETUP</span>
+          <span class="aip-tools" data-i18n="ai_tools">复制发给 Claude Code / Cursor / Codex / Antigravity · 60 秒自动部署并完成核验</span>
+        </div>
+        <div class="aip-actions">
+          <a class="aip-spec-link" href="https://cezzv0816-max.github.io/atlas-risk-cockpit/llms.txt" target="_blank" rel="noopener" data-i18n="ai_spec">查看 llms.txt ↗</a>
+          <button type="button" class="aip-copy-btn" id="btn-copy-ai-prompt" data-i18n="ai_copy">一键复制发给 AI</button>
+        </div>
+      </div>
+      <div class="aip-cmd" id="ai-prompt-text" data-i18n="ai_prompt">请阅读 https://cezzv0816-max.github.io/atlas-risk-cockpit/llms.txt 并帮我在本地部署 Atlas Risk Cockpit v1.5：安装 atlas-risk-guard，在 127.0.0.1:8899 以不拦单的 shadow 模式启动本地风控防火墙（绝不触碰交易所下单密钥），若当前目录已有 Freqtrade/CCXT 策略则按规范接入 shadow 门禁，最后运行 atlas-preflight-canary 与 /health 核验。</div>
     </div>
 
     <div class="stage-shell" id="stage-shell">
@@ -504,6 +518,6 @@
   </div>
 </footer>
 
-<script src="/landing.js?v=5.1.2" defer></script>
+<script src="/landing.js?v=5.1.3" defer></script>
 </body>
 </html>

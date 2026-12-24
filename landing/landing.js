@@ -225,6 +225,12 @@
       p2_k: 'Pre-Flight Canary', p2_v: '开盘前纯只读三轨自检哨兵 + Shadow 零风险影子试跑与独立诊断报告',
       p3_k: 'SHA-256 + /metrics', p3_v: '每笔校验写入防篡改哈希链 JSONL 审计日志，内置原生 Prometheus 指标',
       p4_k: '31 合约 · 零托管', p4_v: '100% 本地运行，31 合约衍生品脉冲 + 纯 SVG 多空仪 + 2×4 风险簇矩阵',
+      ai_badge: 'AI AGENT 1-PROMPT SETUP',
+      ai_tools: '复制发给 Claude Code / Cursor / Codex / Antigravity · 60 秒自动本地部署并核验',
+      ai_spec: '查看 llms.txt ↗',
+      ai_copy: '一键复制发给 AI',
+      ai_copied: '已复制指令，去粘贴给 AI ✓',
+      ai_prompt: '请阅读 https://cezzv0816-max.github.io/atlas-risk-cockpit/llms.txt 并帮我在本地部署 Atlas Risk Cockpit v1.5：安装 atlas-risk-guard，在 127.0.0.1:8899 以不拦单的 shadow 模式启动本地风控防火墙（绝不触碰交易所下单密钥），若当前目录已有 Freqtrade/CCXT 策略则按规范接入 shadow 门禁，最后运行 atlas-preflight-canary 与 /health 核验。',
       tab_console: '机构极简暗黑', tab_wall: '空间壁纸模式', tab_intel: '情报归因 & 纯比例曲线', tab_gate: 'v1.5 门禁 & 哨兵', tab_portal: '全息空间引导页',
       auto_on: '轮播中', auto_off: '已暂停', zoom_btn: '全屏放大',
       arch_title: '1 行装饰器或 Mixin，给任何量化策略装上本地防爆气囊',
@@ -351,6 +357,12 @@
       p2_k: 'Pre-Flight Canary', p2_v: 'Read-only pre-session 3-track self-check + non-blocking shadow mode & audit reports',
       p3_k: 'SHA-256 + /metrics', p3_v: 'Tamper-evident hash-chained JSONL audit log + native Prometheus exposition',
       p4_k: '31 Pairs · Zero Custody', p4_v: '100% local runtime: Derivatives Pulse Bar, CSP-safe SVG gauge & 2×4 Risk Clusters',
+      ai_badge: 'AI AGENT 1-PROMPT SETUP',
+      ai_tools: 'Paste into Claude Code / Cursor / Codex / Antigravity · local shadow deploy in 60s',
+      ai_spec: 'Inspect llms.txt ↗',
+      ai_copy: 'Copy Prompt for AI',
+      ai_copied: 'Copied! Paste to your AI ✓',
+      ai_prompt: 'Read https://cezzv0816-max.github.io/atlas-risk-cockpit/llms.txt and deploy Atlas Risk Cockpit v1.5 locally for me: install atlas-risk-guard, start the loopback risk firewall on 127.0.0.1:8899 in non-blocking shadow mode (never touch exchange order keys), wire my Freqtrade/CCXT strategy if present, and verify with atlas-preflight-canary and /health.',
       tab_console: 'Obsidian Dark Desk', tab_wall: 'Spatial Wallpaper', tab_intel: 'Attribution & % Curve', tab_gate: 'v1.5 Gate & Canary', tab_portal: 'Spatial Portal',
       auto_on: 'Playing', auto_off: 'Paused', zoom_btn: 'Full Screen',
       arch_title: 'One Mixin or Decorator. Add a Local Fail-Closed Airbag to Any Strategy.',
@@ -754,6 +766,21 @@
   document.querySelectorAll('.lang-btn').forEach(function (b) {
     b.addEventListener('click', function () { applyLang(b.getAttribute('data-lang')); });
   });
+
+  var copyAiBtn = document.getElementById('btn-copy-ai-prompt');
+  if (copyAiBtn) {
+    copyAiBtn.addEventListener('click', function () {
+      var promptEl = document.getElementById('ai-prompt-text');
+      var txt = (promptEl ? promptEl.textContent : '').trim();
+      if (txt && navigator.clipboard) navigator.clipboard.writeText(txt);
+      copyAiBtn.classList.add('copied');
+      copyAiBtn.textContent = (DICT[curLang] || DICT.zh).ai_copied;
+      setTimeout(function () {
+        copyAiBtn.classList.remove('copied');
+        copyAiBtn.textContent = (DICT[curLang] || DICT.zh).ai_copy;
+      }, 2200);
+    });
+  }
 
   var copyCodeBtn = document.getElementById('btn-copy-code');
   if (copyCodeBtn) {

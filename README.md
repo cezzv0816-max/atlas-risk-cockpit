@@ -34,6 +34,21 @@
 
 ---
 
+## 🤖 Let Your AI Agent Deploy It Locally (1-Prompt Setup)
+
+Using **Claude Code, Cursor, Codex, Antigravity, Windsurf, or Cline**? Copy this single prompt into your AI coding agent — it follows our verifiable [`llms.txt`](https://cezzv0816-max.github.io/atlas-risk-cockpit/llms.txt) protocol (loopback-only `127.0.0.1:8899`, never touches exchange order keys, starts safely in non-blocking `shadow` mode, and runs `atlas-preflight-canary` verification):
+
+```text
+Read https://cezzv0816-max.github.io/atlas-risk-cockpit/llms.txt and deploy Atlas Risk Cockpit v1.5 locally for me: install atlas-risk-guard, start the loopback risk firewall on 127.0.0.1:8899 in non-blocking shadow mode (never touch exchange order keys), wire my Freqtrade/CCXT strategy if present, and verify with atlas-preflight-canary and /health.
+```
+
+> **中文一行部署指令（直接复制发给你的 AI 编程助手）**：
+> ```text
+> 请阅读 https://cezzv0816-max.github.io/atlas-risk-cockpit/llms.txt 并帮我在本地部署 Atlas Risk Cockpit v1.5：安装 atlas-risk-guard，在 127.0.0.1:8899 以不拦单的 shadow 模式启动本地风控防火墙（绝不触碰交易所下单密钥），若当前目录已有 Freqtrade/CCXT 策略则按规范接入 shadow 门禁，最后运行 atlas-preflight-canary 与 /health 核验。
+> ```
+
+---
+
 ## 1. Drop-In Integration: `pip install`, Freqtrade Mixin, or `@atlas_guard`
 
 Install the zero-dependency SDK directly from PyPI (published exclusively via GitHub Actions OIDC Trusted Publishing with PEP 740 provenance attestations; `dependencies = []`, pure Python stdlib source):
