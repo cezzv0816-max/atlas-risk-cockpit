@@ -187,6 +187,15 @@ Try every view zero-install in your browser at [`/demo/`](https://cezzv0816-max.
   - **Fullscreen Console WebView (`ConsoleActivity`) + Hardware Keystore Auth**: Native photo/MP4 wallpaper picker (`onShowFileChooser`) and Android Keystore AES-GCM storage for optional Basic Auth credentials.
 - **Cross-Platform Mobile PWA (`web/manifest.json` / `demo/manifest.json`)**: Add to Home Screen directly from iOS Safari or Android Chrome for standalone fullscreen mobile monitoring.
 
+<table>
+  <tr>
+    <td width="33%" align="center"><img src="https://raw.githubusercontent.com/cezzv0816-max/atlas-risk-cockpit/main/web/media/preview-mobile-widget.jpg" alt="Android Home-Screen Glass HUD Widget" /><br /><sub><b>Home-Screen Glass HUD Widget</b> — 15/15 health ring, 24h stability sparkline, Top 3 triggers &amp; calendar</sub></td>
+    <td width="33%" align="center"><img src="https://raw.githubusercontent.com/cezzv0816-max/atlas-risk-cockpit/main/web/media/preview-mobile-hub.jpg" alt="Android Obsidian Control Hub" /><br /><sub><b>Obsidian Control Hub</b> — live 2×2 host/risk telemetry, catalyst VETO, 15m anomaly feed &amp; quick tools</sub></td>
+    <td width="33%" align="center"><img src="https://raw.githubusercontent.com/cezzv0816-max/atlas-risk-cockpit/main/web/media/preview-mobile-radar.jpg" alt="Android 31-Contract Crowding Radar Sheet" /><br /><sub><b>31-Contract Crowding Radar</b> — native bottom sheet with long/short crowding &amp; funding filters</sub></td>
+  </tr>
+</table>
+<p align="center"><sub><i>Unretouched real-device Android v1.5.3 screenshots from a live micro-validation sub-account (zero cherry-picked PnL).</i></sub></p>
+
 ### Repository Map & Tests
 - [`atlas_risk_guard/`](https://github.com/cezzv0816-max/atlas-risk-cockpit/tree/main/atlas_risk_guard) — Core zero-dep `PreTradeRiskGate` (`params_by`), `entry_pause`, `preflight_canary`, `AtlasGuardClient`, `AtlasGuardMixin`, `@atlas_guard`, Prometheus `/metrics`, SHA-256 verifier, `audit_report`, and PEP 561 `py.typed`.
 - [`adapter/demo_server.py`](https://github.com/cezzv0816-max/atlas-risk-cockpit/blob/main/adapter/demo_server.py) — Local stdlib HTTP server hosting the risk gate API, custom watchlist/wallpaper settings, and V5.2 console UI (`127.0.0.1:8899`).

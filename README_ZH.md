@@ -160,6 +160,15 @@ python examples/ablation_stop_ceiling.py
   - **全屏控制台 WebView（`ConsoleActivity`）+ Keystore 硬件加密认证**：支持系统相册 / MP4 壁纸选择器与 Android Keystore AES-GCM 认证存储。
 - **跨平台移动端 PWA**：iOS Safari / Android Chrome 打开在线 Demo 或本地面板均可直接「添加到主屏幕」获得全屏 App 体验。
 
+<table>
+  <tr>
+    <td width="33%" align="center"><img src="https://raw.githubusercontent.com/cezzv0816-max/atlas-risk-cockpit/main/web/media/preview-mobile-widget.jpg" alt="安卓桌面半透明玻璃 HUD 小组件" /><br /><sub><b>桌面半透明玻璃 HUD 小组件</b> — 15/15 健康环形图、24h 自愈曲线、Top 3 能量条与日程</sub></td>
+    <td width="33%" align="center"><img src="https://raw.githubusercontent.com/cezzv0816-max/atlas-risk-cockpit/main/web/media/preview-mobile-hub.jpg" alt="安卓 Obsidian 主控中心" /><br /><sub><b>Obsidian 主控中心</b> — 2×2 主机与风控遥测、新闻 VETO、15m 异动归因与快捷工具</sub></td>
+    <td width="33%" align="center"><img src="https://raw.githubusercontent.com/cezzv0816-max/atlas-risk-cockpit/main/web/media/preview-mobile-radar.jpg" alt="安卓 31 合约态势与衍生品拥挤雷达" /><br /><sub><b>31 合约衍生品拥挤雷达</b> — 原生底部抽屉、多空极挤进度条与费率/队列筛选</sub></td>
+  </tr>
+</table>
+<p align="center"><sub><i>以上为 Android v1.5.3 在小额验证子账户上的真机无 P 实拍图（拒绝伪造高额收益截图）。</i></sub></p>
+
 ### 观测与仓库结构
 - **Prometheus & Grafana**：原生暴露 `/health` 与 `/metrics`，内置 Grafana 看板 [`deploy/grafana-atlas-gate.json`](https://github.com/cezzv0816-max/atlas-risk-cockpit/blob/main/deploy/grafana-atlas-gate.json) 与告警规则 [`deploy/prometheus-atlas-gate.yml`](https://github.com/cezzv0816-max/atlas-risk-cockpit/blob/main/deploy/prometheus-atlas-gate.yml)。
 - **核心目录**：[`atlas_risk_guard/`](https://github.com/cezzv0816-max/atlas-risk-cockpit/tree/main/atlas_risk_guard)（零依赖 SDK 与 4 个 CLI）、[`adapter/demo_server.py`](https://github.com/cezzv0816-max/atlas-risk-cockpit/blob/main/adapter/demo_server.py)（本地网关服务端）、[`web/`](https://github.com/cezzv0816-max/atlas-risk-cockpit/tree/main/web) & [`demo/`](https://github.com/cezzv0816-max/atlas-risk-cockpit/tree/main/demo)（V5.2 前端与在线 Demo）、[`mobile-android/`](https://github.com/cezzv0816-max/atlas-risk-cockpit/tree/main/mobile-android)（原生 Android 客户端）、[`verify/`](https://github.com/cezzv0816-max/atlas-risk-cockpit/tree/main/verify)（90 天验证账本）、[`tests/`](https://github.com/cezzv0816-max/atlas-risk-cockpit/tree/main/tests)（Python `3.10–3.13` Linux + Windows CI 测试矩阵）。

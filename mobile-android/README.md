@@ -2,6 +2,14 @@
 
 Zero-dependency native Android client (`io.atlasrisk.cockpit`, Android 8.0–15 / API 26–34) for **Atlas Risk Cockpit** — works out-of-the-box with the public V5.2 Live Demo and connects seamlessly to any self-hosted commercial server (LAN, Tailscale, or HTTPS VPS).
 
+<table>
+  <tr>
+    <td width="33%" align="center"><img src="../web/media/preview-mobile-widget.jpg" alt="Home-Screen Glass HUD Widget" /><br /><sub><b>Glass HUD Widget</b></sub></td>
+    <td width="33%" align="center"><img src="../web/media/preview-mobile-hub.jpg" alt="Obsidian Control Hub" /><br /><sub><b>Obsidian Control Hub</b></sub></td>
+    <td width="33%" align="center"><img src="../web/media/preview-mobile-radar.jpg" alt="31-Contract Crowding Radar" /><br /><sub><b>31-Contract Radar Sheet</b></sub></td>
+  </tr>
+</table>
+
 ## What's Included in `v1.5.3`
 - **Obsidian Control Hub (`MainActivity`)**:
   - Live 2×2 telemetry grid (Account / Positions / Host Load / Catalyst VETO) with clickable detail sheets;
