@@ -5,7 +5,7 @@
 
   var bodyEl = document.body;
   var MEDIA_PREFIX = (bodyEl && bodyEl.getAttribute('data-media-prefix')) || '/media/';
-  var ASSET_VER = '?v=5.1.1';
+  var ASSET_VER = '?v=5.2.0';
   var CREEM_LINKS = { pro: '', macro: '', whitelabel: '' };
   var TG_BASE = 'https://t.me/AtlasRISK';
   function tgLink(msg) {
@@ -22,33 +22,38 @@
   var SHOTS = {
     console: {
       file: 'preview-console.png',
+      fileEn: 'preview-console-en.png',
       lblZh: '机构极简暗黑控制页', lblEn: 'Obsidian Institutional Desk',
       zh: '31 合约衍生品脉冲条、TradingView 4.2.3 K 线、CSP 纯 SVG 大户多空仪、组合治理栏与 2×4 风险簇矩阵，按 M 键秒切壁纸。',
       en: '31-contract Derivatives Pulse Bar, bundled TradingView 4.2.3 chart, CSP-safe SVG top-trader gauge, Portfolio Governance & 2×4 Risk Clusters.'
     },
     wallpaper: {
       file: 'preview-console-wallpaper.png',
+      fileEn: 'preview-console-wallpaper-en.png',
       lblZh: '空间壁纸模式', lblEn: 'Spatial Wallpaper Mode',
-      zh: '高对比度低饱和深海磨砂玻璃，零代码替换为任意个人图片或 MP4 视频循环背景。',
-      en: 'High-contrast translucent slate glass over ambient motion wallpaper — swap in any image or MP4 loop with zero code.'
+      zh: '高对比度低饱和深海磨砂玻璃，引导页与控制台均支持零代码更换预置或上传本地图片 / MP4 动态视频。',
+      en: 'High-contrast translucent slate glass over ambient motion wallpaper — swap presets or upload local images / MP4 loops for both Portal & Console.'
     },
     intel: {
       file: 'preview-intel.png',
+      fileEn: 'preview-intel-en.png',
       lblZh: '情报归因 & 纯比例复盘', lblEn: 'AI Attribution & % Curve',
       zh: '单页下滑直达 AI 异动归因、催化 VETO、决策拦截轨迹、纯比例资金曲线与主机心跳耗时。',
       en: 'Scroll inline for AI anomaly attribution, active VETO feed, decision trail, pure-% equity curve & loop latency.'
     },
     gate: {
       file: 'preview-gate.png',
+      fileEn: 'preview-gate-en.png',
       lblZh: 'v1.5 门禁压测 & 哨兵', lblEn: 'v1.5 Gate & Canary',
-      zh: '内置节假日一键禁新开（entry_pause）、盘前只读自检哨兵（Pre-Flight Canary）、enforce/shadow 压测器与 SHA-256 审计链校验。',
-      en: 'Built-in holiday entry_pause toggle, read-only Pre-Flight Canary probe, enforce/shadow tester & SHA-256 chain verifier.'
+      zh: '内置节假日一键禁新开（entry_pause）、盘前只读自检哨兵、enforce/shadow 压测器（含白话拦单解读）与 SHA-256 审计链校验。',
+      en: 'Built-in holiday entry_pause toggle, read-only Pre-Flight Canary probe, enforce/shadow tester with plain-English verdicts & SHA-256 chain verifier.'
     },
     portal: {
       file: 'preview-portal.png',
+      fileEn: 'preview-portal-en.png',
       lblZh: '全息空间引导页', lblEn: 'Spatial Portal',
-      zh: '5 维星图节点实时总览 31 合约态势与催化状态，配合底部脉搏 Dock 与 1-5 快捷键一键直达控制页。',
-      en: '5 interactive telemetry nodes with live pulse dock and 1-5 keyboard shortcuts directly into the risk console.'
+      zh: '5 维星图节点实时总览 31 合约态势与催化状态，支持右上角一键更换引导页壁纸，配合底部脉搏 Dock 直达控制页。',
+      en: '5 interactive telemetry nodes with live pulse dock, one-click Portal wallpaper switcher, and 1–5 keyboard shortcuts into the console.'
     }
   };
 
@@ -505,7 +510,8 @@
 
   function shotSrc(key) {
     var s = SHOTS[key] || SHOTS.console;
-    return MEDIA_PREFIX + s.file + ASSET_VER;
+    var fname = (curLang === 'en' && s.fileEn) ? s.fileEn : s.file;
+    return MEDIA_PREFIX + fname + ASSET_VER;
   }
 
   /* --- 5-Screen V5.1 Showcase Stage --- */
@@ -781,6 +787,7 @@
       b.classList.toggle('active', b.getAttribute('data-lang') === curLang);
     });
     renderStage(false);
+    if (lb && lb.classList.contains('open') && lbImg) lbImg.src = shotSrc(curShot);
     renderSdkSnippet();
     renderGateCase();
     renderCreemPane();
