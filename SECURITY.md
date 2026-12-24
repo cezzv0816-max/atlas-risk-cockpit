@@ -4,8 +4,9 @@
 
 | Version | Supported | Security Updates |
 | --- | :---: | --- |
-| `1.4.x` (Active) | ✅ | Actively maintained (48h response SLA) |
-| `1.3.x` | ✅ | Security fixes only |
+| `1.5.x` (Active) | ✅ | Actively maintained (48h response SLA) |
+| `1.4.x` | ✅ | Security fixes only |
+| `< 1.4` | ❌ | End of life — upgrade to `1.5.x` |
 
 ## Security Architecture & Failure Boundaries | 安全架构与失效边界
 

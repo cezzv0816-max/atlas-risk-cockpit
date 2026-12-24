@@ -1,0 +1,9 @@
+# Keep GitHub Linguist language statistics focused on the core Python SDK & server
+# rather than static GitHub Pages bundles, mirrored demo assets, and stylesheets.
+demo/** linguist-generated=true
+landing/** linguist-detectable=false
+verify/** linguist-detectable=false
+web/** linguist-detectable=false
+index.html linguist-detectable=false
+google*.html linguist-detectable=false
+*.css linguist-detectable=false

@@ -1,0 +1,11 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Interactive V5.1 Browser Demo (Zero-Install)
+    url: https://cezzv0816-max.github.io/atlas-risk-cockpit/demo/
+    about: Test all 8 pre-trade risk layers and live 31-contract Binance K-lines in your browser.
+  - name: Ask DeepWiki (AI Architecture Docs & Q&A)
+    url: https://deepwiki.com/cezzv0816-max/atlas-risk-cockpit
+    about: Explore auto-generated architecture diagrams and ask AI questions about the codebase.
+  - name: Security Vulnerability Disclosure
+    url: https://github.com/cezzv0816-max/atlas-risk-cockpit/security/advisories/new
+    about: Privately report security vulnerabilities instead of opening a public issue.

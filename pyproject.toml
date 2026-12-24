@@ -22,13 +22,19 @@ classifiers = [
     "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
     "Topic :: Office/Business :: Financial :: Investment",
+    "Typing :: Typed",
 ]
 dependencies = []
 
 [project.urls]
 Homepage = "https://cezzv0816-max.github.io/atlas-risk-cockpit/"
+"Interactive Demo" = "https://cezzv0816-max.github.io/atlas-risk-cockpit/demo/"
+"Forward Audit Ledger" = "https://cezzv0816-max.github.io/atlas-risk-cockpit/verify/"
+Documentation = "https://deepwiki.com/cezzv0816-max/atlas-risk-cockpit"
 Repository = "https://github.com/cezzv0816-max/atlas-risk-cockpit"
+Changelog = "https://github.com/cezzv0816-max/atlas-risk-cockpit/blob/main/CHANGELOG.md"
 Issues = "https://github.com/cezzv0816-max/atlas-risk-cockpit/issues"
 
 [project.scripts]
@@ -39,3 +45,6 @@ atlas-preflight-canary = "atlas_risk_guard.preflight_canary:main"
 
 [tool.setuptools.packages.find]
 include = ["atlas_risk_guard*"]
+
+[tool.setuptools.package-data]
+atlas_risk_guard = ["py.typed"]

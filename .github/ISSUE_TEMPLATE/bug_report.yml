@@ -1,0 +1,42 @@
+name: Bug Report / False-Positive Block
+description: Report a bug, fail-closed edge case, or shadow-mode false positive
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting an issue! Please redact any API keys or private account balances before submitting.
+  - type: dropdown
+    id: component
+    attributes:
+      label: Affected Component
+      options:
+        - atlas-risk-guard SDK / Mixin / Decorator
+        - Pre-Trade Risk Gate (8-Layer Rules)
+        - Layer-8 entry_pause / Pre-Flight Canary
+        - Audit Hash Chain / HTML Report / Prometheus Metrics
+        - V5.1 Console UI / Browser Demo
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version & Environment
+      placeholder: "e.g. atlas-risk-guard 1.5.1, Python 3.12, Ubuntu 24.04 / Windows 11"
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Describe the expected vs. actual verdict (`ALLOW` / `DENY` / `SHADOW_ALLOW`) or error.
+    validations:
+      required: true
+  - type: textarea
+    id: payload
+    attributes:
+      label: Minimal Reproducible Payload / Receipt JSON (Optional)
+      render: json
+      placeholder: '{"symbol": "NBIS/USDT:USDT", "side": "SHORT", "entry_price": 84.88, "stop_price": 91.86}'

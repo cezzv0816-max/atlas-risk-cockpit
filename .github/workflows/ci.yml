@@ -6,11 +6,63 @@ on:
   pull_request:
     branches: [main]
 
+permissions:
+  contents: read
+
 jobs:
+  python-matrix:
+    name: Python ${{ matrix.python-version }} (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            python-version: "3.10"
+          - os: ubuntu-latest
+            python-version: "3.11"
+          - os: ubuntu-latest
+            python-version: "3.12"
+          - os: ubuntu-latest
+            python-version: "3.13"
+          - os: windows-latest
+            python-version: "3.12"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Python syntax check (stdlib only, zero pip install)
+        shell: python
+        run: |
+          import pathlib, py_compile
+          targets = [pathlib.Path("adapter/demo_server.py")]
+          for folder in ("atlas_risk_guard", "examples", "intel_bot", "tests"):
+              targets.extend(sorted(pathlib.Path(folder).glob("*.py")))
+          for p in targets:
+              py_compile.compile(str(p), doraise=True)
+          print(f"PY_COMPILE_OK ({len(targets)} files)")
+
+      - name: Run unit & HTTP integration tests
+        run: python -m unittest discover -s tests -v
+
+      - name: Run deterministic ablation study & verify SHA-256
+        run: |
+          python examples/ablation_stop_ceiling.py
+          python -c "import json, subprocess; d=json.loads(subprocess.check_output(['python','examples/ablation_stop_ceiling.py','--json'], text=True)); assert d['result_sha256']=='a61cde908e87b4e978053bb05d0f36ae675df57332e45c8e36ad32671e4b356b'; print('ABLATION_HASH_OK')"
+
   verify:
+    name: Full HTTP Smoke & JS Syntax Check
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       - name: Set up Python 3.12
         uses: actions/setup-python@v5
@@ -22,27 +74,9 @@ jobs:
         with:
           node-version: "20"
 
-      - name: Python syntax check (stdlib only, zero pip install)
-        run: |
-          python -m py_compile adapter/demo_server.py
-          for f in atlas_risk_guard/*.py examples/*.py intel_bot/*.py tests/*.py; do
-            if [ -f "$f" ]; then
-              python -m py_compile "$f"
-            fi
-          done
-
-      - name: Run unit & HTTP integration tests
-        run: |
-          python -m unittest discover -s tests -v
-
-      - name: Run deterministic ablation study & verify SHA-256
-        run: |
-          python examples/ablation_stop_ceiling.py
-          python examples/ablation_stop_ceiling.py --json | python -c "import sys, json; d=json.load(sys.stdin); assert d['result_sha256']=='a61cde908e87b4e978053bb05d0f36ae675df57332e45c8e36ad32671e4b356b'; print('ABLATION_HASH_OK')"
-
       - name: JavaScript syntax check
         run: |
-          for f in web/app.js web/i18n-ui.js demo/app.js demo/i18n-ui.js demo/static-fetch-shim.js landing/landing.js; do
+          for f in web/app.js web/i18n-ui.js demo/app.js demo/i18n-ui.js demo/static-fetch-shim.js landing/landing.js verify/verify.js; do
             if [ -f "$f" ]; then
               node --check "$f"
             fi

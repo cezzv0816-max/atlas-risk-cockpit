@@ -1,0 +1,41 @@
+name: Propose a New Risk Rule (Layer 9+) / Adapter
+description: Suggest a new pre-trade guardrail, fail-closed check, or trading framework adapter
+title: "[Rule/Feature]: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Tell us what 3 AM live-trading failure mode this rule or adapter would prevent!
+  - type: dropdown
+    id: category
+    attributes:
+      label: Proposal Type
+      options:
+        - New Pre-Trade Risk Rule (Layer 9+)
+        - New Framework Adapter (CCXT / Hummingbot / Jesse / etc.)
+        - Observability / Audit Report / CLI Enhancement
+        - Console UI / Demo Improvement
+    validations:
+      required: true
+  - type: textarea
+    id: incident
+    attributes:
+      label: Real-World Failure Mode / Problem Statement
+      description: What live execution or operational incident does this prevent?
+    validations:
+      required: true
+  - type: textarea
+    id: rule_spec
+    attributes:
+      label: Proposed Fail-Closed Rule or Interface
+      description: Suggested config key, violation code, and fail-closed behavior if data is missing or stale.
+    validations:
+      required: true
+  - type: checkboxes
+    id: constraints
+    attributes:
+      label: Design Fit
+      options:
+        - label: Can be implemented with Python 3.10+ stdlib only (zero runtime dependencies)
+        - label: Strategy-agnostic (does not embed proprietary alpha/entry signals)
