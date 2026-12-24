@@ -194,7 +194,7 @@ Try every view zero-install in your browser at [`/demo/`](https://cezzv0816-max.
     <td width="33%" align="center" valign="top"><img src="https://raw.githubusercontent.com/cezzv0816-max/atlas-risk-cockpit/main/web/media/preview-mobile-radar.jpg" alt="Android 31-Contract Crowding Radar Sheet" /><br /><sub><b>31-Contract Crowding Radar</b> — native bottom sheet with long/short crowding &amp; funding filters</sub></td>
   </tr>
 </table>
-<p align="center"><sub><i>Unretouched real-device Android v1.5.3 screenshots from a live micro-validation sub-account (zero cherry-picked PnL).</i></sub></p>
+<p align="center"><sub><i>Unretouched real-device Android v1.5.3 screenshots from a live micro-validation sub-account (Chinese mobile UI shown while English mobile localization is planned; zero cherry-picked PnL).</i></sub></p>
 
 ### Repository Map & Tests
 - [`atlas_risk_guard/`](https://github.com/cezzv0816-max/atlas-risk-cockpit/tree/main/atlas_risk_guard) — Core zero-dep `PreTradeRiskGate` (`params_by`), `entry_pause`, `preflight_canary`, `AtlasGuardClient`, `AtlasGuardMixin`, `@atlas_guard`, Prometheus `/metrics`, SHA-256 verifier, `audit_report`, and PEP 561 `py.typed`.

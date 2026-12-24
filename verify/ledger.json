@@ -26,7 +26,7 @@
     },
     {
       "path": "atlas_risk_guard/entry_pause.py",
-      "sha256": "9715ef043f310f956e7bec5fe5923150f368f5c8b7c089f6b24c",
+      "sha256": "9715ef043f310f956e7bec5fe5923150f097016f25f46368f5c8b7c089f6b24c",
       "role_zh": "第 8 层原子化节假日/薄盘禁新开开关（损坏自动拒单）",
       "role_en": "Layer-8 atomic holiday/thin-market entry pause (corrupt state fails closed)"
     },

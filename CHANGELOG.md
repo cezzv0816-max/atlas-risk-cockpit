@@ -2,6 +2,12 @@
 
 All notable changes to **Atlas Risk Cockpit** are documented here.
 
+## [1.5.1.post1] - 2026-12-24
+
+### Changed
+- **PEP 440 Packaging & Docs Refresh (Zero Rule-Logic Change)**: Published `1.5.1.post1` to ship `atlas_risk_guard/py.typed` (PEP 561 typing marker), enriched PyPI project URLs (`Interactive Demo`, `Forward Audit Ledger`, `Documentation`, `Changelog`), Python `3.13` classifier, and the engineer-first English `README.md` + dedicated `README_ZH.md` — keeping all 4 pre-registered frozen ruleset files in `verify/ledger.json` (`gate.py`, `entry_pause.py`, `preflight_canary.py`, `ablation_snapshot_v1.json`) 100% byte-for-byte unchanged.
+- **Supply-Chain & Console Additions**: Added CodeQL SAST, OpenSSF Scorecard, Dependabot, Python `3.10–3.13` Linux + Windows CI matrix, `+ Watch` custom Binance USDT-M Futures watchlist in the V5.2 Console & Demo, and real-device showcase screenshots for the native Android `v1.5.3` client.
+
 ## [1.5.1] - 2026-12-24
 
 ### Changed

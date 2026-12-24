@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "atlas-risk-guard"
-version = "1.5.1"
+version = "1.5.1.post1"
 description = "Strategy-agnostic Fail-Closed local Pre-Trade Risk Gate, Freqtrade Mixin, and @atlas_guard decorator (zero dependencies)"
 readme = "README.md"
 license = {text = "MIT"}

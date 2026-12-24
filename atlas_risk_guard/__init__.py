@@ -23,7 +23,7 @@ from .gate import (
 from .mixin import AtlasGuardMixin, atlas_guard
 from .preflight_canary import CANARY_SCHEMA, run_preflight_canary
 
-__version__ = "1.5.1"
+__version__ = "1.5.1.post1"
 __all__ = [
     "__version__",
     "RULE_VERSION",
