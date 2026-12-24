@@ -17,7 +17,7 @@
 - **Interactive Demo / 免安装在线演示**：[https://cezzv0816-max.github.io/atlas-risk-cockpit/demo/](https://cezzv0816-max.github.io/atlas-risk-cockpit/demo/)
 
 <p align="center">
-  <img src="web/media/risk-moment-demo.gif" alt="Atlas Risk Cockpit v1.4 V5.0 Walkthrough: 31-Contract Neural Arc, News x K-Line Linkage, 31-Pair Pure-SVG Pulse Matrix, Local Fail-Closed Gate, and AI Review" width="100%" />
+  <img src="web/media/risk-moment-demo.webp" alt="Atlas Risk Cockpit v1.4 V5.0 Walkthrough: 31-Contract Neural Arc, News x K-Line Linkage, 31-Pair Pure-SVG Pulse Matrix, Local Fail-Closed Gate, and AI Review" width="100%" />
 </p>
 
 ---
