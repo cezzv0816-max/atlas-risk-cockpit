@@ -15,6 +15,12 @@
 
   var $ = function (id) { return document.getElementById(id); };
   var $$ = function (sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); };
+  var uiEn = function () {
+    var lg = String(document.documentElement.lang || '').toLowerCase();
+    if (lg.indexOf('en') === 0) return true;
+    if (lg.indexOf('zh') === 0) return false;
+    try { return localStorage.getItem('atlas_landing_lang') === 'en'; } catch (e) { return false; }
+  };
   var CLAMP = function (v, a, b) { return Math.max(a, Math.min(b, v)); };
   var esc = function (v) {
     return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) {
@@ -654,15 +660,17 @@
     var st = String(s.ActiveState || 'UNKNOWN');
     var errs = activeAlerts().length;
     var rel = releaseLabel();
-    $('brand-sub').textContent = '全景观测台 · ' + rel + ' · ' + (errs ? errs + ' 活跃告警' : '0 ERROR');
+    var en = uiEn();
+    $('brand-sub').textContent = (en ? 'Risk Console · ' : '全景观测台 · ') + rel + ' · ' + (errs ? (errs + (en ? ' Active Alerts' : ' 活跃告警')) : (en ? '0 ERROR' : '0 告警'));
     var pill = $('top-health-pill'), dot = $('top-health-dot'), txt = $('top-health-txt');
     pill.className = 'status-tag';
     dot.className = 'pulse-dot long';
-    if (errs > 0) { pill.classList.add('coral'); dot.className = 'pulse-dot short'; txt.textContent = errs + ' 活跃告警'; }
-    else if (resolved24h().length) { pill.classList.add('teal'); txt.textContent = '已自愈 · 0 活跃告警'; }
-    else { pill.classList.add('teal'); txt.textContent = 'LIVE · 0 ERROR'; }
+    if (errs > 0) { pill.classList.add('coral'); dot.className = 'pulse-dot short'; txt.textContent = errs + (en ? ' Alerts' : ' 活跃告警'); }
+    else if (resolved24h().length) { pill.classList.add('teal'); txt.textContent = en ? 'Self-Healed · 0 Alerts' : '已自愈 · 0 告警'; }
+    else { pill.classList.add('teal'); txt.textContent = en ? 'LIVE · 0 ERROR' : '实时在线 · 0 告警'; }
     var holding = positions();
-    $('live-clock-sub').textContent = 'MainPID ' + pid + ' · ' + holding.length + ' 持仓 · ' + (engine().stored_unresolved_submission_count || 0) + ' 未决';
+    $('live-clock-sub').textContent = (en ? ('MainPID ' + pid + ' · ' + holding.length + ' Open · ' + (engine().stored_unresolved_submission_count || 0) + ' Pending')
+      : ('主进程 ' + pid + ' · ' + holding.length + ' 持仓 · ' + (engine().stored_unresolved_submission_count || 0) + ' 未决'));
     var clock = $('live-clock');
     clock.title = 'PID ' + pid + ' / NRestarts ' + nr;
     var now = new Date();
@@ -696,7 +704,7 @@
       ['jl-1', '新闻 & 催化', S.status ? (ns.veto ? ('VETO ' + ns.veto + ' · 观察 ' + ns.watch) : (fresh.staleHours >= 6 ? ('源滞后 ' + Math.round(fresh.staleHours) + 'h') : ('观察 ' + ns.watch + ' · PASS'))) : '读取中', topNewsTxt],
       ['jl-2', '运行态 & 4核', S.status ? ('主核 ' + (isNum(hm.owner_cpu_pct) ? Math.round(hm.owner_cpu_pct) + '%' : '—') + ' · 内存 ' + (isNum(hm.mem_used_pct) ? Math.round(hm.mem_used_pct) + '%' : '—')) : '读取中', errs ? (errs + ' 项待处理告警') : '全链路绿灯 · 0 活跃告警'],
       ['jl-3', '财报 & 日程', S.status ? (near ? (near.sym + ' T-' + Math.max(0, daysTo(near.d) || 0) + 'd') : '宏观日程就绪') : '读取中', near ? ('最近窗口 ' + bjTime(near.d)) : '每日 04:45 收盘清算'],
-      ['jl-4', (S.demoBalanceMask || (S.branding && S.branding.demo_mode !== false)) ? 'DEMO ACCOUNT' : ((eq == null ? '—' : '$' + money(eq)) + ' USDT'), S.status ? (pos.length ? (pos.length + ' 笔在仓监控') : '空仓待命') : '读取中', '动态风险平价 · 5 槽独立风控']
+      ['jl-4', (S.demoBalanceMask || (S.branding && S.branding.demo_mode !== false)) ? (uiEn() ? 'DEMO ACCOUNT' : '演示账户') : ((eq == null ? '—' : '$' + money(eq)) + ' USDT'), S.status ? (pos.length ? (pos.length + ' 笔在仓监控') : '空仓待命') : '读取中', '动态风险平价 · 5 槽独立风控']
     ];
     sets.forEach(function (it) {
       var strong = $(it[0] + '-t'), sub = $(it[0] + '-s'), prev = $(it[0] + '-p');
@@ -1413,15 +1421,17 @@
     var liveStop = (isHeld && pos && isNum(pos.exchange_stop_price)) ? nv(pos.exchange_stop_price) : c.stop;
     var liveEntry = isHeld ? nv(entryFor(c.pair)) : null;
 
+    var enLine = uiEn();
     if (S.showEma && isNum(c.ema200)) {
       addLine({ price: nv(c.ema200), color: 'rgba(235, 209, 151, 0.82)', axisLabelColor: '#2c261a', axisLabelTextColor: '#ebd197', lineWidth: 1, lineStyle: LWC.LineStyle.Solid, axisLabelVisible: true, title: 'EMA200' });
     }
     if (S.showBand && isNum(c.trigger)) {
-      addLine({ price: nv(c.trigger), color: 'rgba(154, 208, 220, 0.82)', axisLabelColor: '#192a32', axisLabelTextColor: '#9ad0dc', lineWidth: 1, lineStyle: LWC.LineStyle.Dashed, axisLabelVisible: true, title: '触发' });
+      addLine({ price: nv(c.trigger), color: 'rgba(154, 208, 220, 0.82)', axisLabelColor: '#192a32', axisLabelTextColor: '#9ad0dc', lineWidth: 1, lineStyle: LWC.LineStyle.Dashed, axisLabelVisible: true, title: enLine ? 'Trigger' : '触发' });
     }
     var isDemo = !!(S.branding && S.branding.demo_mode);
     if (isNum(liveStop)) {
-      addLine({ price: nv(liveStop), color: 'rgba(232, 121, 103, 0.84)', axisLabelColor: '#331d1b', axisLabelTextColor: '#f2a497', lineWidth: 1, lineStyle: LWC.LineStyle.Dotted, axisLabelVisible: true, title: isHeld ? (isDemo ? '演示止损' : '实盘止损') : '止损' });
+      var stopTitle = enLine ? (isHeld ? (isDemo ? 'Demo Stop' : 'Live Stop') : 'Stop') : (isHeld ? (isDemo ? '演示止损' : '实盘止损') : '止损');
+      addLine({ price: nv(liveStop), color: 'rgba(232, 121, 103, 0.84)', axisLabelColor: '#331d1b', axisLabelTextColor: '#f2a497', lineWidth: 1, lineStyle: LWC.LineStyle.Dotted, axisLabelVisible: true, title: stopTitle });
     }
     if (S.showBand && isNum(c.hi) && isNum(c.lo)) {
       addLine({ price: nv(c.hi), color: 'rgba(154, 208, 220, 0.22)', lineWidth: 1, lineStyle: LWC.LineStyle.SparseDotted, axisLabelVisible: false, title: '' });
@@ -1429,7 +1439,7 @@
     }
     if (isHeld && isNum(liveEntry)) {
       var sgn = c.dir < 0 ? -1 : 1;
-      addLine({ price: liveEntry, color: '#ebd197', axisLabelColor: '#30291c', axisLabelTextColor: '#fff2cf', lineWidth: 1, lineStyle: LWC.LineStyle.Solid, axisLabelVisible: true, title: '入场' });
+      addLine({ price: liveEntry, color: '#ebd197', axisLabelColor: '#30291c', axisLabelTextColor: '#fff2cf', lineWidth: 1, lineStyle: LWC.LineStyle.Solid, axisLabelVisible: true, title: enLine ? 'Entry' : '入场' });
       [
         [0.04, 'S1 +4%'],
         [0.06, 'S2 +6%'],
@@ -3445,9 +3455,10 @@
     var ppx = PORTAL_PTR.x, ppy = PORTAL_PTR.y;
     /* 1. 背景壁纸反向微移 + 放大 1.06，形成真实 3D 镜头景深（移动端静止防抖） */
     var bgTf = mobile ? 'scale(1.02)' : ('translate3d(' + (-ppx * 18).toFixed(1) + 'px,' + (-ppy * 12).toFixed(1) + 'px,0) scale(1.06)');
-    var wpA = $('wp-vid-a'), wpB = $('wp-vid-b');
+    var wpA = $('wp-vid-a'), wpB = $('wp-vid-b'), wpImg = $('wp-img');
     if (wpA) wpA.style.transform = bgTf;
     if (wpB) wpB.style.transform = bgTf;
+    if (wpImg && !wpImg.hidden) wpImg.style.transform = bgTf;
     /* 2. 中央 ATLAS 火核中景立体跟随 */
     var ox = mobile ? 0 : (ppx * 22), oy = mobile ? 0 : (ppy * 16);
     var orbTf = 'translate3d(calc(-50% + ' + ox.toFixed(1) + 'px),calc(-50% + ' + oy.toFixed(1) + 'px),0)';
@@ -3567,13 +3578,14 @@
     }
   }
 
-  /* ---------------- seamless wallpaper loopers ---------------- */
+  /* ---------------- seamless wallpaper loopers & custom wallpaper switcher ---------------- */
+  S.wpPrefs = null;
   function makeLooper(idA, idB, rate, guard) {
     var A = $(idA), B = $(idB);
     if (!A || !B) return null;
-    var st = { a: A, b: B, cur: A, rate: rate, fade: 1.8, t0: 0, timer: null, switching: false };
+    var st = { a: A, b: B, cur: A, rate: rate, fade: 1.8, t0: 0, timer: null, switching: false, enabled: true };
     function swap() {
-      if (!st.a.duration || !st.b.duration) return;
+      if (!st.enabled || !st.a.duration || !st.b.duration) return;
       var cur = st.cur, nxt = st.cur === st.a ? st.b : st.a;
       st.switching = true;
       cur.style.transition = 'opacity ' + st.fade + 's ease-in-out';
@@ -3584,15 +3596,39 @@
       st.cur = nxt;
       setTimeout(function () { cur.pause(); st.switching = false; }, st.fade * 1000 + 120);
     }
+    st.setEnabled = function (on) {
+      st.enabled = !!on;
+      if (!st.enabled) {
+        try { st.a.pause(); st.b.pause(); } catch (e) {}
+      } else {
+        st.sync();
+      }
+    };
+    st.setSrc = function (url, poster) {
+      st.switching = false;
+      st.cur = st.a;
+      [st.a, st.b].forEach(function (v) {
+        try { v.pause(); } catch (e) {}
+        if (poster != null) v.poster = poster || '';
+        v.src = url;
+        v.load();
+      });
+      st.a.style.transition = 'none';
+      st.b.style.transition = 'none';
+      st.a.style.opacity = '1';
+      st.b.style.opacity = '0';
+      st.enabled = true;
+      st.sync();
+    };
     st.sync = function () {
-      if (guard && !guard()) { try { st.a.pause(); st.b.pause(); } catch (e) {} return; }
+      if (!st.enabled || (guard && !guard())) { try { st.a.pause(); st.b.pause(); } catch (e) {} return; }
       if (st.cur.paused) { var p = st.cur.play(); if (p && p.catch) p.catch(function () {}); }
     };
     function start() {
       st.b.pause(); st.b.style.opacity = '0';
       st.sync();
       st.timer = setInterval(function () {
-        if (guard && !guard()) return;
+        if (!st.enabled || (guard && !guard())) return;
         if (st.cur.paused) { st.cur.play().catch(function () {}); }
         if (!st.a.duration || st.a.duration < 2) return;
         var rem = st.cur.duration - st.cur.currentTime;
@@ -3601,6 +3637,166 @@
     }
     start();
     return st;
+  }
+
+  function wpLabel(spec) {
+    var en = uiEn();
+    if (!spec) return en ? 'Default' : '默认壁纸';
+    var p = String(spec.preset || 'anime');
+    if (p === 'custom') return (en ? 'Custom: ' : '自定义：') + String(spec.name || (spec.kind === 'video' ? 'video' : 'image'));
+    if (p === 'anime') return en ? 'Astral Motion' : '星穹动态壁纸';
+    if (p === 'seaside') return en ? 'Seaside Motion' : '海风动态壁纸';
+    if (p === 'chris') return en ? 'Still Illustration' : '静谧插画壁纸';
+    if (p === 'obsidian') return en ? 'Pure Obsidian' : '纯黑极简背景';
+    return p;
+  }
+
+  function applyWallpaperTarget(target, spec, opts) {
+    if (!spec) return;
+    var isPortal = target === 'portal';
+    var vA = $(isPortal ? 'wp-vid-a' : 'main-vid-a');
+    var vB = $(isPortal ? 'wp-vid-b' : 'main-vid-b');
+    var img = $(isPortal ? 'wp-img' : 'main-wp-img');
+    var looper = S.loopers[isPortal ? 'portal' : 'main'];
+    var kind = String(spec.kind || 'video');
+
+    if (isPortal) {
+      var pv = $('view-portal');
+      if (pv) pv.classList.toggle('portal-obsidian', kind === 'obsidian');
+    } else if (!opts || !opts.skipMinimalSync) {
+      if (kind === 'obsidian') applyMinimalDark(true, false);
+      else if (document.body.classList.contains('minimal-dark') && opts && opts.fromUser) applyMinimalDark(false, true);
+    }
+
+    if (kind === 'obsidian') {
+      if (looper) looper.setEnabled(false);
+      if (vA) { try { vA.pause(); } catch (e) {} vA.hidden = true; }
+      if (vB) { try { vB.pause(); } catch (e) {} vB.hidden = true; }
+      if (img) img.hidden = true;
+    } else if (kind === 'image') {
+      if (looper) looper.setEnabled(false);
+      if (vA) { try { vA.pause(); } catch (e) {} vA.hidden = true; }
+      if (vB) { try { vB.pause(); } catch (e) {} vB.hidden = true; }
+      if (img) {
+        img.src = spec.url || '';
+        img.hidden = false;
+      }
+    } else {
+      if (img) img.hidden = true;
+      if (vA) vA.hidden = false;
+      if (vB) vB.hidden = isMobileDevice();
+      var url = spec.url || (isPortal ? '/media/portal-wallpaper-anime.mp4?v=hd1' : '/media/console-wallpaper-seaside.mp4');
+      var poster = spec.poster != null ? spec.poster : '';
+      if (looper && looper.setSrc) {
+        looper.setSrc(url, poster);
+      } else {
+        if (vA) { vA.poster = poster; vA.src = url; vA.load(); var pa = vA.play(); if (pa && pa.catch) pa.catch(function () {}); }
+        if (vB && !isMobileDevice()) { vB.poster = poster; vB.src = url; vB.load(); }
+      }
+    }
+
+    $$('[data-wp-target="' + target + '"][data-wp-preset]').forEach(function (btn) {
+      btn.classList.toggle('active', btn.getAttribute('data-wp-preset') === String(spec.preset || ''));
+    });
+    var curEl = $(isPortal ? 'wp-cur-portal' : 'wp-cur-console');
+    if (curEl) curEl.textContent = (uiEn() ? 'Active: ' : '当前：') + wpLabel(spec);
+  }
+
+  function renderWallpaperLabels() {
+    if (!S.wpPrefs) return;
+    if (S.wpPrefs.portal && $('wp-cur-portal')) {
+      $('wp-cur-portal').textContent = (uiEn() ? 'Active: ' : '当前：') + wpLabel(S.wpPrefs.portal);
+    }
+    if (S.wpPrefs.console && $('wp-cur-console')) {
+      $('wp-cur-console').textContent = (uiEn() ? 'Active: ' : '当前：') + wpLabel(S.wpPrefs.console);
+    }
+  }
+
+  function loadWallpaperPrefs() {
+    return api('/api/settings/wallpaper', 6000).then(function (j) {
+      if (j && (j.portal || j.console)) {
+        S.wpPrefs = j;
+        if (j.portal) applyWallpaperTarget('portal', j.portal, { skipMinimalSync: true });
+        if (j.console) applyWallpaperTarget('console', j.console, { skipMinimalSync: true });
+      }
+    }).catch(function () {});
+  }
+
+  function bindWallpaperControls() {
+    var wpBtn = $('btn-portal-wp'), wpPop = $('portal-wp-pop'), wpClose = $('btn-pwp-close');
+    if (wpBtn && wpPop) {
+      wpBtn.addEventListener('click', function (ev) {
+        ev.stopPropagation();
+        wpPop.hidden = !wpPop.hidden;
+      });
+      if (wpClose) wpClose.addEventListener('click', function () { wpPop.hidden = true; });
+      wpPop.addEventListener('click', function (ev) { ev.stopPropagation(); });
+      document.addEventListener('click', function () {
+        if (!wpPop.hidden) wpPop.hidden = true;
+      });
+    }
+
+    function setWpMsg(target, text) {
+      var el = $(target === 'portal' ? 'wp-msg-portal' : 'wp-msg-console');
+      if (el) el.textContent = text;
+      if (target === 'portal' && $('pwp-msg-portal')) $('pwp-msg-portal').textContent = text;
+    }
+
+    $$('[data-wp-target][data-wp-preset]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var target = btn.getAttribute('data-wp-target') === 'console' ? 'console' : 'portal';
+        var preset = btn.getAttribute('data-wp-preset') || 'default';
+        setWpMsg(target, uiEn() ? 'Switching wallpaper…' : '正在切换壁纸…');
+        apiPost('/api/settings/wallpaper', { target: target, preset: preset }).then(function (j) {
+          if (j && j.prefs) S.wpPrefs = j.prefs;
+          if (j && j.spec) applyWallpaperTarget(target, j.spec, { fromUser: true });
+          setWpMsg(target, uiEn() ? ('Applied: ' + wpLabel(j && j.spec)) : ('已切换：' + wpLabel(j && j.spec)));
+        }).catch(function (e) {
+          setWpMsg(target, (uiEn() ? 'Switch failed: ' : '切换失败：') + e.message);
+        });
+      });
+    });
+
+    function wireWpUpload(inputId, target) {
+      var inp = $(inputId);
+      if (!inp) return;
+      inp.addEventListener('change', function () {
+        var file = inp.files && inp.files[0];
+        inp.value = '';
+        if (!file) return;
+        var m = /\.([A-Za-z0-9]+)$/.exec(file.name || '');
+        var ext = m ? m[1].toLowerCase() : '';
+        if (!/^(jpg|jpeg|png|webp|mp4|webm)$/.test(ext)) {
+          setWpMsg(target, uiEn() ? 'Unsupported file. Use JPG, PNG, WebP, MP4, or WebM.' : '仅支持 JPG / PNG / WebP 图片或 MP4 / WebM 视频。');
+          return;
+        }
+        if (file.size > 64 * 1024 * 1024) {
+          setWpMsg(target, uiEn() ? 'File too large (max 64 MB).' : '文件过大（上限 64 MB）。');
+          return;
+        }
+        setWpMsg(target, uiEn() ? ('Uploading ' + file.name + '…') : ('正在应用 ' + file.name + '…'));
+        var u = '/api/settings/wallpaper/upload?target=' + encodeURIComponent(target) +
+          '&ext=' + encodeURIComponent(ext) + '&name=' + encodeURIComponent(file.name);
+        fetch(u, { method: 'POST', headers: { 'Content-Type': file.type || 'application/octet-stream' }, body: file })
+          .then(function (r) {
+            return r.json().then(function (j) {
+              if (!r.ok) throw new Error((j && j.error) || ('HTTP ' + r.status));
+              return j;
+            });
+          })
+          .then(function (j) {
+            if (j && j.prefs) S.wpPrefs = j.prefs;
+            if (j && j.spec) applyWallpaperTarget(target, j.spec, { fromUser: true });
+            setWpMsg(target, uiEn() ? ('Wallpaper updated: ' + file.name) : ('壁纸已更换：' + file.name));
+          })
+          .catch(function (e) {
+            setWpMsg(target, (uiEn() ? 'Upload failed: ' : '上传失败：') + e.message);
+          });
+      });
+    }
+    wireWpUpload('wp-file-portal-quick', 'portal');
+    wireWpUpload('wp-file-portal', 'portal');
+    wireWpUpload('wp-file-console', 'console');
   }
 
   function isMobileDevice() {
@@ -3644,7 +3840,7 @@
     document.body.classList.toggle('minimal-dark', enabled);
     var bm = $('btn-minimal-mode');
     if (bm) {
-      bm.innerHTML = '<span class="mode-dot" aria-hidden="true"></span>' + (enabled ? '空间壁纸' : '极简暗黑');
+      bm.innerHTML = '<span class="mode-dot" aria-hidden="true"></span>' + (uiEn() ? (enabled ? 'Wallpaper' : 'Obsidian') : (enabled ? '空间壁纸' : '极简暗黑'));
       bm.classList.toggle('active', enabled);
     }
     ['main-vid-a', 'main-vid-b'].forEach(function (id) {
@@ -3709,17 +3905,25 @@
   function renderVerifyLedger(data) {
     if (!data) return;
     var tr = data.track || {}, ops = data.ops_health || {};
-    var isEn = (document.documentElement.lang || '').toLowerCase().indexOf('en') === 0;
+    var isEn = uiEn();
     var cDone = Number(tr.closed_trades_completed || 0), cTgt = Math.max(1, Number(tr.closed_trades_target || 50));
     var dDone = Number(tr.freeze_days_elapsed || 1), dTgt = Math.max(1, Number(tr.freeze_days_target || 90));
-    if ($('vfy-status-badge')) $('vfy-status-badge').textContent = (tr.status || 'FREEZE_ACTIVE') + ' · Day ' + dDone + ' / ' + dTgt;
-    if ($('vfy-prog-nums')) $('vfy-prog-nums').textContent = cDone + ' / ' + cTgt + (isEn ? ' trades' : ' 笔') + ' · Day ' + dDone + ' / ' + dTgt + ' · Next ' + (tr.next_scheduled_update_utc || '2027-01-07');
+    if ($('vfy-status-badge')) {
+      $('vfy-status-badge').textContent = isEn
+        ? ('FREEZE ACTIVE · Day ' + dDone + ' / ' + dTgt)
+        : ('冻结验证中 · 第 ' + dDone + ' / ' + dTgt + ' 天');
+    }
+    if ($('vfy-prog-nums')) {
+      $('vfy-prog-nums').textContent = isEn
+        ? (cDone + ' / ' + cTgt + ' trades · Day ' + dDone + ' / ' + dTgt + ' · Next ' + (tr.next_scheduled_update_utc || '2027-01-07'))
+        : (cDone + ' / ' + cTgt + ' 笔 · 第 ' + dDone + ' / ' + dTgt + ' 天 · 下期 ' + (tr.next_scheduled_update_utc || '2027-01-07'));
+    }
     if ($('vfy-svg-days')) $('vfy-svg-days').setAttribute('width', String(Math.max(14, Math.min(1000, Math.round((dDone / dTgt) * 1000)))));
     if ($('vfy-svg-trades')) $('vfy-svg-trades').setAttribute('width', String(cDone > 0 ? Math.max(12, Math.min(1000, Math.round((cDone / cTgt) * 1000))) : 0));
     if ($('vfy-k-canary')) $('vfy-k-canary').textContent = Number(ops.preflight_canary_pass_rate_pct || 100).toFixed(1) + '%';
-    if ($('vfy-k-canary-sub')) $('vfy-k-canary-sub').textContent = ops.preflight_canary_detail || '4/4 checks · 3/3 tracks';
+    if ($('vfy-k-canary-sub')) $('vfy-k-canary-sub').textContent = isEn ? (ops.preflight_canary_detail || '4/4 checks · 3/3 tracks') : '4/4 校验 · 3/3 轨道';
     if ($('vfy-k-stop')) $('vfy-k-stop').textContent = Number(ops.stop_loss_coverage_pct || 100).toFixed(1) + '%';
-    if ($('vfy-k-chain')) $('vfy-k-chain').textContent = ops.audit_chain_status || 'VERIFIED';
+    if ($('vfy-k-chain')) $('vfy-k-chain').textContent = isEn ? (ops.audit_chain_status || 'VERIFIED') : '校验完整';
     if ($('vfy-k-replay')) $('vfy-k-replay').textContent = ops.replay_match_rate_pct == null ? (isEn ? 'Pending #1' : '待首笔') : Number(ops.replay_match_rate_pct).toFixed(1) + '%';
     if ($('vfy-k-ret')) {
       var rv = Number(ops.cumulative_return_pct || 0);
@@ -3729,7 +3933,7 @@
     if ($('vfy-k-dd')) $('vfy-k-dd').textContent = Number(ops.max_drawdown_pct || 0).toFixed(2) + '%';
     if ($('vfy-rule-hash')) $('vfy-rule-hash').textContent = tr.ruleset_sha256 || '—';
     if ($('vfy-abl-hash')) $('vfy-abl-hash').textContent = tr.ablation_result_sha256 || '—';
-    if ($('vfy-trades-badge')) $('vfy-trades-badge').textContent = cDone + ' / ' + cTgt + ' TRADES';
+    if ($('vfy-trades-badge')) $('vfy-trades-badge').textContent = cDone + ' / ' + cTgt + (isEn ? ' TRADES' : ' 笔');
 
     var mb = $('vfy-manifest-body');
     if (mb && Array.isArray(data.ruleset_manifest)) {
@@ -3743,7 +3947,8 @@
         var title = isEn ? r.title_en : r.title_zh;
         var summary = isEn ? r.summary_en : r.summary_zh;
         var chips = (isEn ? r.metrics_en : r.metrics_zh) || [];
-        return '<div class="vfy-rep-item"><div class="vfy-rep-top"><span class="badge gold">' + esc(r.issue) + '</span><span class="badge teal">' + esc(r.tag) + '</span><span>' + esc(r.date_utc) + '</span></div>' +
+        var tagTxt = isEn ? (r.tag || 'BI-WEEKLY') : (String(r.tag || '') === 'PRE-REGISTRATION BASELINE' ? '预注册起跑基线' : (r.tag || '双周报告'));
+        return '<div class="vfy-rep-item"><div class="vfy-rep-top"><span class="badge gold">' + esc(r.issue) + '</span><span class="badge teal">' + esc(tagTxt) + '</span><span>' + esc(r.date_utc) + '</span></div>' +
           '<h4>' + esc(title) + '</h4><p>' + esc(summary) + '</p>' +
           '<div class="vfy-rep-chips">' + chips.map(function (c) { return '<span class="vfy-rep-chip">' + esc(c) + '</span>'; }).join('') + '</div></div>';
       }).join('');
@@ -5775,10 +5980,15 @@
   }
 
   function applyBranding() {
-    var b = S.branding;
-    if (!b) return;
+    var b = S.branding || {};
+    var en = uiEn();
     if (b.brand_badge && $('brand-badge')) $('brand-badge').textContent = b.brand_badge;
-    if (b.footer_disclaimer && $('legal-disclaimer-text')) $('legal-disclaimer-text').textContent = b.footer_disclaimer;
+    if ($('legal-pill')) $('legal-pill').textContent = en ? 'DISCLAIMER' : '免责声明';
+    if ($('legal-disclaimer-text')) {
+      $('legal-disclaimer-text').textContent = en
+        ? (b.footer_disclaimer || "This tool is for informational, risk-monitoring, and data visualization purposes only. It does not constitute financial advice. All trades are executed by the user's own API. Trade at your own risk.")
+        : '本工具仅供风控监测、信息展示与数据可视化参考，不构成任何投资建议。所有交易均由用户自有 API 执行，风险自负。';
+    }
     if (b.demo_mode != null && S.vault && S.vault.services && S.vault.services.binance && S.vault.services.binance.status !== 'connected') {
       S.demoBalanceMask = true;
     }
@@ -5795,6 +6005,7 @@
 
   function renderLicense() {
     var l = S.license; if (!l) return;
+    var en = uiEn();
     if ($('lic-tier-badge')) {
       $('lic-tier-badge').textContent = l.tier || 'DEMO';
       $('lic-tier-badge').className = 'badge ' + (l.activated ? 'teal' : 'gold');
@@ -5803,34 +6014,42 @@
     if ($('lic-machine-id')) $('lic-machine-id').textContent = l.machine_id || '—';
     if ($('lic-status-txt')) {
       $('lic-status-txt').textContent = l.activated
-        ? ('已激活 ' + (l.license_mask || '') + ' · 离线宽限 ' + l.grace_days_left + ' 天')
-        : '未激活（免费 DEMO 模式）';
+        ? (en ? ('Activated ' + (l.license_mask || '') + ' · Offline grace ' + l.grace_days_left + 'd') : ('已激活 ' + (l.license_mask || '') + ' · 离线宽限 ' + l.grace_days_left + ' 天'))
+        : (en ? 'Inactive (Free DEMO Mode)' : '未激活（免费演示模式）');
     }
-    if ($('lic-msg')) $('lic-msg').textContent = l.message || '';
+    if ($('lic-msg')) {
+      var m = String(l.message || '');
+      if (!en && /^Static public demo mode/i.test(m)) m = '当前为公开只读演示模式（本地自托管可绑定正版授权）。';
+      $('lic-msg').textContent = m;
+    }
   }
 
   function renderVault() {
     var v = S.vault && S.vault.services; if (!v) return;
+    var en = uiEn();
     ['binance', 'ai', 'news', 'notify'].forEach(function (svc) {
       var s = v[svc] || {};
       var b = $('vb-st-' + svc), m = $('vb-msg-' + svc);
       if (b) {
-        b.textContent = s.status === 'connected' ? '正常运行' : (s.configured ? '已加密保存' : '未配置');
+        b.textContent = s.status === 'connected' ? (en ? 'Connected' : '正常运行') : (s.configured ? (en ? 'Encrypted' : '已加密保存') : (en ? 'Unconfigured' : '未配置'));
         b.className = 'badge ' + (s.status === 'connected' ? 'teal' : (s.configured ? 'gold' : ''));
       }
       if (m) {
         var tail = (s.fields && (s.fields.api_key || s.fields.tg_bot_token || s.fields.endpoint)) || '';
-        m.textContent = (s.message || '未配置') + (tail ? (' · ' + tail) : '');
+        var rawMsg = String(s.message || (en ? 'Unconfigured' : '未配置'));
+        if (!en && /^Public Demo \(read-only\)/i.test(rawMsg)) rawMsg = '公开只读演示模式（本地自托管可加密保存）';
+        if (en && /未配置/.test(rawMsg)) rawMsg = 'Unconfigured';
+        m.textContent = rawMsg + (tail ? (' · ' + tail) : '');
       }
     });
     var bin = v.binance || {};
     if ($('kpi-acct-val')) {
       if (bin.status === 'connected' && isNum(nv(bin.balance_usdt)) && !S.demoBalanceMask) {
         $('kpi-acct-val').textContent = '$' + fmt(bin.balance_usdt, 2) + ' USDT';
-        if ($('kpi-acct-badge')) $('kpi-acct-badge').textContent = 'API 已连通';
+        if ($('kpi-acct-badge')) $('kpi-acct-badge').textContent = en ? 'API Connected' : 'API 已连通';
       } else if (S.branding && S.branding.demo_mode !== false) {
-        $('kpi-acct-val').textContent = 'DEMO ACCOUNT';
-        if ($('kpi-acct-badge')) $('kpi-acct-badge').textContent = bin.status === 'connected' ? '已连通 · 隐私遮罩' : '演示模式';
+        $('kpi-acct-val').textContent = en ? 'DEMO ACCOUNT' : '演示账户';
+        if ($('kpi-acct-badge')) $('kpi-acct-badge').textContent = bin.status === 'connected' ? (en ? 'Connected · Masked' : '已连通 · 隐私遮罩') : (en ? 'Demo Mode' : '演示模式');
       }
     }
   }
@@ -6172,41 +6391,56 @@
       var epPill = $('ep-status-pill'), epMsg = $('ep-msg');
       var canPill = $('canary-status-pill'), canMsg = $('canary-msg'), canTracks = $('canary-tracks');
       var topBadge = $('ops-guard-badge');
+      var en = uiEn();
       if (ep && epPill) {
         var isAct = !!ep.active;
         epPill.className = 'badge ' + (ep.status === 'INVALID_FAIL_CLOSED' ? 'coral' : (isAct ? 'gold' : 'teal'));
-        epPill.textContent = isAct ? ('ACTIVE · 暂停新开仓') : ('INACTIVE · 正常开仓');
+        epPill.textContent = isAct
+          ? (en ? 'ACTIVE · Paused' : '已启用 · 暂停新开仓')
+          : (en ? 'INACTIVE · Open' : '未开启 · 正常开仓');
         if (epMsg) {
           epMsg.textContent = isAct
-            ? ('已暂停新开仓：' + (ep.reason || 'Holiday pause') + (ep.until ? (' · 自动恢复 ' + ep.until.slice(0, 16).replace('T', ' ') + 'Z') : ' · 需手动恢复'))
-            : '未启用暂停开关 · 策略按 8 层门禁正常运行。';
+            ? (en
+                ? ('New entries paused: ' + (ep.reason || 'Holiday pause') + (ep.until ? (' · Auto-resume ' + ep.until.slice(0, 16).replace('T', ' ') + 'Z') : ' · Manual resume'))
+                : ('已暂停新开仓：' + (ep.reason || '节假日暂停') + (ep.until ? (' · 自动恢复 ' + ep.until.slice(0, 16).replace('T', ' ') + 'Z') : ' · 需手动恢复')))
+            : (en ? 'Entry pause inactive · strategy running under 8-layer risk gate.' : '未启用暂停开关 · 策略按 8 层门禁正常运行。');
         }
       }
       if (can && canPill) {
         var cOk = can.status === 'PASS';
         canPill.className = 'badge ' + (cOk ? 'teal' : 'coral');
-        canPill.textContent = cOk ? 'PASS · 3/3 轨道就绪' : ('FAIL · ' + (can.failure_count || 1) + ' 项异常');
+        canPill.textContent = cOk
+          ? (en ? 'PASS · 3/3 Tracks Ready' : '通过 · 3/3 轨道就绪')
+          : (en ? ('FAIL · ' + (can.failure_count || 1) + ' issue(s)') : ('异常 · ' + (can.failure_count || 1) + ' 项'));
         if (canTracks && can.tracks) {
-          var tmap = [['crypto_4h', 'Crypto 4h'], ['commodities_4h', 'Commodities 4h'], ['equity_1h', 'Equity 1h']];
+          var tmap = en
+            ? [['crypto_4h', 'Crypto 4h'], ['commodities_4h', 'Commodities 4h'], ['equity_1h', 'Equity 1h']]
+            : [['crypto_4h', '加密 4h'], ['commodities_4h', '商品 4h'], ['equity_1h', '美股 1h']];
           canTracks.innerHTML = tmap.map(function (kv) {
             var st = String(can.tracks[kv[0]] || 'READY');
             var cls = st === 'DEGRADED' ? 'blocked' : (st === 'PAUSED_INFO' ? 'gold' : 'ok');
-            return '<span class="ptc-vpill ' + cls + '">' + kv[1] + ': ' + esc(st) + '</span>';
+            var stDisp = en ? st : (st === 'READY' ? '就绪' : (st === 'PAUSED_INFO' ? '暂停中' : '降级'));
+            return '<span class="ptc-vpill ' + cls + '">' + kv[1] + ': ' + esc(stDisp) + '</span>';
           }).join('');
         }
         if (canMsg) {
           canMsg.textContent = cOk
-            ? ('最近自检 PASS (' + String(can.checked_at || '').slice(11, 19) + ' UTC) · 配置/哈希链/三轨合成探针全部正常')
-            : ('自检异常：' + (can.failures || []).join(' ; '));
+            ? (en
+                ? ('Last check PASS (' + String(can.checked_at || '').slice(11, 19) + ' UTC) · Config, SHA-256 chain & 3-track synthetic probes OK.')
+                : ('最近自检通过（' + String(can.checked_at || '').slice(11, 19) + ' UTC）· 配置 / 哈希链 / 三轨合成探针全部正常。'))
+            : ((en ? 'Canary failed: ' : '自检异常：') + (can.failures || []).join(' ; '));
         }
       }
       if (topBadge) {
         var pausedNow = !!(ep && ep.active);
         var failNow = !!(can && can.status === 'FAIL');
         topBadge.className = 'badge ' + (failNow ? 'coral' : (pausedNow ? 'gold' : 'teal'));
-        topBadge.textContent = failNow ? '开盘哨兵异常' : (pausedNow ? '暂停开仓 · 哨兵 PASS' : '正常运行 · 哨兵 PASS');
+        topBadge.textContent = failNow
+          ? (en ? 'Canary FAIL' : '开盘哨兵异常')
+          : (pausedNow ? (en ? 'Entries Paused · Canary PASS' : '暂停开仓 · 哨兵正常') : (en ? 'Active · Canary PASS' : '正常运行 · 哨兵正常'));
       }
     }
+    S._renderOpsGuards = renderOpsGuards;
     function refreshOpsGuards(forceCanary) {
       Promise.all([
         api('/api/v1/entry-pause', 6000).catch(function () { return null; }),
@@ -6334,9 +6568,25 @@
     loadBranding();
     initComplianceModal();
     bindSettingsActions();
+    bindWallpaperControls();
+    loadWallpaperPrefs();
     loadSettingsSuite();
     loadCommissionCoverage();
     loadAnalytics();
+    window.addEventListener('atlas:lang-change', function () {
+      applyBranding();
+      applyMinimalDark(document.body.classList.contains('minimal-dark'), false);
+      renderAll();
+      drawKline();
+      drawIdx();
+      renderLicense();
+      renderVault();
+      renderWallpaperLabels();
+      if (S.verifyLedger) renderVerifyLedger(S.verifyLedger);
+      if (S._renderOpsGuards && S.status) {
+        S._renderOpsGuards(S.status.entry_pause, S.status.preflight_canary);
+      }
+    });
     var pfTabs = $('pnl-filter-tabs');
     if (pfTabs) pfTabs.addEventListener('click', function (ev) {
       var b = ev.target && ev.target.closest && ev.target.closest('.mini-tab[data-pf]');

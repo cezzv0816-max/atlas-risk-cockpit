@@ -809,6 +809,71 @@
         rows: demoAuditRows.slice().reverse()
       }, 200));
     }
+    if (path === '/api/settings/wallpaper' || path === '/api/settings/wallpaper/upload') {
+      var WP_KEY = 'atlas_demo_wallpaper_prefs_v1';
+      var WP_PRESETS = {
+        anime: { preset: 'anime', kind: 'video', url: '../web/media/portal-wallpaper-anime.mp4?v=hd1', poster: '../web/media/portal-poster.jpg?v=hd1' },
+        seaside: { preset: 'seaside', kind: 'video', url: '../web/media/console-wallpaper-seaside.mp4', poster: '../web/media/console-poster.jpg' },
+        chris: { preset: 'chris', kind: 'image', url: '../web/media/atlas-chris-wallpaper.jpg', poster: '' },
+        obsidian: { preset: 'obsidian', kind: 'obsidian', url: '', poster: '' }
+      };
+      var loadWp = function () {
+        var def = { schema: 'atlas_wallpaper_prefs_v1', portal: Object.assign({}, WP_PRESETS.anime), console: Object.assign({}, WP_PRESETS.seaside) };
+        try {
+          var raw = JSON.parse(localStorage.getItem(WP_KEY) || 'null');
+          if (raw && raw.portal) def.portal = raw.portal;
+          if (raw && raw.console) def.console = raw.console;
+        } catch (e) {}
+        return def;
+      };
+      var saveWp = function (prefs) {
+        try { localStorage.setItem(WP_KEY, JSON.stringify(prefs)); } catch (e) {}
+        return prefs;
+      };
+      if (method === 'GET') {
+        return Promise.resolve(jsonResponse(loadWp(), 200));
+      }
+      if (path === '/api/settings/wallpaper') {
+        var wb = {};
+        try { wb = JSON.parse((init && init.body) || '{}'); } catch (e) {}
+        var wt = wb.target === 'console' ? 'console' : 'portal';
+        var wpName = String(wb.preset || 'default').toLowerCase();
+        if (wpName === 'default') wpName = wt === 'portal' ? 'anime' : 'seaside';
+        var spec = WP_PRESETS[wpName] ? Object.assign({}, WP_PRESETS[wpName]) : Object.assign({}, WP_PRESETS.anime);
+        var prefs = loadWp();
+        prefs[wt] = spec;
+        saveWp(prefs);
+        return Promise.resolve(jsonResponse({ ok: true, target: wt, spec: spec, prefs: prefs }, 200));
+      }
+      if (path === '/api/settings/wallpaper/upload') {
+        var uq = new URLSearchParams(query);
+        var ut = uq.get('target') === 'console' ? 'console' : 'portal';
+        var ext = String(uq.get('ext') || '').toLowerCase().replace(/^\./, '');
+        var kind = (ext === 'mp4' || ext === 'webm') ? 'video' : 'image';
+        var disp = uq.get('name') || ('custom_' + ut + '.' + (ext || 'jpg'));
+        var blob = (init && init.body instanceof Blob) ? init.body : new Blob([init && init.body || '']);
+        var objUrl = URL.createObjectURL(blob);
+        var upSpec = { preset: 'custom', kind: kind, name: disp, url: objUrl, poster: '' };
+        var prefs2 = loadWp();
+        prefs2[ut] = upSpec;
+        if (kind === 'image' && blob.size <= 2500000 && typeof FileReader !== 'undefined') {
+          return new Promise(function (resolve) {
+            var fr = new FileReader();
+            fr.onload = function () {
+              upSpec.url = String(fr.result || objUrl);
+              prefs2[ut] = upSpec;
+              saveWp(prefs2);
+              resolve(jsonResponse({ ok: true, target: ut, spec: upSpec, prefs: prefs2 }, 200));
+            };
+            fr.onerror = function () {
+              resolve(jsonResponse({ ok: true, target: ut, spec: upSpec, prefs: prefs2 }, 200));
+            };
+            fr.readAsDataURL(blob);
+          });
+        }
+        return Promise.resolve(jsonResponse({ ok: true, target: ut, spec: upSpec, prefs: prefs2 }, 200));
+      }
+    }
     if (method !== 'GET' && path.indexOf('/api/') === 0) {
       return Promise.resolve(jsonResponse({
         error: 'Public demo is read-only. Self-host Atlas Risk Cockpit locally to save Vault keys & Risk rules.'

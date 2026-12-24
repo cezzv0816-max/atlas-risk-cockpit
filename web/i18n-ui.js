@@ -1,10 +1,10 @@
-/* Atlas Risk Cockpit v1.4 (V5.0) — Strict-CSP Lightweight Console ZH / EN Runtime.
-   Syncs automatically with landing language (atlas_landing_lang), stores exact original
-   Chinese strings in a WeakMap for lossless round-trip toggling, and uses zero inline styles. */
+/* Atlas Risk Cockpit v1.5 (V5.2) — Strict-CSP Complete ZH / EN Language Isolation Engine.
+   Guarantees zero Chinese leaks in EN mode and zero stray English UI sentences in ZH mode across
+   Portal, Main Desk, Intel/Review, Verification Ledger, Settings, Wallpaper Controls & Modals. */
 (function () {
   'use strict';
 
-  var EXACT = {
+  var EXACT_EN = {
     '✦ 引导页': '✦ Portal',
     '⚡ 控制页': '⚡ Desk',
     '📊 情报复盘 ↓': '📊 Intel ↓',
@@ -12,13 +12,37 @@
     '空间壁纸': 'Wallpaper',
     '⚙ 设置与门禁': '⚙ Gate & Vault',
     '🛡️ 验证账本': '🛡️ Audit',
+    '🖼 更换壁纸': '🖼 Wallpaper',
+    '引导页壁纸设置': 'Portal Wallpaper',
+    '星穹动态壁纸': 'Astral Motion',
+    '海风动态壁纸': 'Seaside Motion',
+    '静谧插画壁纸': 'Still Illustration',
+    '纯黑极简背景': 'Pure Obsidian',
+    '机构纯黑模式': 'Obsidian Dark',
+    '上传本地图片 / 视频': 'Upload Image / Video',
+    '上传引导页图片 / 视频': 'Upload Portal Image / Video',
+    '上传控制台图片 / 视频': 'Upload Console Image / Video',
+    '恢复默认': 'Reset Default',
+    '支持 JPG / PNG / WebP / MP4 / WebM': 'Supports JPG / PNG / WebP / MP4 / WebM',
+    '外观与自定义壁纸（引导页 / 控制台独立更换）': 'Appearance & Custom Wallpapers (Portal / Console Independent)',
+    '支持本地图片 & MP4 视频': 'Local Image & MP4 Video',
+    '引导页壁纸（星穹门户背景）': 'Portal Wallpaper (Constellation Home)',
+    '主控制台壁纸（交易终端背景）': 'Console Wallpaper (Trading Terminal)',
+    '更换后立即生效并保存在本地配置目录；支持 JPG / PNG / WebP 静态图与 MP4 / WebM 动态视频（≤ 64 MB）。': 'Applies immediately and persists locally; supports JPG / PNG / WebP images and MP4 / WebM videos (up to 64 MB).',
+    '也可在引导页右上角点击「更换壁纸」实时预览切换。': 'You can also click Wallpaper at the top-right of the Portal for live preview.',
+    '独立控制主控制台底图，不影响引导页；切换到纯黑背景时自动同步高对比度极简终端模式。': 'Independently controls the Console background without affecting the Portal; Pure Obsidian syncs high-contrast terminal mode.',
+    '快捷键 M 可随时在极简纯黑与空间壁纸间一键切换。': 'Press M anytime to toggle between Obsidian Dark and Wallpaper mode.',
     '公开前向风控验证账本（90 天冻结期）': 'Public Forward Verification Ledger (90-Day Freeze)',
+    '真实预注册审计 · 非演示数据': 'REAL PRE-REGISTERED AUDIT · Live Spec',
     '独立验证页 ↗': 'Standalone Page ↗',
+    '本页直接读取公开静态预注册账本（与任何实盘主机 100% 物理隔离）：零初始资金披露、不晒收益截图，从冻结期第 0 笔起锁定 8 层风控规则源码 SHA-256，每 14 天如实公布哨兵健康率、硬止损覆盖率、纯收益率（%）与回放一致率。': 'Reads the public static pre-registered ledger (100% air-gapped from any live host): zero initial capital disclosed, no PnL screenshots, canonical SHA-256 of all 8 risk rules locked from Trade #0, with bi-weekly canary health, stop coverage, pure-% returns & replay match.',
+    '当前处于冻结期第 0 笔起跑基线（2026-12-24 初始化完成），拒绝伪造历史实盘曲线；后续每 14 天如实追加纯收益率与 R 倍数闭环记录（下期预定更新：2027-01-07）。': 'Currently at Day-0 baseline (initialized 2026-12-24) with zero backfilled PnL curves; closed forward trades are appended every 14 days in pure % and R-multiples (next scheduled update: 2027-01-07).',
     '90 天 / 50 笔冻结期进度': '90-Day / 50-Trade Freeze Horizon',
     '盘前只读哨兵健康率': 'Pre-Flight Canary Health',
     '交易所硬止损覆盖率': 'Exchange Stop Coverage',
     '裸仓放行新单 = 0': 'Unprotected entries = 0',
     'SHA-256 审计链完整度': 'SHA-256 Audit Chain',
+    '校验完整': 'VERIFIED',
     '单调序号哈希链': 'Monotonic hash chain',
     '实盘 vs 回放一致率': 'Live vs Replay Match',
     '第 0 笔起计': 'Tracking from Trade #0',
@@ -26,13 +50,15 @@
     '冻结期累计收益率（纯 %）': 'Freeze Cum Return (%)',
     '归一化比例 · 零资金披露': 'Pure % · Zero balances',
     '冻结期峰值最大回撤': 'Freeze Max Drawdown',
+    '单笔目标风险 <= 1.0%': 'Target risk <= 1.0% / trade',
     '不可篡改预注册哈希清单（3 秒本地复验）': 'Pre-Registered Cryptographic Hashes (Verify in 3s)',
-    '冻结规则集总哈希（v1.5 Canonical SHA-256）': 'Frozen Ruleset Hash (v1.5 Canonical SHA-256)',
+    '冻结规则集总哈希（v1.5 规范化 SHA-256）': 'Frozen Ruleset Hash (v1.5 Canonical SHA-256)',
     '60 笔消融基准输出哈希（CI 锁死校验）': '60-Trade Ablation Result Hash (CI-Asserted)',
     '复制哈希': 'Copy Hash',
     'MIT 公开源码文件': 'Public MIT Source File',
     'LF 规范化 SHA-256': 'LF-Normalized SHA-256',
     '前向双周验证报告 & 60 笔消融基线': 'Bi-Weekly Forward Reports & 60-Trade Ablation',
+    '双周更新': 'BI-WEEKLY',
     '拦截高危单': 'High-Risk Blocked',
     '单笔最差收益率': 'Worst Single Return',
     '峰值最大回撤': 'Peak Max Drawdown',
@@ -46,8 +72,10 @@
     '审计链前缀': 'Audit Prefix',
     '读取中': 'Loading',
     '读取中…': 'Loading…',
+    '读取实盘脉搏…': 'Loading live pulse…',
     '自愈正常': 'Healthy',
     '演示模式': 'Demo Mode',
+    '演示账户': 'DEMO ACCOUNT',
     '引擎与自愈状态': 'Engine & Self-Heal',
     '账户净值与实盘持仓': 'Equity & Open Positions',
     '全盘合约态势分流': '31-Contract Regime',
@@ -58,10 +86,60 @@
     '股票保护 / 商品豁免': 'Equity Guard / Cmdty Exempt',
     '合约实时列表': 'Live Contracts',
     '操作价值': 'Actionable',
+    '🎯 操作价值': '🎯 Actionable',
     '异常波动': 'Anomalies',
+    '⚡ 异常波动': '⚡ Anomalies',
+    '搜': 'Find',
+    '合约': 'Pairs',
+    '周期': 'TF',
+    '情报': 'Intel',
+    '暗黑': 'Dark',
+    '星图': 'Nodes',
+    '控制页': 'Desk',
     '量': 'Vol',
     '通道': 'Band',
+    '开': 'O',
+    '高': 'H',
+    '低': 'L',
+    '收': 'C',
     '下滑情报 ↓': 'Intel ↓',
+    '下滑情报↓': 'Intel ↓',
+    '催化门禁': 'Catalyst Gate',
+    '重大利多 · VETO': 'MAJOR BULL · VETO',
+    '重大利空 · VETO': 'MAJOR BEAR · VETO',
+    '利多 · 币安实时异动': 'BULL · Live Move',
+    '利空 · 币安实时异动': 'BEAR · Live Move',
+    '利多 · 实时快讯联动': 'BULL · Live News',
+    '利空 · 实时快讯联动': 'BEAR · Live News',
+    '利多 · 实时新闻联动': 'BULL · Live News',
+    '利空 · 实时新闻联动': 'BEAR · Live News',
+    '全链路绿灯 · 0 活跃告警': 'All Systems Green · 0 Active Alerts',
+    '动态风险平价 · 5 槽独立风控': 'Risk Parity · 5-Slot Guard',
+    '全盘顺势监控中': 'Monitoring 31 Pairs',
+    '催化门禁巡检正常': 'Catalyst Gate Active',
+    '宏观日程就绪': 'Macro Calendar Ready',
+    '每日 04:45 收盘清算': 'Daily 04:45 UTC+8 Reset',
+    '空仓待命': 'Flat · Standby',
+    '04:45 收盘清算 / 开盘窗口': '04:45 Daily Settlement / Open',
+    '每交易日': 'Daily',
+    '美国当周初请失业金人数 (DOL 周报)': 'US Initial Jobless Claims (DOL Weekly)',
+    '美国当周 EIA 原油库存变动 (官方周报)': 'US EIA Crude Oil Inventories (Weekly)',
+    '美国非农就业数据 (NFP · BLS)': 'US Non-Farm Payrolls (NFP · BLS)',
+    '美国核心 CPI 通胀月率 (BLS)': 'US Core CPI Inflation (BLS)',
+    '美联储 FOMC 利率决议公布 (Official)': 'Fed FOMC Rate Decision (Official)',
+    '财报': 'Earnings',
+    '休眠保护模式 · 横盘缩量震荡': 'Defensive Sleep · Low-Momentum Chop',
+    '波段小盈': 'Small Gain',
+    '单边捕获 (Trend Captured)': 'Trend Captured',
+    '试错成本 (Trial Cost)': 'Trial Cost',
+    '波段小盈 (Small Gain)': 'Small Gain',
+    '心跳正常': 'Heartbeat OK',
+    '31 合约逐帧扫描': '31-Pair Live Scan',
+    '顺势待触发 (盯多/空)': 'Trend Armed (Long/Short)',
+    '临近触发脉冲 (≤1.2%)': 'Near-Trigger Pulse (<=1.2%)',
+    '实盘在仓 / 5 槽上限': 'Open Positions / 5-Slot Cap',
+    '空闲': 'Idle',
+    '4 核负载 · 总': '4-Core Load · Total',
     '组合风控治理 · 2×4 风险簇矩阵': 'Portfolio Governance · 2×4 Risk Clusters',
     '大盘风向与跨资产体制对照': 'Benchmark Regime & Cross-Asset Reference',
     '合约参数与准入链': 'Contract Risk & Gates',
@@ -172,6 +250,7 @@
     '正版授权与机器码绑定（离线证书 / 云端发卡 / Creem）': 'License & Hardware Binding (Offline / Cloud / Creem)',
     '本机硬件指纹': 'Machine Fingerprint',
     '授权状态 / 离线宽限': 'License Status / Grace',
+    '未激活（免费演示模式）': 'Inactive (Free DEMO Mode)',
     '未激活（免费 DEMO 模式）': 'Inactive (Free DEMO Mode)',
     '激活绑定': 'Activate',
     '解绑迁移': 'Deactivate',
@@ -190,28 +269,40 @@
     '开启 FOMC 会议风控黑窗': 'Enable FOMC macro blackout window',
     '开启财报窗口 ±24h 避险': 'Enable US ±24h earnings guard',
     '保存风控参数': 'Save Risk Rules',
-    'v1.5 运维护栏：节假日一键禁新开（entry_pause）& 盘前只读自检哨兵（Pre-Flight Canary）': 'v1.5 Ops Guardrails: Holiday Entry Pause & Pre-Flight Canary',
+    'v1.5 运维护栏：节假日一键禁新开 & 盘前只读自检哨兵': 'v1.5 Ops Guardrails: Holiday Entry Pause & Pre-Flight Canary',
+    '正常运行 · 哨兵正常': 'Active · Canary PASS',
     '正常运行 · 哨兵 PASS': 'Active · Canary PASS',
-    '暂停开仓 · 哨兵 PASS': 'Entries Paused · Canary PASS',
+    '暂停开仓 · 哨兵正常': 'Entries Paused · Canary PASS',
     '开盘哨兵异常': 'Canary FAIL',
     '哨兵 PASS': 'Canary PASS',
+    '哨兵正常': 'Canary PASS',
     '哨兵异常': 'Canary FAIL',
     '暂停开仓': 'PAUSED',
-    '一键「节假日 / 薄盘禁新开」开关（第 8 层 Fail-Closed）': 'Holiday / Thin-Market Entry Pause (Layer 8 Fail-Closed)',
-    'INACTIVE · 正常开仓': 'INACTIVE · Open',
-    'ACTIVE · 暂停新开仓': 'ACTIVE · Paused',
+    '一键「节假日 / 薄盘禁新开」开关（第 8 层强拦截）': 'Holiday / Thin-Market Entry Pause (Layer 8 Fail-Closed)',
+    '未开启 · 正常开仓': 'INACTIVE · Open',
+    '已启用 · 暂停新开仓': 'ACTIVE · Paused',
+    '开启后仅拦截全新开仓（返回': 'Blocks brand-new entries only (returns',
+    '），绝不中断平仓、现有持仓硬止损保护与健康监测；支持按小时自动恢复。': ') without touching exits, active exchange stops, or telemetry; supports auto-resume by hours.',
+    '未启用暂停开关 · 策略按 8 层门禁正常运行。': 'Entry pause inactive · strategy running under 8-layer risk gate.',
     '12h 后自动恢复': 'Auto-resume 12h',
     '24h 后自动恢复': 'Auto-resume 24h',
     '72h 后自动恢复': 'Auto-resume 72h',
     '手动恢复': 'Manual resume',
     '暂停新开仓': 'Pause Entries',
     '恢复开仓': 'Resume',
-    '开盘前只读自检哨兵（Pre-Flight Canary）': 'Read-Only Pre-Flight Canary Probe',
-    'PASS · 3/3 轨道就绪': 'PASS · 3/3 Tracks Ready',
+    '开盘前只读自检哨兵': 'Read-Only Pre-Flight Canary Probe',
+    '通过 · 3/3 轨道就绪': 'PASS · 3/3 Tracks Ready',
+    '纯只读、零下单、不污染审计日志：校验门禁配置健康度、SHA-256 哈希链、': 'Read-only, zero orders, zero audit mutation: checks config health, SHA-256 chain,',
+    '完整性，并对加密/商品/美股三轨执行合成干跑。': 'integrity, and synthetic 3-track dry runs (Crypto / Commodities / Equities).',
+    '加密 4h: 就绪': 'Crypto 4h: READY',
+    '商品 4h: 就绪': 'Commodities 4h: READY',
+    '美股 1h: 就绪': 'Equity 1h: READY',
     '立即盘前自检 →': 'Run Canary Now →',
+    '点击「立即盘前自检」实时核验配置、哈希链与三轨就绪状态。': 'Click Run Canary Now to verify config, SHA-256 chain, and all 3 tracks.',
     '本地下单前风控门禁实测（v1.5 · 8 层 · POST /api/v1/pre-trade-check · Shadow / Enforce）': 'Interactive Pre-Trade Risk Gate Tester (v1.5 · 8 Layers · Shadow / Enforce)',
     '这是干什么用的？模拟你的量化机器人准备下单 → Atlas 在 1ms 内先做 8 层风控校验，再返回放行（ALLOW）或拦单（DENY）。点下方任意「一键场景」，即可看到通俗中文结论与给程序读取的原始 JSON 回执。': 'What is this for? Simulate your trading bot about to send an order → Atlas checks 8 risk layers in <1ms and returns ALLOW or DENY. Click any preset below to read both the plain-English verdict and the raw JSON receipt for your bot.',
     '给机器人 / 程序读取的原始 JSON 回执（API 响应体）': 'Raw JSON receipt returned to your trading bot (API response payload)',
+    '点击上方任意「一键场景」（如 NBIS 宽止损 / AAPL 新闻 VETO / BTC 合规放行），这里会实时展示通俗拦截解读与 API 原始 JSON 回执…': 'Click any preset above (e.g. NBIS Wide Stop / AAPL News VETO / BTC Compliant) to view the plain-English verdict and raw API JSON receipt…',
     'AtlasGuardMixin · @atlas_guard · SHA-256 哈希链审计': 'AtlasGuardMixin · @atlas_guard · SHA-256 Hash-Chained Audit',
     '一键场景：': 'Presets:',
     'DENY · NBIS 宽止损 (8.22%)': 'DENY · NBIS Wide Stop (8.22%)',
@@ -239,11 +330,26 @@
     '新闻与宏观数据源接口': 'News & Macro Calendar Feed',
     '推送通知（Telegram / Discord / 邮箱）': 'Alert Push (Telegram / Discord / Email)',
     '未配置': 'Unconfigured',
+    '未配置 · 顶部将显示 DEMO ACCOUNT': 'Unconfigured · Top bar shows DEMO ACCOUNT',
     '加密保存': 'Save Encrypted',
     '测试连通并查余额': 'Test & Check Balance',
     '测试鉴权': 'Test Auth',
     '核验就绪': 'Verify Ready',
+    '免责声明': 'DISCLAIMER',
+    '本工具仅供风控监测、信息展示与数据可视化参考，不构成任何投资建议。所有交易均由用户自有 API 执行，风险自负。': "This tool is for informational, risk-monitoring, and data visualization purposes only. It does not constitute financial advice. All trades are executed by the user's own API. Trade at your own risk.",
+    '二次确认 · 手动平仓': 'Confirm Manual Close',
+    '认证写接口': 'Authenticated Write',
+    '经由本地控制台的一次性确认信箱提交，宿主执行后再回报回执；不会直接向交易所下单。': 'Submitted via local one-time confirmation mailbox; executed by host daemon rather than directly from browser.',
+    '取消': 'Cancel',
+    '一键全平核销': 'Close All',
+    '确认核销单笔': 'Confirm Close',
+    'Atlas 风控驾驶舱 · 使用须知': 'Atlas Risk Cockpit · Usage Notice',
+    '本地风控观测模式': 'SELF-HOSTED DEMO',
+    '我已阅读并同意以只读风控监测与信息展示模式继续使用。': 'I understand and agree to proceed in informational / risk-monitoring mode.',
+    '继续进入控制台': 'Continue to Cockpit',
     '进入控制页 →': 'Enter Console →',
+    '进入主控制台查看 K 线 →': 'Open Chart in Console →',
+    '× 返回': '× Back',
     '新闻 & 催化': 'News & Catalysts',
     '运行态 & 4核': 'Runtime & 4-Core',
     '财报 & 日程': 'Earnings & Macro',
@@ -272,6 +378,7 @@
   var PLACEHOLDERS = {
     '过滤合约…  按 / 聚焦': 'Filter pairs… press /',
     '输入 AT1-离线证书 / ATO-云端自动绑定码 / Creem Key': 'Enter AT1-Offline / ATO-Cloud / Creem Key',
+    '暂停原因（如圣诞半日市 / 假期薄盘）': 'Pause reason (e.g. holiday / thin liquidity)',
     'Binance API Key（已存则留空保留）': 'Binance API Key (read-only)',
     'Binance API Secret（只写不回显）': 'Binance API Secret (write-only)',
     'Base URL（默认 https://api.deepseek.com）': 'Base URL (default https://api.deepseek.com)',
@@ -282,17 +389,70 @@
     'TG Chat ID 或 SMTP 服务器地址': 'TG Chat ID or SMTP Host'
   };
 
-  function translateDynamic(s) {
+  var CN_COMPANIES = {
+    '英伟达': 'NVIDIA', '英特尔': 'Intel', '美光': 'Micron', '苹果': 'Apple',
+    '亚马逊': 'Amazon', '特斯拉': 'Tesla', '谷歌': 'Alphabet', '博通': 'Broadcom',
+    '迈威尔': 'Marvell', '腾讯': 'Tencent', '甲骨文': 'Oracle', '超威': 'AMD'
+  };
+
+  function translateDynamicEn(s) {
     var t = s;
-    if (EXACT[t]) return EXACT[t];
+    if (EXACT_EN[t]) return EXACT_EN[t];
     t = t
       .replace(/^(\d+)\s*起已自愈$/, '$1 Self-Healed')
       .replace(/^MainPID\s+(.+?)\s*·\s*(\d+)\s*持仓\s*·\s*(\d+)\s*未决$/, 'MainPID $1 · $2 Open · $3 Pending')
+      .replace(/^主进程\s+(.+?)\s*·\s*(\d+)\s*持仓\s*·\s*(\d+)\s*未决$/, 'MainPID $1 · $2 Open · $3 Pending')
+      .replace(/^(.+?)\s*·\s*(\d+)\s*活跃告警$/, '$1 · $2 Active Alerts')
       .replace(/^(\d+)\s*持仓\s*\/\s*(\d+)$/, '$1 Open / $2')
       .replace(/^4h EMA200 顺势门禁\s*·\s*(\d+)\s*合约$/, '4h EMA200 Trend · $1 Pairs')
       .replace(/^目录\s*(.+)$/, 'Cal $1')
       .replace(/^最近窗口\s*(.+)$/, 'Next $1')
+      .replace(/^([A-Z0-9]+)\s*·\s*([\u4e00-\u9fff]+)\s*·\s*T-(\d+)d\s*(?:倒计时|Countdown)$/, function (_, sym, cn, d) {
+        return sym + (CN_COMPANIES[cn] ? (' · ' + CN_COMPANIES[cn]) : '') + ' · T-' + d + 'd Countdown';
+      })
       .replace(/^(.+?)\s*·\s*T-(\d+)d\s*倒计时$/, '$1 · T-$2d Countdown')
+      .replace(/^([A-Z0-9]+)\s*财报窗口\s*±24h$/, '$1 Earnings ±24h')
+      .replace(/^宏观\s*★(\d+)$/, 'Macro ★$1')
+      .replace(/^有效至\s*(.+)$/, 'Valid until $1')
+      .replace(/^(\d+)\s*分钟前$/, '$1m ago')
+      .replace(/^(\d+)\s*小时前$/, '$1h ago')
+      .replace(/^(\d+)\s*天前$/, '$1d ago')
+      .replace(/^刚刚$/, 'Just now')
+      .replace(/^([A-Z0-9]+)\s*·\s*催化门禁\s*VETO\s*示例：重大利多落地.*$/, '$1 · News VETO Demo: Major Bullish Catalyst')
+      .replace(/^催化门禁\s*VETO\s*示例：重大利多落地\s*·\s*自动拦截逆新闻做空(?:\s*·\s*(.+))?$/, function (_, rest) {
+        return 'News VETO Demo: Major Bullish Catalyst · Counter-Short Blocked' + (rest ? (' · ' + rest) : '');
+      })
+      .replace(/^【VETO 门禁示例】.*$/, '[VETO Demo] $8.5B US supply pact blocks counter-news AAPL short')
+      .replace(/^Binance\s*永续实时\s*24h\s*波动\s*([+-]?[0-9.]+%)（现价\s*([0-9.,]+)），点击直切(?:实盘|实时)\s*K\s*线(?:观测)?$/, 'Binance Perp 24h move $1 (last $2) — click to inspect live chart')
+      .replace(/^(\w+)\s*K\s*线\s*·\s*触发轨\s*([0-9.,—]+)\s*·\s*结构止损\s*([0-9.,—]+)\s*[\(（]([0-9.%—]+)[\)）]\s*·\s*4h\s*EMA200\s*([0-9.,—]+)$/, '$1 Chart · Trigger $2 · Struct Stop $3 ($4) · 4h EMA200 $5')
+      .replace(/^▲\s*触发\s*(.+)$/, '▲ Trigger $1')
+      .replace(/^▼\s*(?:演示止损|实盘止损|止损)\s*(.+)$/, '▼ Stop $1')
+      .replace(/^模拟演示仓\s*·\s*(.+)$/, 'Demo Position · $1')
+      .replace(/^实盘持仓\s*·\s*(.+)$/, 'Open Position · $1')
+      .replace(/^入场\s*([0-9.,]+)\s*·\s*标记\s*([0-9.,]+)\s*·\s*(?:交易所止损|演示止损|实盘止损)\s*(.+)$/, 'Entry $1 · Mark $2 · Stop $3')
+      .replace(/^多\s*([0-9.]+)$/, 'L $1')
+      .replace(/^空\s*([0-9.]+)$/, 'S $1')
+      .replace(/^多\s*(\d+)\s*·\s*空\s*(\d+)\s*·\s*持\s*(\d+)$/, 'L $1 · S $2 · Open $3')
+      .replace(/^VETO\s*(\d+)\s*·\s*观察\s*(\d+)$/, 'VETO $1 · Watch $2')
+      .replace(/^主核\s*([0-9.%—]+)\s*·\s*内存\s*([0-9.%—]+)$/, 'CPU $1 · RAM $2')
+      .replace(/^(.+?)\s*·\s*(DEMO|演示|[0-9$.,U]+)\s*·\s*(\d+\/\d+)\s*仓\s*·\s*(\d+)\s*告警$/, '$1 · $2 · $3 Open · $4 Alerts')
+      .replace(/^(\d+)\s*\/\s*(\d+)\s*条$/, '$1 / $2 items')
+      .replace(/^匹配新闻\s*(\d+)\s*条\s*·\s*点看\s*K\s*线$/, '$1 news matched · view chart')
+      .replace(/^已核实\s*(\d+)\s*·\s*待复核\s*(\d+)$/, '$1 Confirmed · $2 Pending')
+      .replace(/^仅看\s*([A-Z0-9]+)$/, 'Only $1')
+      .replace(/^当前\s*(\d+)\s*个标的中\s*(\d+)\s*个处于\s*4h\s*EMA200\s*纠缠\/冷却震荡区，系统已进入休眠保护模式，已为你过滤掉\s*(\d+)\s*次无效\/逆势突破。$/, '$2 of $1 pairs are inside 4h EMA200 chop/cooldown; defensive sleep filtered $3 counter-trend breakouts.')
+      .replace(/^([A-Z0-9]+)\s*·\s*贴EMA200$/, '$1 · Near EMA200')
+      .replace(/^\+(\d+)\s*项$/, '+$1 more')
+      .replace(/^盈利因子\s*PF\s*([0-9.]+)$/, 'Profit Factor $1')
+      .replace(/^累计\s*([+-]?[0-9.]+%)\s*·\s*仅比例$/, 'Cum $1 · Pure %')
+      .replace(/^已平仓\s*(\d+)\s*笔\s*·\s*捕获\s*(\d+)\s*波段\s*·\s*止损\/试错\s*(\d+)\s*次$/, '$1 Closed · $2 Captured · $3 Trials')
+      .replace(/^([0-9/:\s]+)\s*·\s*(移动止盈|交易所硬止损|策略自动离场|假破位提前离场)\s*·\s*持仓\s*(.+)$/, function (_, dt, why, dur) {
+        var map = { '移动止盈': 'Trailing TP', '交易所硬止损': 'Hard Stop', '策略自动离场': 'Rule Exit', '假破位提前离场': 'Early Exit' };
+        return dt.trim() + ' · ' + (map[why] || why) + ' · Held ' + dur;
+      })
+      .replace(/^标的\s*([+-]?[0-9.]+%)$/, 'Asset $1')
+      .replace(/^新闻催化：(.+)$/, 'Catalyst: $1')
+      .replace(/^持仓\s*(\d+)\s*·\s*待触发\s*(\d+)\s*·\s*逆滤\s*(\d+)\s*·\s*恐慌\s*(\d+)$/, 'Open $1 · Armed $2 · Blk $3 · Stby $4')
       .replace(/^入\s*([0-9.,]+)$/, 'In $1')
       .replace(/^现\s*([0-9.,]+)$/, 'Now $1')
       .replace(/^止\s*([0-9.,]+)$/, 'Stop $1')
@@ -347,13 +507,12 @@
       .replace(/^体制门禁 BEAR 熊市 · SMA100 偏离\s*(.+)$/, 'Regime BEAR · vs SMA100 $1')
       .replace(/^全景观测台\s*·\s*(.+)$/, 'Risk Console · $1')
       .replace(/^现价\s*([0-9.,]+)\s*·\s*EMA200\s*([0-9.,]+)\s*·\s*偏离\s*(.+)$/, 'Last $1 · EMA200 $2 · Dist $3')
-      .replace(/^入场\s*([0-9.,]+)\s*·\s*标记\s*([0-9.,]+)\s*·\s*交易所止损\s*(.+)$/, 'Entry $1 · Mark $2 · Exch Stop $3')
-      .replace(/^实盘持仓\s*·\s*(.+)$/, 'Open Position · $1')
       .replace(/^无持仓\s*·\s*(\d+)\s*挂单$/, 'Flat · $1 Orders')
       .replace(/^持仓\s*(\d+)\s*·\s*(\d+)\s*挂单$/, 'Open $1 · $2 Orders')
       .replace(/^(.+?)\s*·\s*4h 顺势突破$/, '$1 · 4h Trend')
       .replace(/^(.+?)\s*·\s*空头观察$/, '$1 · Short Watch')
       .replace(/^(.+?)\s*·\s*在仓护航$/, '$1 · Protected')
+      .replace(/^当前：(.+)$/, 'Active: $1')
       .replace(/^加密货币簇/, 'Crypto')
       .replace(/^能源期货簇/, 'Energy')
       .replace(/^黄金贵金属/, 'Metals')
@@ -393,7 +552,7 @@
             origText.set(node, trimmed);
             zhSrc = trimmed;
           }
-          var en = translateDynamic(zhSrc);
+          var en = translateDynamicEn(zhSrc);
           if (en && en !== trimmed) {
             node.nodeValue = raw.replace(trimmed, en);
           }
@@ -416,6 +575,19 @@
           if (origPh) inp.setAttribute('placeholder', origPh);
         }
       }
+      var ptcOut = document.getElementById('ptc-out');
+      if (ptcOut) {
+        var poTxt = (ptcOut.textContent || '').trim();
+        var zhDef = '点击上方任意「一键场景」（如 NBIS 宽止损 / AAPL 新闻 VETO / BTC 合规放行），这里会实时展示通俗拦截解读与 API 原始 JSON 回执…';
+        var enDef = 'Click any preset above (e.g. NBIS Wide Stop / AAPL News VETO / BTC Compliant) to view the plain-English verdict and raw API JSON receipt…';
+        if (curLang === 'en' && poTxt === zhDef) ptcOut.textContent = enDef;
+        else if (curLang === 'zh' && poTxt === enDef) ptcOut.textContent = zhDef;
+      }
+      var epReason = document.getElementById('ep-reason');
+      if (epReason) {
+        if (curLang === 'en' && epReason.value === '节假日 / 薄盘流动性暂停') epReason.value = 'Holiday / thin-market pause';
+        else if (curLang === 'zh' && epReason.value === 'Holiday / thin-market pause') epReason.value = '节假日 / 薄盘流动性暂停';
+      }
     } finally {
       startObserver();
     }
@@ -428,7 +600,7 @@
       btn.classList.toggle('active', curLang === 'en');
     }
     document.documentElement.lang = curLang === 'en' ? 'en' : 'zh-CN';
-    ['view-portal', 'view-app', 'mc-mask'].forEach(function (id) {
+    ['view-portal', 'view-app', 'mc-mask', 'ack-mask'].forEach(function (id) {
       applyTree(document.getElementById(id));
     });
   }
@@ -446,7 +618,7 @@
     if (!observer) {
       observer = new MutationObserver(scheduleApply);
     }
-    ['view-portal', 'view-app'].forEach(function (id) {
+    ['view-portal', 'view-app', 'mc-mask', 'ack-mask'].forEach(function (id) {
       var el = document.getElementById(id);
       if (el) observer.observe(el, { childList: true, subtree: true, characterData: true });
     });
@@ -459,6 +631,7 @@
     try {
       window.dispatchEvent(new CustomEvent('atlas:lang-change', { detail: { lang: curLang } }));
     } catch (e) {}
+    setTimeout(applyAll, 40);
   }
 
   function init() {

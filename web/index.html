@@ -8,13 +8,14 @@
 <meta name="color-scheme" content="dark" />
 <title>Atlas Risk Cockpit v1.5 — Local Risk Firewall &amp; Multi-Asset Console</title>
 <link rel="stylesheet" href="/style.css?v=5.1.0" />
-<link rel="stylesheet" href="/terminal.css?v=5.1.9" />
+<link rel="stylesheet" href="/terminal.css?v=5.2.0" />
 </head>
 <body>
 <script src="/boot-v46.js"></script>
 <div class="wallpaper" id="wallpaper">
   <video class="main-wp-video" id="main-vid-a" src="/media/console-wallpaper-seaside.mp4" poster="/media/console-poster.jpg" muted playsinline webkit-playsinline preload="none"></video>
   <video class="main-wp-video" id="main-vid-b" src="/media/console-wallpaper-seaside.mp4" poster="/media/console-poster.jpg" muted playsinline webkit-playsinline preload="none"></video>
+  <img class="main-wp-img" id="main-wp-img" alt="" hidden />
 </div>
 <div class="warp-veil" id="warp-veil"></div>
 
@@ -22,6 +23,7 @@
   <div class="portal-stage" id="portal-stage">
     <video class="portal-video" id="wp-vid-a" src="/media/portal-wallpaper-anime.mp4?v=hd1" poster="/media/portal-poster.jpg?v=hd1" muted playsinline webkit-playsinline preload="none"></video>
     <video class="portal-video" id="wp-vid-b" src="/media/portal-wallpaper-anime.mp4?v=hd1" poster="/media/portal-poster.jpg?v=hd1" muted playsinline webkit-playsinline preload="none"></video>
+    <img class="portal-img" id="wp-img" alt="" hidden />
     <svg class="portal-svg" id="portal-svg"></svg>
     <svg class="portal-fan-svg" id="portal-fan-svg"></svg>
     <div class="portal-fan-bar" id="portal-fan-bar" hidden></div>
@@ -43,6 +45,27 @@
     <div class="portal-top-brand" data-on="enterConsole|main" title="进入主控制台">
       <img src="/media/atlas-avatar-512.png" alt="Atlas" />
       <div><strong>ATLAS</strong><small id="portal-version">读取中</small></div>
+    </div>
+
+    <div class="portal-wp-wrap" id="portal-wp-wrap">
+      <button type="button" class="portal-wp-btn" id="btn-portal-wp" title="更换引导页壁纸（支持内置预置或上传本地图片 / 视频）">🖼 更换壁纸</button>
+      <div class="portal-wp-pop glass" id="portal-wp-pop" hidden>
+        <div class="pwp-head">
+          <b>引导页壁纸设置</b>
+          <button type="button" class="pwp-close" id="btn-pwp-close" aria-label="关闭">×</button>
+        </div>
+        <div class="pwp-presets">
+          <button type="button" class="pwp-opt" data-wp-target="portal" data-wp-preset="anime">星穹动态壁纸</button>
+          <button type="button" class="pwp-opt" data-wp-target="portal" data-wp-preset="seaside">海风动态壁纸</button>
+          <button type="button" class="pwp-opt" data-wp-target="portal" data-wp-preset="chris">静谧插画壁纸</button>
+          <button type="button" class="pwp-opt" data-wp-target="portal" data-wp-preset="obsidian">纯黑极简背景</button>
+        </div>
+        <div class="pwp-actions">
+          <label class="set-btn primary pwp-upload-lbl">上传本地图片 / 视频<input type="file" id="wp-file-portal-quick" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm" hidden /></label>
+          <button type="button" class="set-btn" data-wp-target="portal" data-wp-preset="default">恢复默认</button>
+        </div>
+        <small class="pwp-msg" id="pwp-msg-portal">支持 JPG / PNG / WebP / MP4 / WebM</small>
+      </div>
     </div>
 
     <div class="orb-mesh-actor" id="orb-core" data-on="orbClick" title="返回引导首页">
@@ -472,18 +495,18 @@
 
         <article class="glass set-card set-card-wide" id="card-ops-guard">
           <div class="sec-head">
-            <h3>v1.5 运维护栏：节假日一键禁新开（entry_pause）&amp; 盘前只读自检哨兵（Pre-Flight Canary）</h3>
-            <span class="badge teal" id="ops-guard-badge">正常运行 · 哨兵 PASS</span>
+            <h3>v1.5 运维护栏：节假日一键禁新开 &amp; 盘前只读自检哨兵</h3>
+            <span class="badge teal" id="ops-guard-badge">正常运行 · 哨兵正常</span>
           </div>
           <div class="ops-guard-grid">
             <div class="ops-guard-box">
               <div class="ops-guard-head">
-                <b>一键「节假日 / 薄盘禁新开」开关（第 8 层 Fail-Closed）</b>
-                <span class="badge" id="ep-status-pill">INACTIVE · 正常开仓</span>
+                <b>一键「节假日 / 薄盘禁新开」开关（第 8 层强拦截）</b>
+                <span class="badge" id="ep-status-pill">未开启 · 正常开仓</span>
               </div>
               <p class="set-note">开启后仅拦截全新开仓（返回 <code>ENTRY_PAUSE_ACTIVE</code>），绝不中断平仓、现有持仓硬止损保护与健康监测；支持按小时自动恢复。</p>
               <div class="ops-guard-row">
-                <input type="text" class="set-input" id="ep-reason" value="Holiday / thin-market pause" placeholder="暂停原因（如圣诞半日市 / 假期薄盘）" />
+                <input type="text" class="set-input" id="ep-reason" value="节假日 / 薄盘流动性暂停" placeholder="暂停原因（如圣诞半日市 / 假期薄盘）" />
                 <select class="set-input ops-hrs-sel" id="ep-hours">
                   <option value="12">12h 后自动恢复</option>
                   <option value="24" selected>24h 后自动恢复</option>
@@ -498,19 +521,65 @@
 
             <div class="ops-guard-box">
               <div class="ops-guard-head">
-                <b>开盘前只读自检哨兵（Pre-Flight Canary）</b>
-                <span class="badge teal" id="canary-status-pill">PASS · 3/3 轨道就绪</span>
+                <b>开盘前只读自检哨兵</b>
+                <span class="badge teal" id="canary-status-pill">通过 · 3/3 轨道就绪</span>
               </div>
               <p class="set-note">纯只读、零下单、不污染审计日志：校验门禁配置健康度、SHA-256 哈希链、<code>entry_pause</code> 完整性，并对加密/商品/美股三轨执行合成干跑。</p>
               <div class="ops-guard-row">
                 <div class="ops-canary-tracks" id="canary-tracks">
-                  <span class="ptc-vpill ok">Crypto 4h: READY</span>
-                  <span class="ptc-vpill ok">Commodities 4h: READY</span>
-                  <span class="ptc-vpill ok">Equity 1h: READY</span>
+                  <span class="ptc-vpill ok">加密 4h: 就绪</span>
+                  <span class="ptc-vpill ok">商品 4h: 就绪</span>
+                  <span class="ptc-vpill ok">美股 1h: 就绪</span>
                 </div>
                 <button type="button" class="set-btn primary" id="btn-canary-run">立即盘前自检 →</button>
               </div>
-              <p class="set-msg" id="canary-msg">点击「立即盘前自检」调用 GET /api/v1/preflight-canary?refresh=1 核验全链路。</p>
+              <p class="set-msg" id="canary-msg">点击「立即盘前自检」实时核验配置、哈希链与三轨就绪状态。</p>
+            </div>
+          </div>
+        </article>
+
+        <article class="glass set-card set-card-wide" id="card-wallpaper">
+          <div class="sec-head">
+            <h3>外观与自定义壁纸（引导页 / 控制台独立更换）</h3>
+            <span class="badge ice" id="wp-sync-badge">支持本地图片 &amp; MP4 视频</span>
+          </div>
+          <div class="ops-guard-grid">
+            <div class="ops-guard-box">
+              <div class="ops-guard-head">
+                <b>引导页壁纸（星穹门户背景）</b>
+                <span class="badge gold" id="wp-cur-portal">当前：星穹动态壁纸</span>
+              </div>
+              <p class="set-note">更换后立即生效并保存在本地配置目录；支持 JPG / PNG / WebP 静态图与 MP4 / WebM 动态视频（≤ 64 MB）。</p>
+              <div class="pwp-presets">
+                <button type="button" class="pwp-opt" data-wp-target="portal" data-wp-preset="anime">星穹动态壁纸</button>
+                <button type="button" class="pwp-opt" data-wp-target="portal" data-wp-preset="seaside">海风动态壁纸</button>
+                <button type="button" class="pwp-opt" data-wp-target="portal" data-wp-preset="chris">静谧插画壁纸</button>
+                <button type="button" class="pwp-opt" data-wp-target="portal" data-wp-preset="obsidian">纯黑极简背景</button>
+              </div>
+              <div class="ops-guard-row">
+                <label class="set-btn primary pwp-upload-lbl">上传引导页图片 / 视频<input type="file" id="wp-file-portal" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm" hidden /></label>
+                <button type="button" class="set-btn" data-wp-target="portal" data-wp-preset="default">恢复默认</button>
+              </div>
+              <p class="set-msg" id="wp-msg-portal">也可在引导页右上角点击「更换壁纸」实时预览切换。</p>
+            </div>
+
+            <div class="ops-guard-box">
+              <div class="ops-guard-head">
+                <b>主控制台壁纸（交易终端背景）</b>
+                <span class="badge teal" id="wp-cur-console">当前：海风动态壁纸</span>
+              </div>
+              <p class="set-note">独立控制主控制台底图，不影响引导页；切换到纯黑背景时自动同步高对比度极简终端模式。</p>
+              <div class="pwp-presets">
+                <button type="button" class="pwp-opt" data-wp-target="console" data-wp-preset="seaside">海风动态壁纸</button>
+                <button type="button" class="pwp-opt" data-wp-target="console" data-wp-preset="anime">星穹动态壁纸</button>
+                <button type="button" class="pwp-opt" data-wp-target="console" data-wp-preset="chris">静谧插画壁纸</button>
+                <button type="button" class="pwp-opt" data-wp-target="console" data-wp-preset="obsidian">机构纯黑模式</button>
+              </div>
+              <div class="ops-guard-row">
+                <label class="set-btn primary pwp-upload-lbl">上传控制台图片 / 视频<input type="file" id="wp-file-console" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm" hidden /></label>
+                <button type="button" class="set-btn" data-wp-target="console" data-wp-preset="default">恢复默认</button>
+              </div>
+              <p class="set-msg" id="wp-msg-console">快捷键 M 可随时在极简纯黑与空间壁纸间一键切换。</p>
             </div>
           </div>
         </article>
@@ -606,10 +675,10 @@
           <div class="sec-head">
             <div class="vfy-head-l">
               <h3>公开前向风控验证账本（90 天冻结期）</h3>
-              <span class="badge teal">REAL PRE-REGISTERED AUDIT · 非 Demo 模拟数据</span>
+              <span class="badge teal" id="vfy-real-badge">真实预注册审计 · 非演示数据</span>
             </div>
             <div class="vfy-head-r">
-              <span class="badge gold" id="vfy-status-badge">FREEZE_ACTIVE · Day 1 / 90</span>
+              <span class="badge gold" id="vfy-status-badge">冻结验证中 · 第 1 / 90 天</span>
               <a class="set-btn primary vfy-ext-btn" id="vfy-ext-link" href="../verify/" target="_blank" rel="noopener">独立验证页 ↗</a>
             </div>
           </div>
@@ -617,7 +686,7 @@
           <div class="vfy-prog-wrap">
             <div class="vfy-prog-meta">
               <span>90 天 / 50 笔冻结期进度</span>
-              <b class="mono" id="vfy-prog-nums">0 / 50 笔 · Day 1 / 90 · 下期 2027-01-07</b>
+              <b class="mono" id="vfy-prog-nums">0 / 50 笔 · 第 1 / 90 天 · 下期 2027-01-07</b>
             </div>
             <svg class="vfy-prog-svg" viewBox="0 0 1000 14" preserveAspectRatio="none" role="img" aria-label="Freeze Progress">
               <rect x="0" y="2" width="1000" height="10" rx="5" fill="rgba(255,255,255,0.07)" />
@@ -626,9 +695,9 @@
             </svg>
           </div>
           <div class="vfy-kpi-grid">
-            <div class="vfy-kpi"><span>盘前只读哨兵健康率</span><b class="teal" id="vfy-k-canary">100.0%</b><small id="vfy-k-canary-sub">4/4 checks · 3/3 tracks</small></div>
+            <div class="vfy-kpi"><span>盘前只读哨兵健康率</span><b class="teal" id="vfy-k-canary">100.0%</b><small id="vfy-k-canary-sub">4/4 校验 · 3/3 轨道</small></div>
             <div class="vfy-kpi"><span>交易所硬止损覆盖率</span><b class="teal" id="vfy-k-stop">100.0%</b><small>裸仓放行新单 = 0</small></div>
-            <div class="vfy-kpi"><span>SHA-256 审计链完整度</span><b class="gold" id="vfy-k-chain">VERIFIED</b><small>单调序号哈希链</small></div>
+            <div class="vfy-kpi"><span>SHA-256 审计链完整度</span><b class="gold" id="vfy-k-chain">校验完整</b><small>单调序号哈希链</small></div>
             <div class="vfy-kpi"><span>实盘 vs 回放一致率</span><b class="ice" id="vfy-k-replay">待首笔</b><small>第 0 笔起计</small></div>
             <div class="vfy-kpi"><span>冻结期累计收益率（纯 %）</span><b id="vfy-k-ret">0.00%</b><small>归一化比例 · 零资金披露</small></div>
             <div class="vfy-kpi"><span>冻结期峰值最大回撤</span><b id="vfy-k-dd">0.00%</b><small>单笔目标风险 &lt;= 1.0%</small></div>
@@ -642,7 +711,7 @@
               <span class="badge ice">SHA-256 · MIT</span>
             </div>
             <div class="vfy-hash-row">
-              <span>冻结规则集总哈希（v1.5 Canonical SHA-256）</span>
+              <span>冻结规则集总哈希（v1.5 规范化 SHA-256）</span>
               <button type="button" class="set-btn" id="btn-vfy-copy-rule">复制哈希</button>
             </div>
             <code class="vfy-hash-code gold" id="vfy-rule-hash">—</code>
@@ -662,7 +731,7 @@
           <article class="glass vfy-card">
             <div class="sec-head">
               <h3>前向双周验证报告 &amp; 60 笔消融基线</h3>
-              <span class="badge gold">BI-WEEKLY</span>
+              <span class="badge gold">双周更新</span>
             </div>
             <div class="vfy-reports" id="vfy-reports-box"></div>
             <div class="vfy-ablation-strip">
@@ -676,7 +745,7 @@
         <article class="glass vfy-card">
           <div class="sec-head">
             <h3>前向逐笔脱敏执行记录（纯 R 倍数 / 纯收益率 %）</h3>
-            <span class="badge" id="vfy-trades-badge">0 / 50 TRADES</span>
+            <span class="badge" id="vfy-trades-badge">0 / 50 笔</span>
           </div>
           <div class="vfy-table-wrap">
             <table class="vfy-table">
@@ -690,8 +759,8 @@
     </div>
 
     <footer class="glass legal-footer" id="legal-disclaimer-footer" role="contentinfo">
-      <span class="legal-pill">DISCLAIMER</span>
-      <p id="legal-disclaimer-text">This tool is for informational, risk-monitoring, and data visualization purposes only. It does not constitute financial advice. All trades are executed by the user's own API. Trade at your own risk.</p>
+      <span class="legal-pill" id="legal-pill">免责声明</span>
+      <p id="legal-disclaimer-text">本工具仅供风控监测、信息展示与数据可视化参考，不构成任何投资建议。所有交易均由用户自有 API 执行，风险自负。</p>
     </footer>
 
   </div>
@@ -717,19 +786,19 @@
   <div class="mc-mask" id="ack-mask" hidden>
     <div class="mc-modal" role="dialog" aria-modal="true" aria-labelledby="ack-title">
       <div class="mc-head">
-        <h3 id="ack-title">Atlas Risk Cockpit · Usage Notice</h3>
-        <span class="badge gold">SELF-HOSTED DEMO</span>
+        <h3 id="ack-title">Atlas 风控驾驶舱 · 使用须知</h3>
+        <span class="badge gold" id="ack-badge">本地风控观测模式</span>
       </div>
-      <p class="mc-sub" id="ack-body">This tool is for informational, risk-monitoring, and data visualization purposes only. It does not constitute financial advice. All trades are executed by the user's own API. Trade at your own risk.</p>
-      <label class="ack-check"><input type="checkbox" id="ack-checkbox" /> <span>I understand and agree to proceed in informational / risk-monitoring mode.</span></label>
+      <p class="mc-sub" id="ack-body">本工具仅供风控监测、信息展示与数据可视化参考，不构成任何投资建议。所有交易均由用户自有 API 执行，风险自负。</p>
+      <label class="ack-check"><input type="checkbox" id="ack-checkbox" /> <span id="ack-check-txt">我已阅读并同意以只读风控监测与信息展示模式继续使用。</span></label>
       <div class="mc-actions">
-        <button type="button" class="mc-confirm" id="ack-confirm" disabled>Continue to Cockpit</button>
+        <button type="button" class="mc-confirm" id="ack-confirm" disabled>继续进入控制台</button>
       </div>
     </div>
   </div>
 
-<script src="/app.js?v=5.1.9" defer></script>
+<script src="/app.js?v=5.2.0" defer></script>
 <script src="/demo-tour.js?v=5.1.9" defer></script>
-<script src="/i18n-ui.js?v=5.1.8" defer></script>
+<script src="/i18n-ui.js?v=5.2.0" defer></script>
 </body>
 </html>

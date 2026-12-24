@@ -378,7 +378,7 @@ def _build_status(pair_filter: str | None = None):
         captured_at=now_iso,
         mode='DEMO',
         display_only=True,
-        release={'release': 'atlas-risk-cockpit-v1.4', 'release_tag': 'v1.4.0'},
+        release={'release': 'atlas-risk-cockpit-v1.5', 'release_tag': 'v1.5.1'},
         service={'ActiveState': 'active', 'SubState': 'running', 'MainPID': 'DEMO', 'NRestarts': 0},
         collection_timing={
             'total_ms': 420.0,
@@ -543,8 +543,94 @@ def _build_news():
     )
 
 
+WALLPAPER_PRESETS = {
+    'anime': {'preset': 'anime', 'kind': 'video', 'url': '/media/portal-wallpaper-anime.mp4?v=hd1', 'poster': '/media/portal-poster.jpg?v=hd1'},
+    'seaside': {'preset': 'seaside', 'kind': 'video', 'url': '/media/console-wallpaper-seaside.mp4', 'poster': '/media/console-poster.jpg'},
+    'chris': {'preset': 'chris', 'kind': 'image', 'url': '/media/atlas-chris-wallpaper.jpg', 'poster': ''},
+    'obsidian': {'preset': 'obsidian', 'kind': 'obsidian', 'url': '', 'poster': ''},
+}
+WALLPAPER_EXTS = {
+    '.jpg': ('image', 'image/jpeg'),
+    '.jpeg': ('image', 'image/jpeg'),
+    '.png': ('image', 'image/png'),
+    '.webp': ('image', 'image/webp'),
+    '.mp4': ('video', 'video/mp4'),
+    '.webm': ('video', 'video/webm'),
+}
+MAX_WALLPAPER_BYTES = 64 * 1024 * 1024
+
+
 class DemoHandler(BaseHTTPRequestHandler):
     gate: PreTradeRiskGate = None  # attached by create_server()
+
+    def _wp_dir(self) -> pathlib.Path:
+        return self.gate.data_dir / 'wallpapers'
+
+    def _wp_prefs_path(self) -> pathlib.Path:
+        return self.gate.data_dir / 'wallpaper_prefs.json'
+
+    def _read_wp_prefs(self) -> dict:
+        prefs = {
+            'schema': 'atlas_wallpaper_prefs_v1',
+            'portal': dict(WALLPAPER_PRESETS['anime']),
+            'console': dict(WALLPAPER_PRESETS['seaside']),
+        }
+        p = self._wp_prefs_path()
+        if p.is_file():
+            try:
+                raw = json.loads(p.read_text(encoding='utf-8'))
+                for k in ('portal', 'console'):
+                    if isinstance(raw.get(k), dict):
+                        it = dict(raw[k])
+                        if it.get('preset') == 'custom':
+                            fn = pathlib.Path(str(it.get('file') or '')).name
+                            if not fn or not (self._wp_dir() / fn).is_file():
+                                continue
+                        prefs[k] = it
+            except Exception:
+                pass
+        return prefs
+
+    def _write_wp_prefs(self, prefs: dict) -> dict:
+        self.gate.data_dir.mkdir(parents=True, exist_ok=True)
+        self._wp_prefs_path().write_text(json.dumps(prefs, ensure_ascii=False, indent=2), encoding='utf-8')
+        return prefs
+
+    def _send_file(self, target: pathlib.Path, cache_control: str = 'public, max-age=300'):
+        size = target.stat().st_size
+        ctype, _ = mimetypes.guess_type(str(target))
+        if not ctype:
+            ctype = WALLPAPER_EXTS.get(target.suffix.lower(), ('', 'application/octet-stream'))[1]
+        range_hdr = self.headers.get('Range') or ''
+        import re as _re
+        m = _re.match(r'^bytes=(\d*)-(\d*)$', range_hdr.strip())
+        if m:
+            s_raw, e_raw = m.group(1), m.group(2)
+            start = int(s_raw) if s_raw else max(0, size - int(e_raw or '0'))
+            end = int(e_raw) if (s_raw and e_raw) else (size - 1)
+            start = max(0, min(start, max(0, size - 1)))
+            end = max(start, min(end, max(0, size - 1)))
+            length = max(0, end - start + 1)
+            with target.open('rb') as f:
+                f.seek(start)
+                chunk = f.read(length)
+            self.send_response(206)
+            self.send_header('Content-Type', ctype)
+            self.send_header('Accept-Ranges', 'bytes')
+            self.send_header('Content-Range', f'bytes {start}-{end}/{size}')
+            self.send_header('Content-Length', str(len(chunk)))
+            self.send_header('Cache-Control', cache_control)
+            self.end_headers()
+            self.wfile.write(chunk)
+            return
+        data = target.read_bytes()
+        self.send_response(200)
+        self.send_header('Content-Type', ctype)
+        self.send_header('Accept-Ranges', 'bytes')
+        self.send_header('Content-Length', str(len(data)))
+        self.send_header('Cache-Control', cache_control)
+        self.end_headers()
+        self.wfile.write(data)
 
     def log_message(self, fmt, *args):
         pass
@@ -571,7 +657,45 @@ class DemoHandler(BaseHTTPRequestHandler):
 
     def do_POST(self):
         sp = urlsplit(self.path)
-        if sp.path not in ('/api/v1/pre-trade-check', '/api/v1/entry-pause', '/api/v1/preflight-canary'):
+        qs = parse_qs(sp.query)
+        if sp.path == '/api/settings/wallpaper/upload':
+            tgt = str((qs.get('target') or ['portal'])[0]).strip().lower()
+            if tgt not in ('portal', 'console'):
+                return self._send_json({'ok': False, 'error': 'INVALID_TARGET'}, code=400)
+            raw_ext = str((qs.get('ext') or [''])[0]).strip().lower()
+            if not raw_ext.startswith('.'):
+                raw_ext = '.' + raw_ext
+            if raw_ext not in WALLPAPER_EXTS:
+                return self._send_json({'ok': False, 'error': 'UNSUPPORTED_FORMAT'}, code=400)
+            try:
+                length = int(self.headers.get('Content-Length') or '0')
+            except ValueError:
+                return self._send_json({'ok': False, 'error': 'INVALID_CONTENT_LENGTH'}, code=400)
+            if length <= 0 or length > MAX_WALLPAPER_BYTES:
+                return self._send_json({'ok': False, 'error': 'FILE_SIZE_INVALID'}, code=400)
+            blob = self.rfile.read(length)
+            wp_dir = self._wp_dir()
+            wp_dir.mkdir(parents=True, exist_ok=True)
+            for old in wp_dir.glob(f'custom_{tgt}.*'):
+                try:
+                    old.unlink()
+                except OSError:
+                    pass
+            fname = f'custom_{tgt}{raw_ext}'
+            (wp_dir / fname).write_bytes(blob)
+            disp = str((qs.get('name') or [fname])[0]).strip()[:80] or fname
+            prefs = self._read_wp_prefs()
+            prefs[tgt] = {
+                'preset': 'custom',
+                'kind': WALLPAPER_EXTS[raw_ext][0],
+                'file': fname,
+                'name': disp,
+                'url': f'/api/wallpapers/{fname}?t={int(datetime.now(timezone.utc).timestamp())}',
+                'poster': '',
+            }
+            self._write_wp_prefs(prefs)
+            return self._send_json({'ok': True, 'target': tgt, 'spec': prefs[tgt], 'prefs': prefs}, code=200)
+        if sp.path not in ('/api/v1/pre-trade-check', '/api/v1/entry-pause', '/api/v1/preflight-canary', '/api/settings/wallpaper'):
             return self._send_json({'ok': False, 'error': 'NOT_FOUND'}, code=404)
         try:
             length = int(self.headers.get('Content-Length') or '0')
@@ -589,6 +713,19 @@ class DemoHandler(BaseHTTPRequestHandler):
             return self._send_json({'ok': False, 'error': f'INVALID_JSON: {exc}'}, code=400)
         if not isinstance(payload, dict):
             return self._send_json({'ok': False, 'error': 'JSON_OBJECT_REQUIRED'}, code=400)
+        if sp.path == '/api/settings/wallpaper':
+            tgt = str(payload.get('target') or 'portal').strip().lower()
+            preset = str(payload.get('preset') or 'default').strip().lower()
+            if tgt not in ('portal', 'console'):
+                return self._send_json({'ok': False, 'error': 'INVALID_TARGET'}, code=400)
+            if preset == 'default':
+                preset = 'anime' if tgt == 'portal' else 'seaside'
+            if preset not in WALLPAPER_PRESETS:
+                return self._send_json({'ok': False, 'error': 'INVALID_PRESET'}, code=400)
+            prefs = self._read_wp_prefs()
+            prefs[tgt] = dict(WALLPAPER_PRESETS[preset])
+            self._write_wp_prefs(prefs)
+            return self._send_json({'ok': True, 'target': tgt, 'spec': prefs[tgt], 'prefs': prefs}, code=200)
         if sp.path == '/api/v1/entry-pause':
             try:
                 paused = bool(payload.get('paused'))
@@ -668,6 +805,19 @@ class DemoHandler(BaseHTTPRequestHandler):
                 rep = run_preflight_canary(self.gate, output_path=self.gate.canary_path)
                 self.gate.set_canary_status(rep)
             return self._send_json(rep, code=200 if rep.get('status') == 'PASS' else 503)
+        if path == '/api/settings/wallpaper':
+            return self._send_json(self._read_wp_prefs())
+        if path.startswith('/api/wallpapers/'):
+            import re as _re
+            fname = pathlib.Path(path[len('/api/wallpapers/'):]).name
+            if not _re.match(r'^[A-Za-z0-9_.-]+$', fname):
+                self.send_error(400)
+                return
+            wp_file = (self._wp_dir() / fname).resolve()
+            if not str(wp_file).startswith(str(self._wp_dir().resolve())) or not wp_file.is_file():
+                self.send_error(404)
+                return
+            return self._send_file(wp_file, cache_control='no-cache')
         if path == '/api/branding':
             return self._send_json(json.loads(BRANDING_PATH.read_text(encoding='utf-8')))
         if path == '/api/status':
@@ -693,13 +843,7 @@ class DemoHandler(BaseHTTPRequestHandler):
         if not str(target).startswith(str(WEB_DIR.resolve())) or not target.is_file():
             self.send_error(404)
             return
-        data = target.read_bytes()
-        ctype, _ = mimetypes.guess_type(str(target))
-        self.send_response(200)
-        self.send_header('Content-Type', ctype or 'application/octet-stream')
-        self.send_header('Content-Length', str(len(data)))
-        self.end_headers()
-        self.wfile.write(data)
+        return self._send_file(target, cache_control='no-cache' if target.suffix.lower() in ('.html', '.js', '.css') else 'public, max-age=300')
 
 
 def create_server(
@@ -739,5 +883,5 @@ if __name__ == '__main__':
     srv = create_server()
     addr, bound_port = srv.server_address[:2]
     mode = srv.gate.active_config().mode
-    print(f'Atlas Risk Cockpit v1.4 running at http://{addr}:{bound_port}/ (gate_mode={mode}, #console for main view)')
+    print(f'Atlas Risk Cockpit v1.5 running at http://{addr}:{bound_port}/ (gate_mode={mode}, #console for main view)')
     srv.serve_forever()
