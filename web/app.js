@@ -641,9 +641,10 @@
           '<span>交易所 0 仓位</span>' +
         '</div></button>';
     }).join('');
+    var isDemo = !!(S.branding && S.branding.demo_mode);
     bar.innerHTML =
-      '<div class="hb-head"><span class="hb-title">实盘在仓 <b>' + rows.length + ' / ' + HELD_SLOTS + '</b>' + headExtra + '</span>' +
-      '<span class="hb-hint">点击切主图</span></div>' +
+      '<div class="hb-head"><span class="hb-title">' + (isDemo ? '模拟演示仓 ' : '实盘在仓 ') + '<b>' + rows.length + ' / ' + HELD_SLOTS + '</b>' + headExtra + '</span>' +
+      '<span class="hb-hint">' + (isDemo ? '演示样例 · 点击切主图' : '点击切主图') + '</span></div>' +
       '<div class="hb-list">' + liveHtml + unrecHtml + '</div>';
   }
   function renderHeader() {
@@ -1381,16 +1382,18 @@
     });
 
     if (pairChanged || st.dataSig !== dataSig) {
+      var prevLen = st.barLen || 0;
       st.candle.setData(prepData.candles);
       if (st.vol) st.vol.setData(prepData.volumes);
       st.ema20.setData(prepData.e20);
       st.ema50.setData(prepData.e50);
       st.pairKey = pairKey;
       st.dataSig = dataSig;
-      if (pairChanged) {
+      st.barLen = prepData.candles.length;
+      if (pairChanged || Math.abs(st.barLen - prevLen) > 15) {
         var len = prepData.candles.length;
         st.chart.priceScale('right').applyOptions({ autoScale: true });
-        st.chart.timeScale().setVisibleLogicalRange({ from: Math.max(0, len - 85), to: len + 10 });
+        st.chart.timeScale().setVisibleLogicalRange({ from: Math.max(0, len - 145), to: len + 6 });
       }
     }
 
@@ -1416,8 +1419,9 @@
     if (S.showBand && isNum(c.trigger)) {
       addLine({ price: nv(c.trigger), color: 'rgba(154, 208, 220, 0.82)', axisLabelColor: '#192a32', axisLabelTextColor: '#9ad0dc', lineWidth: 1, lineStyle: LWC.LineStyle.Dashed, axisLabelVisible: true, title: '触发' });
     }
+    var isDemo = !!(S.branding && S.branding.demo_mode);
     if (isNum(liveStop)) {
-      addLine({ price: nv(liveStop), color: 'rgba(232, 121, 103, 0.84)', axisLabelColor: '#331d1b', axisLabelTextColor: '#f2a497', lineWidth: 1, lineStyle: LWC.LineStyle.Dotted, axisLabelVisible: true, title: isHeld ? '实盘止损' : '止损' });
+      addLine({ price: nv(liveStop), color: 'rgba(232, 121, 103, 0.84)', axisLabelColor: '#331d1b', axisLabelTextColor: '#f2a497', lineWidth: 1, lineStyle: LWC.LineStyle.Dotted, axisLabelVisible: true, title: isHeld ? (isDemo ? '演示止损' : '实盘止损') : '止损' });
     }
     if (S.showBand && isNum(c.hi) && isNum(c.lo)) {
       addLine({ price: nv(c.hi), color: 'rgba(154, 208, 220, 0.22)', lineWidth: 1, lineStyle: LWC.LineStyle.SparseDotted, axisLabelVisible: false, title: '' });
@@ -1457,7 +1461,7 @@
       [
         { show: S.showEma && isNum(c.ema200), v: nv(c.ema200), lbl: 'EMA200', cls: 'ema' },
         { show: S.showBand && isNum(c.trigger), v: nv(c.trigger), lbl: '触发', cls: 'trig' },
-        { show: isNum(liveStop), v: nv(liveStop), lbl: isHeld ? '实盘止损' : '止损', cls: 'stop' }
+        { show: isNum(liveStop), v: nv(liveStop), lbl: isHeld ? (isDemo ? '演示止损' : '实盘止损') : '止损', cls: 'stop' }
       ].forEach(function (lv) {
         if (!lv.show || !isFinite(vMin)) return;
         if (lv.v > vMax * 1.004) offHtml += '<span class="tv-off-pill ' + lv.cls + '">▲ ' + lv.lbl + ' ' + pfmt(lv.v) + '</span>';
@@ -1492,15 +1496,17 @@
     });
 
     if (pairChanged || st.dataSig !== dataSig) {
+      var prevLenIdx = st.barLen || 0;
       st.candle.setData(prepData.candles);
       st.ema20.setData(prepData.e20);
       st.ema50.setData(prepData.e50);
       st.pairKey = pairKey;
       st.dataSig = dataSig;
-      if (pairChanged) {
+      st.barLen = prepData.candles.length;
+      if (pairChanged || Math.abs(st.barLen - prevLenIdx) > 15) {
         var len = prepData.candles.length;
         st.chart.priceScale('right').applyOptions({ autoScale: true });
-        st.chart.timeScale().setVisibleLogicalRange({ from: Math.max(0, len - 75), to: len + 6 });
+        st.chart.timeScale().setVisibleLogicalRange({ from: Math.max(0, len - 120), to: len + 5 });
       }
     }
 
@@ -1588,9 +1594,10 @@
     var isIndexBench = (c.sym === 'QQQ' || c.sym === 'SPY');
     var isEqLive = (c.fam === 'equity' && !isIndexBench);
     var riskUnit = bm && isNum(bm.risk_u) ? Number(bm.risk_u) : (isEqLive ? 0.75 : 1.0);
+    var isDemo = !!(S.branding && S.branding.demo_mode);
     var badge = $('p-risk-badge');
     if (c.stage === ST.H) {
-      badge.textContent = '实盘持仓';
+      badge.textContent = isDemo ? '模拟持仓' : '实盘持仓';
       badge.className = 'badge teal';
     } else if (isIndexBench) {
       badge.textContent = '大盘基准';
@@ -1608,10 +1615,10 @@
     if (c.stage === ST.H) {
       banner.classList.add('holding');
       var hDirLabel = (pos && pos.direction) ? pos.direction : (c.dir < 0 ? 'SHORT' : 'LONG');
-      $('ema-banner-title').textContent = '实盘持仓 · ' + hDirLabel + ' ' + (pos && pos.quantity != null ? qfmt(Math.abs(pos.quantity)) : '—');
+      $('ema-banner-title').textContent = (isDemo ? '模拟演示仓 · ' : '实盘持仓 · ') + hDirLabel + ' ' + (pos && pos.quantity != null ? qfmt(Math.abs(pos.quantity)) : '—');
       var markTxt = fmt(pos && pos.mark != null ? pos.mark : c.price, 2);
       $('ema-banner-sub').textContent = '入场 ' + fmt(entryFor(c.pair), 2) + ' · 标记 ' + markTxt +
-        ' · 交易所止损 ' + fmt(pos && pos.exchange_stop_price, 2);
+        (isDemo ? ' · 演示止损 ' : ' · 交易所止损 ') + fmt(pos && pos.exchange_stop_price, 2);
     } else if (isNum(c.ema200) && isNum(c.price)) {
       var dist = (c.price - c.ema200) / c.ema200 * 100;
       var pass = (c.dir > 0 && c.price > c.ema200) || (c.dir < 0 && c.price < c.ema200);

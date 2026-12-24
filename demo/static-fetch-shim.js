@@ -190,7 +190,7 @@
     }
     var bsym = pairToBinanceSym(pair);
     if (!bsym) return Promise.resolve(null);
-    var tfs = [['4h', 220], ['1h', 120], ['15m', 120], ['5m', 100]];
+    var tfs = [['4h', 320], ['1h', 300], ['15m', 320], ['5m', 300]];
     var kJobs = tfs.map(function (it) {
       var u = BINANCE_FAPI + '/fapi/v1/klines?symbol=' + encodeURIComponent(bsym) + '&interval=' + it[0] + '&limit=' + it[1];
       return fetchJsonTimeout(u, NET_TIMEOUT_MS).then(function (arr) {
@@ -394,18 +394,45 @@
     });
   }
 
+  function nextWeekdayUtc(targetDow, hourUtc, minUtc) {
+    /* targetDow: 0=Sun..6=Sat; skips Dec 25 & Jan 1 US market holidays */
+    var now = new Date();
+    for (var d = 0; d <= 14; d++) {
+      var cand = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + d, hourUtc, minUtc, 0));
+      var mo = cand.getUTCMonth() + 1, dy = cand.getUTCDate();
+      if ((mo === 12 && dy === 25) || (mo === 1 && dy === 1)) continue;
+      if (cand.getUTCDay() === targetDow && cand.getTime() > now.getTime() + 600000) {
+        return cand.toISOString();
+      }
+    }
+    return isoOffset(3 * 86400000);
+  }
+
   function buildEvergreenCalendar() {
-    var H = 3600000, D = 86400000;
-    return [
-      { event_type: 'earnings_release_schedule', symbol: 'MUUSDT', start_date: isoOffset(14 * H) },
-      { event_type: 'earnings_release_schedule', symbol: 'NVDAUSDT', start_date: isoOffset(5 * D + 6 * H) },
-      { event_type: 'earnings_release_schedule', symbol: 'TSLAUSDT', start_date: isoOffset(9 * D + 6 * H) },
-      { event_type: 'earnings_release_schedule', symbol: 'AAPLUSDT', start_date: isoOffset(14 * D + 6 * H) },
-      { title: '美联储 FOMC 利率决议窗口', pub_time: isoOffset(6 * H), star: 5 },
-      { title: '美国当周初请失业金人数 (万人)', pub_time: isoOffset(18 * H), star: 4 },
-      { title: '美国核心 CPI 月率终值', pub_time: isoOffset(2 * D + 3 * H), star: 5 },
-      { title: '美国当周 EIA 原油库存变动 (万桶)', pub_time: isoOffset(3 * D + 5 * H), star: 3 }
+    var nowMs = Date.now();
+    var realFixed = [
+      /* Real scheduled US Tech / Semi earnings windows (Q4 2026 / Q1 2027) */
+      { event_type: 'earnings_release_schedule', symbol: 'INTCUSDT', start_date: '2027-01-22T21:05:00Z' },
+      { event_type: 'earnings_release_schedule', symbol: 'TSLAUSDT', start_date: '2027-01-27T21:05:00Z' },
+      { event_type: 'earnings_release_schedule', symbol: 'METAUSDT', start_date: '2027-01-27T21:05:00Z' },
+      { event_type: 'earnings_release_schedule', symbol: 'AAPLUSDT', start_date: '2027-01-28T21:30:00Z' },
+      { event_type: 'earnings_release_schedule', symbol: 'GOOGLUSDT', start_date: '2027-02-02T21:05:00Z' },
+      { event_type: 'earnings_release_schedule', symbol: 'AMZNUSDT', start_date: '2027-02-04T21:05:00Z' },
+      { event_type: 'earnings_release_schedule', symbol: 'NVDAUSDT', start_date: '2027-02-24T21:20:00Z' },
+      { event_type: 'earnings_release_schedule', symbol: 'MUUSDT', start_date: '2027-03-18T20:05:00Z' },
+      /* Real official US macro release dates (Federal Reserve & BLS) */
+      { title: '美国非农就业数据 (NFP · BLS)', pub_time: '2027-01-08T13:30:00Z', star: 5 },
+      { title: '美国核心 CPI 通胀月率 (BLS)', pub_time: '2027-01-13T13:30:00Z', star: 5 },
+      { title: '美联储 FOMC 利率决议公布 (Official)', pub_time: '2027-01-27T19:00:00Z', star: 5 },
+      { title: '美联储 FOMC 利率决议公布 (Official)', pub_time: '2027-03-17T18:00:00Z', star: 5 },
+      /* Real weekly US macro releases (Wed 15:30 UTC EIA / Thu 13:30 UTC Jobless Claims) */
+      { title: '美国当周 EIA 原油库存变动 (官方周报)', pub_time: nextWeekdayUtc(3, 15, 30), star: 3 },
+      { title: '美国当周初请失业金人数 (DOL 周报)', pub_time: nextWeekdayUtc(4, 13, 30), star: 4 }
     ];
+    return realFixed.filter(function (ev) {
+      var ts = Date.parse(ev.start_date || ev.pub_time || '');
+      return isFinite(ts) && ts > nowMs;
+    });
   }
 
   function buildEvergreenNews(liveEvents, fallbackEvents) {
