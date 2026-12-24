@@ -39,8 +39,8 @@ jobs:
           set -euo pipefail
           BT_DIR=$(ls -d "${ANDROID_SDK_ROOT:-$ANDROID_HOME}/build-tools/"* | sort -V | tail -n 1)
           RAW_APK="mobile-android/app/build/outputs/apk/release/app-release-unsigned.apk"
-          ALIGNED_APK="AtlasRiskCockpit-Android-v1.5.2-aligned.apk"
-          FINAL_APK="AtlasRiskCockpit-Android-v1.5.2.apk"
+          ALIGNED_APK="AtlasRiskCockpit-Android-v1.5.3-aligned.apk"
+          FINAL_APK="AtlasRiskCockpit-Android-v1.5.3.apk"
 
           if [ -n "${{ secrets.ATLAS_APK_KEYSTORE_B64 }}" ]; then
             echo "${{ secrets.ATLAS_APK_KEYSTORE_B64 }}" | base64 -d > release.jks
@@ -68,15 +68,15 @@ jobs:
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: AtlasRiskCockpit-Android-v1.5.2
+          name: AtlasRiskCockpit-Android-v1.5.3
           path: |
-            AtlasRiskCockpit-Android-v1.5.2.apk
-            AtlasRiskCockpit-Android-v1.5.2.apk.sha256
+            AtlasRiskCockpit-Android-v1.5.3.apk
+            AtlasRiskCockpit-Android-v1.5.3.apk.sha256
 
       - name: Attach installable APK to v1.5.0 Release (direct phone download)
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           if gh release view v1.5.0 >/dev/null 2>&1; then
-            gh release upload v1.5.0 AtlasRiskCockpit-Android-v1.5.2.apk AtlasRiskCockpit-Android-v1.5.2.apk.sha256 --clobber
+            gh release upload v1.5.0 AtlasRiskCockpit-Android-v1.5.3.apk AtlasRiskCockpit-Android-v1.5.3.apk.sha256 --clobber
           fi

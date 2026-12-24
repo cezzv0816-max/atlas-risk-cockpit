@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Atlas Risk Cockpit</string>
+    <string name="widget_description">Atlas 风控驾驶舱只读小组件：净值/演示、持仓、健康巡检、31 合约近触发 Top 3、日程与近期成交</string>
+</resources>
