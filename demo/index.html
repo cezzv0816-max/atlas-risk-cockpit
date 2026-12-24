@@ -4,11 +4,15 @@
 <meta charset="utf-8" />
 <link rel="icon" type="image/png" sizes="64x64" href="../web/media/atlas-avatar-64.png?v=4.6.3" />
 <link rel="apple-touch-icon" sizes="180x180" href="../web/media/atlas-avatar-180.png?v=4.6.3" />
+<link rel="manifest" href="./manifest.json" />
+<meta name="theme-color" content="#08090b" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="dark" />
 <title>Atlas Risk Cockpit v1.5 — Local Risk Firewall &amp; Multi-Asset Console</title>
 <link rel="stylesheet" href="./style.css?v=5.1.0" />
-<link rel="stylesheet" href="./terminal.css?v=5.2.0" />
+<link rel="stylesheet" href="./terminal.css?v=5.2.1" />
 </head>
 <body>
 <script src="./static-fetch-shim.js?v=5.2.0"></script>
@@ -145,6 +149,7 @@
     </header>
 
     <div class="subpage active" id="sub-main">
+      <div class="active-alert-strip" id="active-alert-strip" hidden role="alert"></div>
       <section class="kpi-row stagger-2" id="kpi-row">
         <div class="glass tilt kpi-card" data-on="openAlertsTab">
           <div class="kpi-head"><span>引擎与自愈状态</span><span class="badge" id="kpi-alert-badge">读取中</span></div>
@@ -798,7 +803,7 @@
     </div>
   </div>
 
-<script src="./app.js?v=5.2.0" defer></script>
+<script src="./app.js?v=5.2.1" defer></script>
 <script src="./demo-tour.js?v=5.1.9" defer></script>
 <script src="./i18n-ui.js?v=5.2.0" defer></script>
 <!-- Cloudflare Web Analytics --><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "a77c980c976d49538b5074bfc4aedb20"}'></script><!-- End Cloudflare Web Analytics -->

@@ -285,12 +285,16 @@
 
   function normPosPair(r) {
     if (!r) return null;
-    if (r.pair && String(r.pair).indexOf('/') > 0) return String(r.pair);
-    var sym = String(r.symbol || '').trim().toUpperCase();
-    if (!sym) return null;
-    if (sym.indexOf('/') > 0) return sym;
-    if (/USDT$/.test(sym) && sym.length > 4) return sym.slice(0, -4) + '/USDT:USDT';
-    return sym + '/USDT:USDT';
+    var raw = String(r.pair || r.symbol || '').trim().toUpperCase();
+    if (!raw) return null;
+    if (raw.indexOf('/') > 0) {
+      var parts = raw.split('/');
+      var base = parts[0].trim();
+      var quote = (parts[1] || 'USDT').split(':')[0].trim() || 'USDT';
+      return base + '/' + quote + ':' + quote;
+    }
+    if (/USDT$/.test(raw) && raw.length > 4) return raw.slice(0, -4) + '/USDT:USDT';
+    return raw + '/USDT:USDT';
   }
 
   function buildModel() {
@@ -308,13 +312,15 @@
     var heldDir = {};
     var ledgerDir = {};
     var unreconciled = [];
+    var unrecSeen = {};
     openTrades.forEach(function (t) {
-      if (t && t.pair && nv(t.count) > 0) {
-        ledgerDir[t.pair] = String(t.side || '').toUpperCase().indexOf('SHORT') === 0 ? -1 : 1;
+      var tPair = normPosPair(t);
+      if (t && tPair && nv(t.count) > 0) {
+        ledgerDir[tPair] = String(t.side || '').toUpperCase().indexOf('SHORT') === 0 ? -1 : 1;
       }
     });
     if (exposureComplete) {
-      /* 交易所账本完整：真实风险敞口即权威持仓集，未核销原账单列为待核销 */
+      /* 交易所账本完整：真实风险敞口即权威持仓集，统一归一化 pair 防止格式差异误报「待核销」 */
       posRows.forEach(function (r) {
         var rPair = normPosPair(r);
         if (!r || !rPair || nv(r.signed_quantity) === 0) return;
@@ -324,20 +330,23 @@
         heldDir[rPair] = (dirStr.indexOf('SHORT') === 0 || (sq != null && sq < 0)) ? -1 : 1;
       });
       openTrades.forEach(function (t) {
-        if (t && t.pair && nv(t.count) > 0 && !holdingPairs[t.pair]) {
+        var tPair = normPosPair(t);
+        if (t && tPair && nv(t.count) > 0 && !holdingPairs[tPair] && !unrecSeen[tPair]) {
+          unrecSeen[tPair] = 1;
           unreconciled.push({
-            pair: t.pair,
-            symbol: String(t.pair).split('/')[0],
-            direction: ledgerDir[t.pair] < 0 ? 'SHORT' : 'LONG',
+            pair: tPair,
+            symbol: String(tPair).split('/')[0],
+            direction: ledgerDir[tPair] < 0 ? 'SHORT' : 'LONG',
             count: nv(t.count)
           });
         }
       });
     } else {
       openTrades.forEach(function (t) {
-        if (t && t.pair && nv(t.count) > 0) {
-          holdingPairs[t.pair] = true;
-          heldDir[t.pair] = ledgerDir[t.pair] || 1;
+        var tPair = normPosPair(t);
+        if (t && tPair && nv(t.count) > 0) {
+          holdingPairs[tPair] = true;
+          heldDir[tPair] = ledgerDir[tPair] || 1;
         }
       });
     }
@@ -486,15 +495,19 @@
   /* ---------------- KPIs / header ---------------- */
   function svc() { return (S.status && S.status.service) || {}; }
   function engine() { return (S.status && S.status.engine) || {}; }
-  function alerts() { return (S.status && S.status.health_alerts) || {}; }
+  function alerts() { return (S.status && (S.status.health_alerts || S.status.alerts)) || {}; }
   function hostMetrics() { return (S.status && S.status.host_metrics) || {}; }
   function releaseLabel() {
     var rel = (S.status && S.status.release) || {};
     return rel.release && rel.release !== 'unknown' ? String(rel.release) : '—';
   }
   function alertEvents() { return alerts().events || []; }
+  function alertSummaryText(e) {
+    if (!e || typeof e !== 'object') return '';
+    return String(e.label || e.message || e.summary || e.detail || e.reason || e.check_id || e.code || '').trim();
+  }
   function activeAlerts() {
-    return alertEvents().filter(function (e) { return String(e.current_state || '').toUpperCase() !== 'RESOLVED'; });
+    return alertEvents().filter(function (e) { return e && String(e.current_state || '').toUpperCase() !== 'RESOLVED'; });
   }
   function resolved24h() {
     var cut = Date.now() - 86400000;
@@ -613,7 +626,8 @@
       else host.insertBefore(bar, host.firstChild);
     }
     bar.hidden = false;
-    var slots = rows.slice(0, HELD_SLOTS);
+    var maxSlots = (S.risk && nv(S.risk.max_open_positions)) || HELD_SLOTS;
+    var slots = rows; /* Show ALL open positions cleanly inside scrollable .hb-list (never drop positions >5) */
     var headExtra = unrec.length ? (' · 待核销 <b>' + unrec.length + '</b>') : '';
     var liveHtml = slots.map(function (p) {
       var sq = nv(p.quantity);
@@ -633,7 +647,7 @@
           '<span>止 ' + (stp != null ? fmt(stp, 2) : '—') + '</span>' +
         '</div></button>';
     }).join('');
-    var unrecHtml = unrec.slice(0, HELD_SLOTS).map(function (u) {
+    var unrecHtml = unrec.map(function (u) {
       var isLong = u.direction !== 'SHORT';
       var ent = nv(entryFor(u.pair));
       return '<button type="button" class="held-row diverged' + (u.pair === S.selected ? ' active' : '') + '" data-on="pickSym|' + esc(u.symbol) + '">' +
@@ -649,7 +663,7 @@
     }).join('');
     var isDemo = !!(S.branding && S.branding.demo_mode);
     bar.innerHTML =
-      '<div class="hb-head"><span class="hb-title">' + (isDemo ? '模拟演示仓 ' : '实盘在仓 ') + '<b>' + rows.length + ' / ' + HELD_SLOTS + '</b>' + headExtra + '</span>' +
+      '<div class="hb-head"><span class="hb-title">' + (isDemo ? '模拟演示仓 ' : '实盘在仓 ') + '<b>' + rows.length + ' / ' + maxSlots + '</b>' + headExtra + '</span>' +
       '<span class="hb-hint">' + (isDemo ? '演示样例 · 点击切主图' : '点击切主图') + '</span></div>' +
       '<div class="hb-list">' + liveHtml + unrecHtml + '</div>';
   }
@@ -753,13 +767,46 @@
 
   function renderKPIs() {
     var s = svc(), en = engine(), al = alerts();
-    var errs = activeAlerts().length;
+    var actList = activeAlerts();
+    var errs = actList.length;
+    var isEn = uiEn();
     var pid = s.MainPID || '—';
+    var maxSlots = (S.risk && nv(S.risk.max_open_positions)) || HELD_SLOTS;
     var badge = $('kpi-alert-badge');
     badge.className = 'badge ' + (errs ? 'coral' : 'teal');
-    badge.textContent = errs ? '⚠ 需关注' : '自愈正常';
-    $('kpi-alert-val').textContent = errs ? (errs + ' 活跃告警') : (resolved24h().length + ' 起已自愈');
-    cardFoot('kpi-alert-foot-l', 'kpi-alert-foot-r', 'MainPID ' + pid, '未决提交 ' + (en.stored_unresolved_submission_count || 0));
+    badge.textContent = errs ? (isEn ? '⚠ Attention' : '⚠ 需关注') : (isEn ? 'Healthy' : '自愈正常');
+    $('kpi-alert-val').textContent = errs
+      ? (isEn ? (errs + ' Active Alert' + (errs > 1 ? 's' : '')) : (errs + ' 活跃告警'))
+      : (resolved24h().length + (isEn ? ' Self-Healed' : ' 起已自愈'));
+    var topAlert = actList[0] || null;
+    var topAlertDesc = topAlert ? ((topAlert.code || topAlert.check_id || 'ALERT') + (alertSummaryText(topAlert) && alertSummaryText(topAlert) !== (topAlert.code || topAlert.check_id) ? (' · ' + alertSummaryText(topAlert)) : '')) : '';
+    cardFoot(
+      'kpi-alert-foot-l', 'kpi-alert-foot-r',
+      errs ? topAlertDesc.slice(0, 34) : ('MainPID ' + pid),
+      (isEn ? 'Pending ' : '未决提交 ') + (en.stored_unresolved_submission_count || 0)
+    );
+    var strip = $('active-alert-strip');
+    if (strip) {
+      if (errs > 0) {
+        strip.hidden = false;
+        strip.innerHTML =
+          '<div class="aas-left">' +
+            '<span class="aas-badge">' + esc(isEn ? (errs + ' ACTIVE ALERT') : (errs + ' 项异常未修复')) + '</span>' +
+            '<span class="aas-msg" title="' + esc(topAlertDesc) + '">' + esc(topAlertDesc) + (errs > 1 ? (isEn ? (' (+' + (errs - 1) + ' more)') : ('（另有 ' + (errs - 1) + ' 项）')) : '') + '</span>' +
+          '</div>' +
+          '<button type="button" class="aas-btn" data-on="openAlertsTab">' + (isEn ? 'Inspect Alerts ↓' : '查看异常明细 ↓') + '</button>';
+      } else {
+        strip.hidden = true;
+      }
+    }
+    var alertTabBtn = document.querySelector('#earn-trail-tabs [data-et="alerts"]');
+    if (alertTabBtn) {
+      alertTabBtn.classList.toggle('has-alert', errs > 0);
+      alertTabBtn.textContent = errs > 0 ? ((isEn ? 'Alerts ' : '告警 ') + errs) : (isEn ? 'Alerts' : '告警');
+    }
+    if (errs > 0 && !S._userPickedTrail) {
+      S.intelTab = 'alerts';
+    }
 
     var eq = equity(), pos = positions();
     var ab = $('kpi-acct-badge');
@@ -768,7 +815,7 @@
     $('kpi-acct-val').textContent = eq != null ? ('$' + money(eq) + ' USDT') : '— USDT';
     var slots = { 0: 0, 1: 0 };
     S.contracts.forEach(function (c) { if (c.stage === ST.H) slots[c.dir < 0 ? 1 : 0]++; });
-    cardFoot('kpi-acct-foot-l', 'kpi-acct-foot-r', '多 ' + slots[0] + '/' + HELD_SLOTS + ' · 空 ' + slots[1] + '/' + HELD_SLOTS, '止损覆盖 ' + stopsCovered() + '/' + pos.length);
+    cardFoot('kpi-acct-foot-l', 'kpi-acct-foot-r', '多 ' + slots[0] + '/' + maxSlots + ' · 空 ' + slots[1] + '/' + maxSlots, '止损覆盖 ' + stopsCovered() + '/' + pos.length);
 
     var counts = stageCounts();
     $('kpi-stage-badge').textContent = (counts.H || 0) + ' 持仓 · ' + (counts.L + counts.S) + ' 待触发';
@@ -1619,9 +1666,8 @@
     var banner = $('ema-banner');
     var closeBtn = $('btn-close-pos');
     banner.className = 'ema-banner';
-    var openLedger = ((S.status && S.status.engine && S.status.engine.open_trades) || []).some(function (t) { return (t && (t.count || 0) > 0); });
-    var ledgerDiverged = activeAlerts().some(function (a) { return a && a.code === 'POSITION_LEDGER_DIVERGENCE'; });
-    var needsManualConfirm = c.stage === ST.H || openLedger || ledgerDiverged;
+    var symUnreconciled = (S.unreconciledTrades || []).some(function (u) { return u && u.pair === c.pair; });
+    var needsManualConfirm = c.stage === ST.H || symUnreconciled;
     if (c.stage === ST.H) {
       banner.classList.add('holding');
       var hDirLabel = (pos && pos.direction) ? pos.direction : (c.dir < 0 ? 'SHORT' : 'LONG');
@@ -2617,9 +2663,10 @@
         var a = dateOf(e.first_seen_at), b = dateOf(e.resolved_at);
         if (a && b) dur = Math.max(1, Math.round((b - a) / 60000)) + 'min';
         else if (a && live) dur = Math.max(1, Math.round((Date.now() - a) / 60000)) + 'min 持续';
-        return '<div class="alert-item ' + (live ? 'alarm' : 'healed') + '"><div class="ai-top"><b>' + esc(e.code || e.check_id || 'ALERT') + '</b><span>' + (live ? 'ACTIVE' : 'RESOLVED') + '</span></div>' +
-          '<div class="ai-label">' + esc(e.label || e.check_id || '') + '</div>' +
-          '<div class="ai-foot"><span>' + esc(bjTime(a)) + ' → ' + (live ? '至今' : esc(bjTime(b))) + '</span><span>' + esc(dur) + '</span></div></div>';
+        var txtLabel = alertSummaryText(e);
+        return '<div class="alert-item ' + (live ? 'alarm' : 'healed') + '"><div class="ai-top"><b>' + esc(e.code || e.check_id || 'ALERT') + '</b><span>' + (live ? (uiEn() ? 'ACTIVE' : '未修复') : (uiEn() ? 'RESOLVED' : '已自愈')) + '</span></div>' +
+          '<div class="ai-label">' + esc(txtLabel) + '</div>' +
+          '<div class="ai-foot"><span>' + esc(bjTime(a)) + ' → ' + (live ? (uiEn() ? 'Ongoing' : '至今') : esc(bjTime(b))) + '</span><span>' + esc(dur) + '</span></div></div>';
       }).join('');
       if (!evs.length) { box.innerHTML = '<div class="intel-empty">暂无告警事件记录</div>'; return; }
       if (!active.length) {
@@ -5130,7 +5177,7 @@
         if (b.dataset.flt) { S.filter = b.dataset.flt; renderAll(); }
         else if (b.dataset.sbsort) { S.sbSort = b.dataset.sbsort; renderSidebar(); }
         else if (b.dataset.ns) { S.newsScope = b.dataset.ns; renderNews(); }
-        else if (b.dataset.et) { S.intelTab = b.dataset.et; renderIntel(); }
+        else if (b.dataset.et) { S.intelTab = b.dataset.et; S._userPickedTrail = (b.dataset.et === 'trail'); renderIntel(); }
         else if (b.dataset.ef) { S.explainFilter = b.dataset.ef; renderIntelExplain(); }
         else if (b.dataset.tf) { S.tf = b.dataset.tf; S.kOffset = 0; S.hover = null; S.hoverY = null; $$('.tf-btn[data-tf]').forEach(function (x) { x.classList.toggle('active', x.dataset.tf === S.tf); }); renderChartCard(); drawIdx(); }
         else if (b.dataset.idx) { S.bench = b.dataset.idx; S.idxOffset = 0; S.idxHover = null; S.idxHoverY = null; renderIdx(); }

@@ -937,7 +937,7 @@ html.boot-console #view-app { opacity: 1 !important; transform: none !important;
 .hb-title { color: #ebd197; letter-spacing: .3px; }
 .hb-title b { color: #fff6dc; font-weight: 700; }
 .hb-hint { color: rgba(186,204,226,.65); font-size: 9.5px; }
-.hb-list { display: flex; flex-direction: column; gap: 6px; }
+.hb-list { display: flex; flex-direction: column; gap: 6px; max-height: 214px; overflow-y: auto; scrollbar-width: thin; padding-right: 2px; }
 .held-row {
   width: 100%; display: flex; flex-direction: column; gap: 4px;
   padding: 7px 9px; border-radius: 9px; text-align: left; cursor: pointer;
@@ -4316,6 +4316,47 @@ body.minimal-dark .ds-card:hover { border-color: rgba(230, 201, 137, 0.36) !impo
   color: var(--muted);
   line-height: 1.4;
 }
+.active-alert-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 7px 12px;
+  border-radius: 10px;
+  background: linear-gradient(90deg, rgba(232, 121, 103, 0.20), rgba(46, 18, 22, 0.84));
+  border: 1px solid rgba(232, 121, 103, 0.48);
+  color: #ffd0ca;
+  font-size: 12px;
+  line-height: 1.4;
+  flex-shrink: 0;
+}
+.active-alert-strip[hidden] { display: none; }
+.aas-left { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1; }
+.aas-badge {
+  flex-shrink: 0;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(232, 121, 103, 0.24);
+  border: 1px solid rgba(232, 121, 103, 0.54);
+  color: #ffb8b0;
+}
+.aas-msg { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.aas-btn {
+  flex-shrink: 0;
+  padding: 3px 9px;
+  border-radius: 7px;
+  border: 1px solid rgba(255, 184, 176, 0.42);
+  background: rgba(232, 121, 103, 0.16);
+  color: #ffe2de;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.aas-btn:hover { background: rgba(232, 121, 103, 0.30); }
+.mini-tab.has-alert { border-color: rgba(232, 121, 103, 0.52); color: #ffb3ad; background: rgba(232, 121, 103, 0.14); }
 @media (max-width: 900px) {
   .portal-wp-wrap {
     top: calc(10px + env(safe-area-inset-top));

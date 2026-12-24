@@ -1,0 +1,24 @@
+{
+  "name": "Atlas Risk Cockpit v1.5",
+  "short_name": "Atlas Risk",
+  "description": "Local 8-layer Fail-Closed Pre-Trade Risk Firewall & 31-Contract Multi-Asset Risk Cockpit.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#08090b",
+  "theme_color": "#08090b",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "./media/atlas-avatar-180.png",
+      "sizes": "180x180",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./media/atlas-avatar-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

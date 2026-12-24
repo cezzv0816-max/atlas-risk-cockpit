@@ -1,0 +1,80 @@
+name: Build Android APK
+
+on:
+  push:
+    branches: ["main"]
+    paths:
+      - "mobile-android/**"
+      - ".github/workflows/build-android-apk.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Gradle 8.7
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.7"
+
+      - name: Build unsigned release APK
+        working-directory: mobile-android
+        run: gradle assembleRelease --no-daemon --stacktrace
+
+      - name: Align, sign, and verify installable APK
+        run: |
+          set -euo pipefail
+          BT_DIR=$(ls -d "${ANDROID_SDK_ROOT:-$ANDROID_HOME}/build-tools/"* | sort -V | tail -n 1)
+          RAW_APK="mobile-android/app/build/outputs/apk/release/app-release-unsigned.apk"
+          ALIGNED_APK="AtlasRiskCockpit-Android-v1.5.2-aligned.apk"
+          FINAL_APK="AtlasRiskCockpit-Android-v1.5.2.apk"
+
+          if [ -n "${{ secrets.ATLAS_APK_KEYSTORE_B64 }}" ]; then
+            echo "${{ secrets.ATLAS_APK_KEYSTORE_B64 }}" | base64 -d > release.jks
+            KS_PASS="${{ secrets.ATLAS_APK_KEYSTORE_PASS }}"
+            KEY_ALIAS="${{ secrets.ATLAS_APK_KEY_ALIAS }}"
+            KEY_PASS="${{ secrets.ATLAS_APK_KEY_PASS }}"
+          else
+            keytool -genkeypair -v -keystore release.jks -storetype PKCS12 \
+              -keyalg RSA -keysize 2048 -validity 10000 \
+              -alias atlas-release -storepass atlas-release-2026 -keypass atlas-release-2026 \
+              -dname "CN=Atlas Risk Cockpit, OU=Mobile, O=AtlasRisk, C=US"
+            KS_PASS="atlas-release-2026"
+            KEY_ALIAS="atlas-release"
+            KEY_PASS="atlas-release-2026"
+          fi
+
+          "$BT_DIR/zipalign" -v -p 4 "$RAW_APK" "$ALIGNED_APK"
+          "$BT_DIR/apksigner" sign --ks release.jks --ks-key-alias "$KEY_ALIAS" \
+            --ks-pass "pass:$KS_PASS" --key-pass "pass:$KEY_PASS" \
+            --out "$FINAL_APK" "$ALIGNED_APK"
+          "$BT_DIR/apksigner" verify --verbose "$FINAL_APK"
+          ls -lh "$FINAL_APK"
+          sha256sum "$FINAL_APK" | tee "${FINAL_APK}.sha256"
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: AtlasRiskCockpit-Android-v1.5.2
+          path: |
+            AtlasRiskCockpit-Android-v1.5.2.apk
+            AtlasRiskCockpit-Android-v1.5.2.apk.sha256
+
+      - name: Attach installable APK to v1.5.0 Release (direct phone download)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view v1.5.0 >/dev/null 2>&1; then
+            gh release upload v1.5.0 AtlasRiskCockpit-Android-v1.5.2.apk AtlasRiskCockpit-Android-v1.5.2.apk.sha256 --clobber
+          fi
