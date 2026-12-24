@@ -66,7 +66,7 @@ jobs:
           sha256sum "$FINAL_APK" | tee "${FINAL_APK}.sha256"
 
       - name: Upload APK artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: AtlasRiskCockpit-Android-v1.5.3
           path: |
