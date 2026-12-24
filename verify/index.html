@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<link rel="icon" type="image/png" sizes="64x64" href="../web/media/atlas-avatar-64.png?v=5.1.5" />
+<link rel="apple-touch-icon" sizes="180x180" href="../web/media/atlas-avatar-180.png?v=5.1.5" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="google" content="notranslate" />
+<title>Atlas Risk Cockpit — Public Forward Verification Ledger | 公开前向风控验证账本</title>
+<meta name="description" content="Public, physically isolated forward verification ledger for Atlas Risk Cockpit v1.5: pre-registered ruleset SHA-256, Pre-Flight Canary health, exchange stop coverage, deterministic ablation benchmark, and pure-% / R-multiple execution consistency with zero dollar balances disclosed." />
+<meta name="robots" content="index, follow" />
+<link rel="canonical" href="https://cezzv0816-max.github.io/atlas-risk-cockpit/verify/" />
+<link rel="stylesheet" href="./verify.css?v=5.1.6" />
+</head>
+<body data-ledger-url="./ledger.json">
+<div class="ambient-bg" aria-hidden="true"></div>
+<div class="ambient-grid" aria-hidden="true"></div>
+
+<header class="top-nav">
+  <div class="nav-inner">
+    <a class="logo" href="../" translate="no">
+      <img src="../web/media/atlas-avatar-512.png" alt="Atlas" />
+      <span>ATLAS <b data-i18n="brand_sub">验证账本</b></span>
+      <span class="ver-tag">v1.5 · PUBLIC AUDIT</span>
+    </a>
+    <nav class="links">
+      <a href="../" data-i18n="nav_home">返回官网</a>
+      <a href="../#architecture" data-i18n="nav_arch">8 层防火墙</a>
+      <a href="../#pricing" data-i18n="nav_price">开源与商业版</a>
+      <a href="https://github.com/cezzv0816-max/atlas-risk-cockpit" target="_blank" rel="noopener">GitHub ↗</a>
+      <div class="lang-toggle" role="group" aria-label="Language">
+        <button type="button" class="lang-btn active" data-lang="zh">中</button>
+        <button type="button" class="lang-btn" data-lang="en">EN</button>
+      </div>
+      <a href="../demo/" class="nav-cta" data-i18n="nav_demo">体验 V5.1 Demo →</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <!-- 1. Header & Pre-Registration Pledge -->
+  <section class="hero-verify">
+    <div class="hv-top">
+      <div>
+        <div class="hv-pill"><i></i><span data-i18n="hv_pill">物理隔离静态只读页 · 零初始资金披露 · 仅披露规则哈希 / 运维健康率 / 纯收益率口径</span></div>
+        <h1 data-i18n="hv_h1">公开前向风控验证账本（90 天冻结期）</h1>
+        <p class="hv-sub" data-i18n="hv_sub">不晒收益截图、不承诺盈利、不暴露任何账户资金规模。从冻结期第 0 笔起提前锁定 8 层风控规则源码 SHA-256，每 14 天如实披露盘前哨兵健康率、交易所硬止损覆盖率、风控拦截统计以及纯收益率（%）与回放一致率。</p>
+      </div>
+      <div class="hv-status-box">
+        <div class="hsb-row">
+          <span data-i18n="hsb_state_k">验证轨状态</span>
+          <b class="teal" id="meta-status">FREEZE_ACTIVE</b>
+        </div>
+        <div class="hsb-row">
+          <span data-i18n="hsb_win_k">冻结周期</span>
+          <b class="mono" id="meta-window">2026-12-24 → 2027-03-24</b>
+        </div>
+        <div class="hsb-row">
+          <span data-i18n="hsb_upd_k">最近更新 / 下期双周报</span>
+          <b class="mono" id="meta-dates">2026-12-24 · Next 2027-01-07</b>
+        </div>
+        <div class="hsb-row">
+          <span data-i18n="hsb_prov_k">SDK 供应链来源证明</span>
+          <b class="gold" id="meta-prov">PyPI 1.5.1 · PEP 740 OIDC</b>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pure-SVG Freeze Progress Bar -->
+    <div class="freeze-progress-card">
+      <div class="fpc-head">
+        <div>
+          <span class="fpc-title" data-i18n="fp_title">90 天 / 50 笔冻结期进度</span>
+          <span class="fpc-note" data-i18n="fp_note">冻结期内风控门禁核心参数保持锁定，按双周节奏同步脱敏前向验证数据</span>
+        </div>
+        <div class="fpc-nums">
+          <span id="fp-trades-txt">0 / 50 笔</span>
+          <span class="sep">·</span>
+          <span id="fp-days-txt">Day 1 / 90</span>
+        </div>
+      </div>
+      <svg class="fpc-svg" viewBox="0 0 1000 18" preserveAspectRatio="none" role="img" aria-label="Freeze Progress">
+        <rect x="0" y="3" width="1000" height="12" rx="6" fill="rgba(255,255,255,0.06)" />
+        <rect id="svg-days-bar" x="0" y="3" width="14" height="12" rx="6" fill="#6ce0c2" />
+        <rect id="svg-trades-bar" x="0" y="3" width="4" height="12" rx="6" fill="#e6c989" />
+      </svg>
+      <div class="fpc-legend">
+        <span><i class="dot teal"></i><em data-i18n="fp_leg_days">时间进度（天）</em></span>
+        <span><i class="dot gold"></i><em data-i18n="fp_leg_trades">闭环平仓进度（笔）</em></span>
+        <span class="fpc-iso" data-i18n="fp_iso">本页由静态 JSON 驱动，与任何实盘运行环境 100% 物理隔离</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. 6-Card Operational & Pure-% KPI Strip -->
+  <section class="sec-block">
+    <div class="sec-head">
+      <div>
+        <h2 data-i18n="kpi_title">核心可核验运维与纯比例风控指标</h2>
+        <p data-i18n="kpi_sub">所有指标均采用无资金口径（百分比、R 倍数与健康率），零个人余额信息。</p>
+      </div>
+      <span class="sec-meta">PURE-% · ZERO BALANCE</span>
+    </div>
+
+    <div class="kpi-grid">
+      <article class="kpi-card">
+        <span class="kpi-k" data-i18n="k1_k">盘前只读哨兵健康率</span>
+        <b class="kpi-v teal" id="kpi-canary">100.0%</b>
+        <small id="kpi-canary-sub">4/4 checks · 3/3 tracks</small>
+      </article>
+      <article class="kpi-card">
+        <span class="kpi-k" data-i18n="k2_k">交易所硬止损覆盖率</span>
+        <b class="kpi-v teal" id="kpi-stop">100.0%</b>
+        <small data-i18n="k2_sub">裸仓放行新单 = 0（Fail-Closed）</small>
+      </article>
+      <article class="kpi-card">
+        <span class="kpi-k" data-i18n="k3_k">SHA-256 审计链完整度</span>
+        <b class="kpi-v gold" id="kpi-chain">VERIFIED</b>
+        <small data-i18n="k3_sub">单调序号哈希链 · 篡改记录 = 0</small>
+      </article>
+      <article class="kpi-card">
+        <span class="kpi-k" data-i18n="k4_k">实盘 vs 离线回放一致率</span>
+        <b class="kpi-v ice" id="kpi-replay">—</b>
+        <small id="kpi-replay-sub" data-i18n="k4_sub">冻结期第 0 笔起计 · 待首笔闭环</small>
+      </article>
+      <article class="kpi-card">
+        <span class="kpi-k" data-i18n="k5_k">冻结期累计收益率（纯 %）</span>
+        <b class="kpi-v" id="kpi-ret">0.00%</b>
+        <small data-i18n="k5_sub">仅展示归一化收益率 · 零资金披露</small>
+      </article>
+      <article class="kpi-card">
+        <span class="kpi-k" data-i18n="k6_k">冻结期峰值最大回撤</span>
+        <b class="kpi-v" id="kpi-dd">0.00%</b>
+        <small data-i18n="k6_sub">单笔目标风险帽 <= 1.0% (1R)</small>
+      </article>
+    </div>
+  </section>
+
+  <!-- 3. Pre-Registered Cryptographic Hashes & Self-Verification -->
+  <section class="sec-block">
+    <div class="sec-head">
+      <div>
+        <h2 data-i18n="hash_title">不可篡改预注册哈希清单（任何人 3 秒本地复验）</h2>
+        <p data-i18n="hash_sub">以下 SHA-256 指纹直接对应 GitHub 公开仓库当前 MIT 源码文件，确保规则未在事后偷改。</p>
+      </div>
+      <span class="sec-meta">SHA-256 · REPRODUCIBLE</span>
+    </div>
+
+    <div class="hash-hero-box">
+      <div class="hh-row">
+        <span class="hh-lbl" data-i18n="hh_rule_lbl">预注册 v1.5 冻结规则集总哈希（Canonical SHA-256）</span>
+        <button type="button" class="copy-btn" id="btn-copy-rule-hash" data-i18n="copy_btn">复制哈希</button>
+      </div>
+      <code class="hh-val" id="rule-hash-val">—</code>
+      <div class="hh-row hh-row-mt">
+        <span class="hh-lbl" data-i18n="hh_abl_lbl">60 笔确定性止损消融基准输出哈希（CI 锁死校验）</span>
+        <button type="button" class="copy-btn" id="btn-copy-abl-hash" data-i18n="copy_btn">复制哈希</button>
+      </div>
+      <code class="hh-val ice" id="abl-hash-val">—</code>
+    </div>
+
+    <div class="manifest-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th data-i18n="mt_col1">公开源码文件（MIT）</th>
+            <th data-i18n="mt_col2">LF 规范化 SHA-256 指纹</th>
+            <th data-i18n="mt_col3">风控职责说明</th>
+          </tr>
+        </thead>
+        <tbody id="manifest-tbody"></tbody>
+      </table>
+    </div>
+
+    <div class="verify-cli-box">
+      <div class="vcb-head">
+        <span data-i18n="cli_title">本地 3 秒独立复验命令（零第三方依赖）</span>
+        <button type="button" class="copy-btn" id="btn-copy-cli" data-i18n="copy_cmd">复制命令</button>
+      </div>
+      <pre class="vcb-pre" id="verify-cli-pre">pip install atlas-risk-guard
+git clone https://github.com/cezzv0816-max/atlas-risk-cockpit.git &amp;&amp; cd atlas-risk-cockpit
+python examples/ablation_stop_ceiling.py --json   # Verify Result SHA-256 = a61cde908e87...
+python -m unittest discover -s tests -v           # Verify 11/11 Fail-Closed tests PASS
+atlas-preflight-canary --data-dir data            # Read-only 3-track pre-session check</pre>
+    </div>
+  </section>
+
+  <!-- 4. Deterministic Ablation Baseline + Bi-Weekly Forward Reports -->
+  <section class="sec-block">
+    <div class="sec-head">
+      <div>
+        <h2 data-i18n="rep_title">前向双周验证报告 &amp; 确定性消融基线</h2>
+        <p data-i18n="rep_sub">每 14 天追加一期不可回改的脱敏双周报，如实记录风控拦截、运维健康与纯比例结果。</p>
+      </div>
+      <span class="sec-meta">BI-WEEKLY DISPATCH</span>
+    </div>
+
+    <div class="split-2col">
+      <div class="reports-col" id="reports-list"></div>
+
+      <aside class="ablation-card">
+        <div class="ac-head">
+          <span class="ac-badge">BASELINE BENCHMARK</span>
+          <h3 data-i18n="abl_title">60 笔固定样本消融基线（纯 % 口径）</h3>
+        </div>
+        <p class="ac-desc" data-i18n="abl_desc">门禁关闭 vs 开启（6% 止损帽 + 1% 单笔风险帽），任意机器跑 <code>ablation_stop_ceiling.py</code> 输出完全一致：</p>
+        <div class="ac-grid">
+          <div class="ac-cell">
+            <span data-i18n="ab_1">拦截高危单</span>
+            <b class="gold" id="ab-blocked">16 / 60</b>
+          </div>
+          <div class="ac-cell">
+            <span data-i18n="ab_2">单笔最差收益率</span>
+            <b class="teal" id="ab-single">-2.59% → -1.12%</b>
+            <small>-56.8% tail cut</small>
+          </div>
+          <div class="ac-cell">
+            <span data-i18n="ab_3">峰值最大回撤</span>
+            <b class="teal" id="ab-dd">-13.39% → -3.80%</b>
+            <small>-71.6% drawdown cut</small>
+          </div>
+          <div class="ac-cell">
+            <span data-i18n="ab_4">开源测试覆盖</span>
+            <b class="ice" id="ab-ci">11 / 11 PASS</b>
+            <small>GitHub Actions CI</small>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- 5. Forward Desensitized Pure-% / R-Multiple Trade Ledger -->
+  <section class="sec-block">
+    <div class="sec-head">
+      <div>
+        <h2 data-i18n="tr_title">前向逐笔脱敏执行记录（纯 R 倍数 / 纯收益率 %）</h2>
+        <p data-i18n="tr_sub">仅记录序号、日期、资产类别、止损宽度、实现 R 倍数、单笔收益率（%）、回放一致性与审计链前缀——绝不展示资金规模或买卖点喊单。</p>
+      </div>
+      <span class="sec-meta" id="trades-count-badge">0 / 50 TRADES</span>
+    </div>
+
+    <div class="manifest-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th data-i18n="tc_date">日期 (UTC)</th>
+            <th data-i18n="tc_asset">资产轨道</th>
+            <th data-i18n="tc_stop">结构止损宽</th>
+            <th data-i18n="tc_r">实现 R 倍数</th>
+            <th data-i18n="tc_ret">单笔收益率 (%)</th>
+            <th data-i18n="tc_rep">回放一致</th>
+            <th data-i18n="tc_hash">审计链前缀</th>
+          </tr>
+        </thead>
+        <tbody id="trades-tbody"></tbody>
+      </table>
+      <div class="empty-ledger" id="trades-empty">
+        <b data-i18n="empty_t">当前处于冻结期第 0 笔起跑基线（2026-12-24 初始化完成）</b>
+        <p data-i18n="empty_p">我们拒绝伪造历史实盘曲线。随着 90 天 / 50 笔前向冻结期推进，每一笔闭环执行记录（无论止损试错或趋势捕获）都将以纯收益率与 R 倍数形式按双周追加至本表。下一次预定更新：2027-01-07。</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="footer-inner">
+    <p data-i18n-html="disclaimer"><strong>工程验证免责声明：</strong>本验证账本仅用于披露本地风控防火墙的执行一致性、硬止损覆盖率与运维健康指标，不展示账户资金，不构成任何投资或交易建议，亦不承诺任何历史或未来盈利表现。</p>
+    <p data-i18n-html="official"><strong>官方唯一通道：</strong><code>github.com/cezzv0816-max/atlas-risk-cockpit</code> · <code>pypi.org/project/atlas-risk-guard</code> · <code>t.me/AtlasRISK</code></p>
+  </div>
+</footer>
+
+<script src="./verify.js?v=5.1.5" defer></script>
+<!-- Cloudflare Web Analytics --><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "a77c980c976d49538b5074bfc4aedb20"}'></script><!-- End Cloudflare Web Analytics -->
+</body>
+</html>

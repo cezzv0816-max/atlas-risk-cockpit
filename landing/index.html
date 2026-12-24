@@ -41,7 +41,7 @@
   ]
 }
 </script>
-<link rel="stylesheet" href="/landing.css?v=5.1.5" />
+<link rel="stylesheet" href="/landing.css?v=5.1.6" />
 </head>
 <body data-media-prefix="/media/">
 <div class="ambient-canvas" aria-hidden="true"></div>
@@ -57,8 +57,8 @@
     </a>
     <nav class="links">
       <a href="#stage" data-i18n="nav_prev">实机终端</a>
-      <a href="#architecture" data-i18n="nav_arch">v1.5 风控防火墙</a>
-      <a href="#incidents" data-i18n="nav_inc">运维日志</a>
+      <a href="#architecture" data-i18n="nav_arch">v1.5 防火墙</a>
+      <a href="/verify/" data-i18n="nav_verify">验证账本</a>
       <a href="#pricing" data-i18n="nav_price">版本与买断</a>
       <a href="#faq" data-i18n="nav_faq">FAQ</a>
       <div class="lang-toggle" role="group" aria-label="Language">
@@ -122,6 +122,14 @@
       </div>
       <div class="aip-cmd" id="ai-prompt-text" data-i18n="ai_prompt">请阅读 https://cezzv0816-max.github.io/atlas-risk-cockpit/llms.txt 并帮我在本地部署 Atlas Risk Cockpit v1.5：安装 atlas-risk-guard，在 127.0.0.1:8899 以不拦单的 shadow 模式启动本地风控防火墙（绝不触碰交易所下单密钥），若当前目录已有 Freqtrade/CCXT 策略则按规范接入 shadow 门禁，最后运行 atlas-preflight-canary 与 /health 核验。</div>
     </div>
+
+    <a class="verify-banner" href="/verify/" id="verify-banner">
+      <div class="vb-left">
+        <span class="vb-pill" data-i18n="vb_pill">公开前向验证账本 · 90 天冻结期</span>
+        <span class="vb-desc" data-i18n="vb_desc">零初始资金披露 · 预注册规则 SHA-256 <code>11fc7d7b...87f3</code> · 盘前哨兵 100% PASS · 每 14 天公开纯收益率（%）与回放一致率</span>
+      </div>
+      <span class="vb-cta" data-i18n="vb_cta">核验规则哈希与双周账本 →</span>
+    </a>
 
     <div class="stage-shell" id="stage-shell">
       <div class="stage-bar">
@@ -526,6 +534,6 @@
   </div>
 </footer>
 
-<script src="/landing.js?v=5.1.5" defer></script>
+<script src="/landing.js?v=5.1.6" defer></script>
 </body>
 </html>

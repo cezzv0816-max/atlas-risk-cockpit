@@ -18,13 +18,13 @@
 <p align="center">
   <a href="https://cezzv0816-max.github.io/atlas-risk-cockpit/"><strong>Official Website / 官网</strong></a>
   &nbsp;·&nbsp;
-  <a href="https://cezzv0816-max.github.io/atlas-risk-cockpit/demo/"><strong>Interactive V5.1 Demo / 免安装在线演示</strong></a>
+  <a href="https://cezzv0816-max.github.io/atlas-risk-cockpit/demo/"><strong>Interactive V5.1 Demo / 在线演示</strong></a>
+  &nbsp;·&nbsp;
+  <a href="https://cezzv0816-max.github.io/atlas-risk-cockpit/verify/"><strong>Forward Audit Ledger / 公开验证账本</strong></a>
   &nbsp;·&nbsp;
   <a href="https://pypi.org/project/atlas-risk-guard/"><strong>PyPI (<code>pip install atlas-risk-guard</code>)</strong></a>
   &nbsp;·&nbsp;
   <a href="https://t.me/AtlasRISK"><strong>Telegram (<code>@AtlasRISK</code>)</strong></a>
-  &nbsp;·&nbsp;
-  <a href="#4-shadow-audit-report-observability-prometheus--grafana--quick-start"><strong>Quick Start / 快速部署</strong></a>
 </p>
 
 > **What it does**: Runs 100% locally on `127.0.0.1:8899` (zero cloud custody, zero `pip` runtime deps, never touches exchange order keys) to check every order before execution against **8 safety rules** (`shadow` dry-run or `enforce` hard block, one-click holiday **`entry_pause`** switch, pre-session read-only **`Pre-Flight Canary`** probe, scoped `params_by` overrides, Freqtrade `AtlasGuardMixin`, `@atlas_guard`, SHA-256 tamper-evident audit logs + `atlas-audit-report`, Prometheus `/metrics` + Grafana) paired with a **V5.1 Multi-Asset Risk Console** (31-contract derivatives pulse, news catalyst VETO, and pure-`%` review).  

@@ -1,0 +1,100 @@
+{
+  "schema": "atlas-forward-audit-ledger-v1",
+  "disclosure_policy": "Pure-% returns, R-multiples, and operational health only. Zero initial capital, zero dollar balances, zero live server links, zero strategy signals.",
+  "track": {
+    "status": "FREEZE_ACTIVE",
+    "start_date_utc": "2026-12-24",
+    "target_end_date_utc": "2027-03-24",
+    "last_updated_utc": "2026-12-24T08:20:00Z",
+    "next_scheduled_update_utc": "2027-01-07",
+    "freeze_days_elapsed": 1,
+    "freeze_days_target": 90,
+    "closed_trades_completed": 0,
+    "closed_trades_target": 50,
+    "rule_version": "atlas-pretrade-v1.5",
+    "sdk_version": "1.5.1",
+    "pypi_provenance": "PEP 740 · GitHub Actions OIDC (publish-pypi.yml)",
+    "ruleset_sha256": "11fc7d7bac3c664aab705f912fe995644d2a5520a2072fe0d481bfed3e8b87f3",
+    "ablation_result_sha256": "a61cde908e87b4e978053bb05d0f36ae675df57332e45c8e36ad32671e4b356b"
+  },
+  "ruleset_manifest": [
+    {
+      "path": "atlas_risk_guard/gate.py",
+      "sha256": "7e60381cfd575355e9aaf8fe2bc96f0c1ecddf7006191a4255d1d69dbe66b07b",
+      "role_zh": "8 层 Fail-Closed 核心风控规则、params_by 覆写与 SHA-256 哈希链",
+      "role_en": "8-layer Fail-Closed core rules, params_by overrides & SHA-256 audit chain"
+    },
+    {
+      "path": "atlas_risk_guard/entry_pause.py",
+      "sha256": "9715ef043f310f956e7bec5fe5923150f368f5c8b7c089f6b24c",
+      "role_zh": "第 8 层原子化节假日/薄盘禁新开开关（损坏自动拒单）",
+      "role_en": "Layer-8 atomic holiday/thin-market entry pause (corrupt state fails closed)"
+    },
+    {
+      "path": "atlas_risk_guard/preflight_canary.py",
+      "sha256": "11ee4161adb6a9fd6cd0673844b53e5dfad8195bca8ecdbcacc245bd412ea447",
+      "role_zh": "开盘前纯只读三轨自检哨兵（零下单、不污染审计日志）",
+      "role_en": "Read-only pre-session 3-track canary probe (zero orders, zero audit mutation)"
+    },
+    {
+      "path": "examples/ablation_snapshot_v1.json",
+      "sha256": "289e86e88e8d9ae279c6119765f5c0da2b8e34630bd46b65ad351fba6cef9537",
+      "role_zh": "固定 60 笔高 Beta 合成信号消融基准快照（CI 锁死输出哈希）",
+      "role_en": "Immutable 60-signal high-beta ablation benchmark snapshot (CI-verified)"
+    }
+  ],
+  "ops_health": {
+    "preflight_canary_pass_rate_pct": 100.0,
+    "preflight_canary_detail": "4/4 checks · 3/3 tracks",
+    "stop_loss_coverage_pct": 100.0,
+    "unprotected_entries_allowed": 0,
+    "audit_chain_status": "VERIFIED",
+    "tampered_entries_detected": 0,
+    "ci_tests_status": "11/11 PASS",
+    "replay_match_rate_pct": null,
+    "cumulative_return_pct": 0.0,
+    "max_drawdown_pct": 0.0,
+    "interceptions_in_freeze": {
+      "wide_stop_blocked": 0,
+      "risk_cap_blocked": 0,
+      "catalyst_veto_blocked": 0,
+      "entry_pause_blocked": 0
+    }
+  },
+  "baseline_ablation": {
+    "sample_size": 60,
+    "gate_off_executed": 60,
+    "gate_on_executed": 44,
+    "gate_on_blocked": 16,
+    "worst_single_off_pct": -2.59,
+    "worst_single_on_pct": -1.12,
+    "worst_single_reduction_pct": -56.8,
+    "max_dd_off_pct": -13.39,
+    "max_dd_on_pct": -3.8,
+    "max_dd_reduction_pct": -71.6
+  },
+  "biweekly_reports": [
+    {
+      "issue": "#00",
+      "date_utc": "2026-12-24",
+      "tag": "PRE-REGISTRATION BASELINE",
+      "title_zh": "冻结期第 0 笔预注册基线：规则哈希锁定、v1.5 防火墙与盘前哨兵上线",
+      "title_en": "Day-0 Pre-Registration Baseline: Frozen Ruleset Hash, v1.5 Firewall & Canary Online",
+      "summary_zh": "在零笔新前向平仓记录的起点，提前公开锁定 8 层风控门禁规则源码 SHA-256、60 笔确定性消融基准哈希与 PyPI PEP 740 来源证明。后续每 14 天无论盈亏均按纯收益率（%）与 R 倍数如实披露执行一致率、硬止损覆盖率与风控拦截统计。",
+      "summary_en": "At 0 closed forward trades, we pre-register the canonical SHA-256 hash of all 8 fail-closed gate rules, the deterministic 60-signal ablation benchmark hash, and PyPI PEP 740 provenance. Every 14 days hereafter, pure-% return, R-multiple, replay match rate, stop coverage, and interception counts are published transparently regardless of outcome.",
+      "metrics_zh": [
+        "冻结窗口：0 / 50 笔 · Day 1 / 90",
+        "盘前哨兵：100% PASS（4/4 校验 · 3/3 轨道）",
+        "硬止损覆盖：100%（裸仓开新单 = 0）",
+        "累计收益率：0.00% · 最大回撤：0.00%（零资金披露）"
+      ],
+      "metrics_en": [
+        "Freeze Progress: 0 / 50 trades · Day 1 / 90",
+        "Pre-Flight Canary: 100% PASS (4/4 checks · 3/3 tracks)",
+        "Stop Coverage: 100% (unprotected entries = 0)",
+        "Cumulative Return: 0.00% · Max DD: 0.00% (zero balances shown)"
+      ]
+    }
+  ],
+  "forward_trades": []
+}

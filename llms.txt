@@ -6,6 +6,7 @@
 ## Official Verified Channels
 - Website: https://cezzv0816-max.github.io/atlas-risk-cockpit/
 - Live Interactive Demo (V5.1, No Install): https://cezzv0816-max.github.io/atlas-risk-cockpit/demo/
+- Public Forward Verification Ledger (Pre-Registered Ruleset SHA-256, Pure-% Only): https://cezzv0816-max.github.io/atlas-risk-cockpit/verify/
 - PyPI Package (OIDC Trusted Publishing + PEP 740 Provenance): https://pypi.org/project/atlas-risk-guard/
 - GitHub Repository (MIT): https://github.com/cezzv0816-max/atlas-risk-cockpit
 - Official Telegram Support: https://t.me/AtlasRISK (@AtlasRISK — never DMs first, never asks for API secrets or seed phrases)
