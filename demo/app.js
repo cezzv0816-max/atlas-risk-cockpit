@@ -3426,9 +3426,16 @@
     if (!pv || !pv.classList.contains('active')) return;
     var W = window.innerWidth, H = window.innerHeight;
     var mobile = isMobileDevice();
+    var tourFrozen = document.body.classList.contains('atour-portal-spot');
+    if (tourFrozen) {
+      if (S._tourFrozenT == null) S._tourFrozenT = t;
+      t = S._tourFrozenT;
+    } else {
+      S._tourFrozenT = null;
+    }
     if (!JELLY_SIZE) sizeJellies();
-    if (mobile) {
-      /* V4.9.6: Freeze gyroscope/parallax jitter on mobile so tap targets stay rock-steady */
+    if (mobile || tourFrozen) {
+      /* V4.9.6 / V5.1.9: Freeze parallax drift on mobile or during Portal Spotlight annotations so targets stay rock-steady */
       PORTAL_PTR.tx = 0; PORTAL_PTR.ty = 0; PORTAL_PTR.x = 0; PORTAL_PTR.y = 0; PORTAL_PTR.hoverIdx = -1;
     } else {
       if (PAR && (PAR.x || PAR.y)) { PORTAL_PTR.tx = PAR.x; PORTAL_PTR.ty = PAR.y; }
