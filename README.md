@@ -146,7 +146,7 @@ Replays a fixed, immutable **60-signal synthetic test snapshot** ([`examples/abl
 
 ---
 
-## 4. Observability, Operational CLIs & Local V5.1 Console UI
+## 4. Observability, V5.2 Multi-Asset Console, Custom Watchlist & Native Android App (`v1.5.3`)
 
 ```bash
 curl -s http://127.0.0.1:8899/health                                      # readiness + uptime + config health
@@ -154,17 +154,40 @@ curl -s http://127.0.0.1:8899/metrics                                     # Prom
 atlas-entry-pause on --reason "Holiday thin market" --hours 24            # Layer-8 fail-closed holiday pause
 atlas-preflight-canary --data-dir data                                    # read-only 3-track pre-session probe
 ```
-- **HTTP API**: `POST /api/v1/pre-trade-check`, `GET /api/v1/pre-trade-check/verify`, `GET /api/v1/pre-trade-check/report?format=json|md|html`, `GET/POST /api/v1/entry-pause`, `GET /api/v1/preflight-canary?refresh=1`.
+- **HTTP API**: `POST /api/v1/pre-trade-check`, `GET /api/v1/pre-trade-check/verify`, `GET /api/v1/pre-trade-check/report?format=json|md|html`, `GET/POST /api/v1/entry-pause`, `GET /api/v1/preflight-canary?refresh=1`, `GET/POST /api/settings/watchlist`, `GET/POST /api/settings/wallpaper`.
 - **Grafana & Prometheus**: Ready-to-import dashboard in [`deploy/grafana-atlas-gate.json`](https://github.com/cezzv0816-max/atlas-risk-cockpit/blob/main/deploy/grafana-atlas-gate.json) and scrape/alert rules in [`deploy/prometheus-atlas-gate.yml`](https://github.com/cezzv0816-max/atlas-risk-cockpit/blob/main/deploy/prometheus-atlas-gate.yml).
-- **Local Monitoring Console UI**: `http://127.0.0.1:8899/#console` (browser-only zero-install preview at [`/demo/`](https://cezzv0816-max.github.io/atlas-risk-cockpit/demo/)).
 
-<p align="center">
-  <img src="https://raw.githubusercontent.com/cezzv0816-max/atlas-risk-cockpit/main/web/media/preview-console.png" alt="Atlas Multi-Asset Risk Cockpit Console (V5.1)" width="100%" />
-</p>
+### V5.2 Web Console & Spatial Command Portal (`http://127.0.0.1:8899/`)
+Try every view zero-install in your browser at [`/demo/`](https://cezzv0816-max.github.io/atlas-risk-cockpit/demo/) (live public Binance Futures K-lines, zero login):
+- **Spatial Command Portal & Custom Wallpapers**: Holographic 5-node portal (accounts, 31-pair star map, 4-core runtime, news catalysts, earnings calendar) with **independent Portal & Console wallpaper switchers** supporting built-in themes or local **JPG/PNG/WebP images & MP4/WebM video uploads (≤ 64 MB)**, plus **`M`-key** instant toggle to high-contrast **Obsidian Dark** terminal mode.
+- **Multi-Asset Desk + `+ Watch` Custom Binance Futures Watchlist**: 31 built-in cross-asset perpetuals (Crypto, Metals, Energy, US/HK/KR Equities) plus a **`+ Watch` (`+ 自选`)** sidebar manager — type any Binance USDT-M symbol (e.g., `DOGE`, `BNB`, `XRP`, `SUI`, `1000PEPE`) or click a 1-tap prompt on empty search to validate live against Binance Futures and immediately stream `5m / 15m / 1h / 4h` K-lines, 4h EMA200, Donchian rails, 8h funding, and top-trader ratios.
+- **Risk Governance, Intel & Interactive Gate Tester**: 31-pair derivatives crowding pulse bar, 2×4 risk cluster matrix, `Canary PASS` & holiday `entry_pause` controls, 15m anomaly news attribution, 4-core CPU/memory/scan telemetry, interactive 8-layer Pre-Trade Gate tester (plain-language verdict + raw JSON), strict 0-leak **`ZH / EN` switcher**, keyboard-first navigation (`/`, `↑↓`, `1–4`, `Tab`, `M`), and a 12-step guided tour.
+
+<table>
+  <tr>
+    <td width="50%"><img src="https://raw.githubusercontent.com/cezzv0816-max/atlas-risk-cockpit/main/web/media/preview-portal-en.png" alt="Spatial Command Portal with custom animated wallpaper" /><br /><sub><b>Spatial Command Portal</b> — 5-node live holographic entry + custom image/MP4 wallpaper</sub></td>
+    <td width="50%"><img src="https://raw.githubusercontent.com/cezzv0816-max/atlas-risk-cockpit/main/web/media/preview-console-en.png" alt="Obsidian Multi-Asset Risk Console" /><br /><sub><b>Obsidian Multi-Asset Desk</b> — 31 contracts + <code>+ Watch</code> custom Binance perps, pulse &amp; 2×4 clusters</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="https://raw.githubusercontent.com/cezzv0816-max/atlas-risk-cockpit/main/web/media/preview-gate-en.png" alt="Interactive 8-Layer Pre-Trade Gate Tester" /><br /><sub><b>Interactive 8-Layer Gate Tester</b> — plain-English DENY/SHADOW breakdown + SHA-256 JSON receipt</sub></td>
+    <td width="50%"><img src="https://raw.githubusercontent.com/cezzv0816-max/atlas-risk-cockpit/main/web/media/preview-intel-en.png" alt="Intelligence Attribution & Runtime Telemetry" /><br /><sub><b>Intel, Pure-% Review &amp; Telemetry</b> — 15m anomaly attribution, decision trail &amp; 4-core scan metrics</sub></td>
+  </tr>
+</table>
+
+### Native Android App (`v1.5.3`) & Mobile PWA
+- **Zero-Dependency Native Android Client ([`mobile-android/`](https://github.com/cezzv0816-max/atlas-risk-cockpit/tree/main/mobile-android))**: Pure Java Android 8.0–15 (`io.atlasrisk.cockpit`) built & signed automatically via Cloud CI ([`.github/workflows/build-android-apk.yml`](https://github.com/cezzv0816-max/atlas-risk-cockpit/blob/main/.github/workflows/build-android-apk.yml)), working out-of-the-box with the public Live Demo or any self-hosted LAN / Tailscale / HTTPS server:
+  - **Obsidian Control Hub**: 2×2 telemetry grid (Account / Positions / Host Load / Catalyst VETO), Near-Trigger Top 3 energy bars, 15m anomaly attribution, Macro/Earnings calendar, and 90-Day Audit Ledger shortcut;
+  - **31-Contract Crowding Radar Bottom Sheets (`SheetUI`)**: Filter tabs (`All / Crowding / Watch Long / Watch Short`), long/short ratio bars, and 4h breakout proximity bars;
+  - **Home-Screen Translucent Glass HUD Widget (`AtlasWidget`)**: Rainmeter-style glass widget showing live account/Demo state, radial health ring, 24h stability sparkline, and Top 3 triggers directly on your phone home screen;
+  - **Fullscreen Console WebView (`ConsoleActivity`) + Hardware Keystore Auth**: Native photo/MP4 wallpaper picker (`onShowFileChooser`) and Android Keystore AES-GCM storage for optional Basic Auth credentials.
+- **Cross-Platform Mobile PWA (`web/manifest.json` / `demo/manifest.json`)**: Add to Home Screen directly from iOS Safari or Android Chrome for standalone fullscreen mobile monitoring.
 
 ### Repository Map & Tests
 - [`atlas_risk_guard/`](https://github.com/cezzv0816-max/atlas-risk-cockpit/tree/main/atlas_risk_guard) — Core zero-dep `PreTradeRiskGate` (`params_by`), `entry_pause`, `preflight_canary`, `AtlasGuardClient`, `AtlasGuardMixin`, `@atlas_guard`, Prometheus `/metrics`, SHA-256 verifier, `audit_report`, and PEP 561 `py.typed`.
-- [`adapter/demo_server.py`](https://github.com/cezzv0816-max/atlas-risk-cockpit/blob/main/adapter/demo_server.py) — Local stdlib HTTP server hosting the risk gate API and console UI (`127.0.0.1:8899`).
+- [`adapter/demo_server.py`](https://github.com/cezzv0816-max/atlas-risk-cockpit/blob/main/adapter/demo_server.py) — Local stdlib HTTP server hosting the risk gate API, custom watchlist/wallpaper settings, and V5.2 console UI (`127.0.0.1:8899`).
+- [`web/`](https://github.com/cezzv0816-max/atlas-risk-cockpit/tree/main/web) & [`demo/`](https://github.com/cezzv0816-max/atlas-risk-cockpit/tree/main/demo) — Spatial Portal, V5.2 TradingView Console, strict ZH/EN i18n, custom watchlist & wallpaper UI, PWA manifest, and static live-Binance Demo shim.
+- [`mobile-android/`](https://github.com/cezzv0816-max/atlas-risk-cockpit/tree/main/mobile-android) — Zero-dependency native Android `v1.5.3` Obsidian Hub, crowding radar bottom sheets, and glass home-screen HUD widget.
+- [`verify/`](https://github.com/cezzv0816-max/atlas-risk-cockpit/tree/main/verify) — Physically isolated 90-day pre-registered Forward Verification Ledger (`ledger.json` + ruleset SHA-256 manifest).
 - [`examples/`](https://github.com/cezzv0816-max/atlas-risk-cockpit/tree/main/examples) — `freqtrade_mixin_strategy.py`, `freqtrade_bridge.py`, `binance_public_feed.py`, `pre_trade_check_client.py`, `gate_config_params_by.json`, and `ablation_stop_ceiling.py`.
 - [`tests/test_atlas_risk_guard.py`](https://github.com/cezzv0816-max/atlas-risk-cockpit/blob/main/tests/test_atlas_risk_guard.py) — Stdlib `unittest` suite (`python -m unittest discover -s tests -v`), tested in CI across Python `3.10–3.13` (Linux) and `3.12` (Windows).
 
