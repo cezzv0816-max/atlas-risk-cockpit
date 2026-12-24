@@ -4094,3 +4094,44 @@ body.minimal-dark .ds-card:hover { border-color: rgba(230, 201, 137, 0.36) !impo
 @media (max-width: 620px) {
   .risk-form-grid, .ptc-test-grid { grid-template-columns: 1fr; }
 }
+
+/* Embedded Forward Verification Ledger (#sub-verify) */
+.vfy-stack { display: flex; flex-direction: column; gap: 14px; }
+.vfy-card { padding: 16px 18px; }
+.vfy-head-l, .vfy-head-r { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.vfy-ext-btn { text-decoration: none; display: inline-flex; align-items: center; padding: 5px 11px; font-size: 11.5px; }
+.vfy-prog-wrap { margin: 10px 0 14px; padding: 10px 12px; border-radius: 8px; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); }
+.vfy-prog-meta { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; font-size: 11.8px; color: var(--muted); margin-bottom: 7px; }
+.vfy-prog-meta b { color: var(--gold); font-size: 11.8px; }
+.vfy-prog-svg { width: 100%; height: 14px; display: block; }
+.vfy-kpi-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; }
+.vfy-kpi { padding: 11px 12px; border-radius: 8px; background: rgba(6,10,18,0.62); border: 1px solid rgba(255,255,255,0.08); display: flex; flex-direction: column; gap: 3px; }
+.vfy-kpi span { font-size: 11px; color: var(--muted); }
+.vfy-kpi b { font-family: var(--mono); font-size: 18px; font-weight: 800; color: #f4f7fb; }
+.vfy-kpi small { font-size: 10.4px; color: var(--muted); opacity: 0.82; }
+.vfy-split { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 14px; }
+.vfy-hash-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 11.5px; color: var(--muted); margin-bottom: 5px; }
+.vfy-mt { margin-top: 10px; }
+.vfy-hash-code { display: block; padding: 7px 10px; border-radius: 6px; background: rgba(4,7,13,0.78); border: 1px solid rgba(255,255,255,0.09); font-family: var(--mono); font-size: 11.2px; word-break: break-all; }
+.vfy-table-wrap { margin-top: 10px; overflow-x: auto; border-radius: 8px; border: 1px solid rgba(255,255,255,0.08); background: rgba(4,7,13,0.48); }
+.vfy-table { width: 100%; border-collapse: collapse; font-size: 11.6px; }
+.vfy-table th { text-align: left; padding: 8px 10px; font-size: 11px; color: var(--muted); border-bottom: 1px solid rgba(255,255,255,0.08); white-space: nowrap; background: rgba(255,255,255,0.025); }
+.vfy-table td { padding: 8px 10px; border-bottom: 1px solid rgba(255,255,255,0.06); color: var(--text); }
+.vfy-table tr:last-child td { border-bottom: 0; }
+.vfy-table code { font-family: var(--mono); font-size: 11px; color: var(--ice); }
+.vfy-hash-td { font-family: var(--mono); font-size: 10.8px; color: var(--gold); word-break: break-all; }
+.vfy-reports { display: flex; flex-direction: column; gap: 10px; }
+.vfy-rep-item { padding: 12px 13px; border-radius: 8px; background: rgba(6,10,18,0.62); border: 1px solid rgba(255,255,255,0.09); }
+.vfy-rep-top { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; font-family: var(--mono); font-size: 11px; }
+.vfy-rep-item h4 { margin: 0 0 6px; font-size: 13px; color: #f6f9ff; }
+.vfy-rep-item p { margin: 0 0 8px; font-size: 11.6px; color: var(--muted); line-height: 1.55; }
+.vfy-rep-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.vfy-rep-chip { font-family: var(--mono); font-size: 10.6px; padding: 3px 7px; border-radius: 5px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.09); color: var(--text); }
+.vfy-ablation-strip { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
+.vfy-ab-cell { padding: 9px 10px; border-radius: 7px; background: rgba(108,224,194,0.06); border: 1px solid rgba(108,224,194,0.22); display: flex; flex-direction: column; gap: 2px; }
+.vfy-ab-cell span { font-size: 10.6px; color: var(--muted); }
+.vfy-ab-cell b { font-family: var(--mono); font-size: 12.6px; }
+.vfy-empty { padding: 16px 14px; text-align: center; font-size: 12px; color: var(--gold); line-height: 1.55; }
+.vfy-empty[hidden] { display: none; }
+@media (max-width: 1180px) { .vfy-kpi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } .vfy-split { grid-template-columns: 1fr; } }
+@media (max-width: 640px) { .vfy-kpi-grid, .vfy-ablation-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

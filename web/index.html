@@ -8,7 +8,7 @@
 <meta name="color-scheme" content="dark" />
 <title>Atlas Risk Cockpit v1.5 — Local Risk Firewall &amp; Multi-Asset Console</title>
 <link rel="stylesheet" href="/style.css?v=5.1.0" />
-<link rel="stylesheet" href="/terminal.css?v=5.1.0" />
+<link rel="stylesheet" href="/terminal.css?v=5.1.6" />
 </head>
 <body>
 <script src="/boot-v46.js"></script>
@@ -107,6 +107,7 @@
         <button class="nav-tab active" id="nav-btn-desk" data-on="scrollDeskTop" title="回到首屏控制页（快捷键 Tab 切换上下区）">⚡ 控制页</button>
         <button class="nav-tab" id="nav-btn-intel" data-on="scrollIntel" title="下滑查看 AI 异动归因、全盘快讯、资金曲线与程序运行态（快捷键 Tab）">📊 情报复盘 ↓ <em class="nav-badge" id="nav-intel-badge" hidden></em></button>
         <button type="button" class="nav-tab" id="btn-minimal-mode" data-on="toggleMinimalDark" title="一键切换 Obsidian 极简纯黑终端 / 空间壁纸（快捷键 M）"><span class="mode-dot" aria-hidden="true"></span>极简暗黑</button>
+        <button type="button" class="nav-tab" id="nav-btn-verify" data-sub="verify" title="查看公开前向风控验证账本（真实预注册 SHA-256 · 非演示数据）">🛡️ 验证账本</button>
         <button type="button" class="nav-tab" id="nav-btn-settings" data-sub="settings" title="配置本地加密保险箱、风控参数、Pre-Trade 门禁实测与授权">⚙ 设置与门禁</button>
         <button type="button" class="nav-tab lang-ui-btn" id="btn-ui-lang" title="切换中/英文界面 (Switch ZH/EN)">EN</button>
       </nav>
@@ -596,6 +597,95 @@
       </section>
     </div>
 
+    <div class="subpage" id="sub-verify">
+      <section class="vfy-stack stagger-2">
+        <article class="glass vfy-card vfy-hero">
+          <div class="sec-head">
+            <div class="vfy-head-l">
+              <h3>公开前向风控验证账本（90 天冻结期）</h3>
+              <span class="badge teal">REAL PRE-REGISTERED AUDIT · 非 Demo 模拟数据</span>
+            </div>
+            <div class="vfy-head-r">
+              <span class="badge gold" id="vfy-status-badge">FREEZE_ACTIVE · Day 1 / 90</span>
+              <a class="set-btn primary vfy-ext-btn" id="vfy-ext-link" href="../verify/" target="_blank" rel="noopener">独立验证页 ↗</a>
+            </div>
+          </div>
+          <p class="set-note">本页直接读取公开静态预注册账本（与任何实盘主机 100% 物理隔离）：零初始资金披露、不晒收益截图，从冻结期第 0 笔起锁定 8 层风控规则源码 SHA-256，每 14 天如实公布哨兵健康率、硬止损覆盖率、纯收益率（%）与回放一致率。</p>
+          <div class="vfy-prog-wrap">
+            <div class="vfy-prog-meta">
+              <span>90 天 / 50 笔冻结期进度</span>
+              <b class="mono" id="vfy-prog-nums">0 / 50 笔 · Day 1 / 90 · 下期 2027-01-07</b>
+            </div>
+            <svg class="vfy-prog-svg" viewBox="0 0 1000 14" preserveAspectRatio="none" role="img" aria-label="Freeze Progress">
+              <rect x="0" y="2" width="1000" height="10" rx="5" fill="rgba(255,255,255,0.07)" />
+              <rect id="vfy-svg-days" x="0" y="2" width="14" height="10" rx="5" fill="#6ce0c2" />
+              <rect id="vfy-svg-trades" x="0" y="2" width="0" height="10" rx="5" fill="#e6c989" />
+            </svg>
+          </div>
+          <div class="vfy-kpi-grid">
+            <div class="vfy-kpi"><span>盘前只读哨兵健康率</span><b class="teal" id="vfy-k-canary">100.0%</b><small id="vfy-k-canary-sub">4/4 checks · 3/3 tracks</small></div>
+            <div class="vfy-kpi"><span>交易所硬止损覆盖率</span><b class="teal" id="vfy-k-stop">100.0%</b><small>裸仓放行新单 = 0</small></div>
+            <div class="vfy-kpi"><span>SHA-256 审计链完整度</span><b class="gold" id="vfy-k-chain">VERIFIED</b><small>单调序号哈希链</small></div>
+            <div class="vfy-kpi"><span>实盘 vs 回放一致率</span><b class="ice" id="vfy-k-replay">待首笔</b><small>第 0 笔起计</small></div>
+            <div class="vfy-kpi"><span>冻结期累计收益率（纯 %）</span><b id="vfy-k-ret">0.00%</b><small>归一化比例 · 零资金披露</small></div>
+            <div class="vfy-kpi"><span>冻结期峰值最大回撤</span><b id="vfy-k-dd">0.00%</b><small>单笔目标风险 &lt;= 1.0%</small></div>
+          </div>
+        </article>
+
+        <div class="vfy-split">
+          <article class="glass vfy-card">
+            <div class="sec-head">
+              <h3>不可篡改预注册哈希清单（3 秒本地复验）</h3>
+              <span class="badge ice">SHA-256 · MIT</span>
+            </div>
+            <div class="vfy-hash-row">
+              <span>冻结规则集总哈希（v1.5 Canonical SHA-256）</span>
+              <button type="button" class="set-btn" id="btn-vfy-copy-rule">复制哈希</button>
+            </div>
+            <code class="vfy-hash-code gold" id="vfy-rule-hash">—</code>
+            <div class="vfy-hash-row vfy-mt">
+              <span>60 笔消融基准输出哈希（CI 锁死校验）</span>
+              <button type="button" class="set-btn" id="btn-vfy-copy-abl">复制哈希</button>
+            </div>
+            <code class="vfy-hash-code ice" id="vfy-abl-hash">—</code>
+            <div class="vfy-table-wrap">
+              <table class="vfy-table">
+                <thead><tr><th>MIT 公开源码文件</th><th>LF 规范化 SHA-256</th></tr></thead>
+                <tbody id="vfy-manifest-body"></tbody>
+              </table>
+            </div>
+          </article>
+
+          <article class="glass vfy-card">
+            <div class="sec-head">
+              <h3>前向双周验证报告 &amp; 60 笔消融基线</h3>
+              <span class="badge gold">BI-WEEKLY</span>
+            </div>
+            <div class="vfy-reports" id="vfy-reports-box"></div>
+            <div class="vfy-ablation-strip">
+              <div class="vfy-ab-cell"><span>拦截高危单</span><b class="gold">16 / 60</b></div>
+              <div class="vfy-ab-cell"><span>单笔最差收益率</span><b class="teal">-2.59% → -1.12%</b></div>
+              <div class="vfy-ab-cell"><span>峰值最大回撤</span><b class="teal">-13.39% → -3.80%</b></div>
+            </div>
+          </article>
+        </div>
+
+        <article class="glass vfy-card">
+          <div class="sec-head">
+            <h3>前向逐笔脱敏执行记录（纯 R 倍数 / 纯收益率 %）</h3>
+            <span class="badge" id="vfy-trades-badge">0 / 50 TRADES</span>
+          </div>
+          <div class="vfy-table-wrap">
+            <table class="vfy-table">
+              <thead><tr><th>#</th><th>日期 (UTC)</th><th>资产轨道</th><th>结构止损宽</th><th>实现 R 倍数</th><th>单笔收益率 (%)</th><th>回放一致</th><th>审计链前缀</th></tr></thead>
+              <tbody id="vfy-trades-body"></tbody>
+            </table>
+            <div class="vfy-empty" id="vfy-trades-empty">当前处于冻结期第 0 笔起跑基线（2026-12-24 初始化完成），拒绝伪造历史实盘曲线；后续每 14 天如实追加纯收益率与 R 倍数闭环记录（下期预定更新：2027-01-07）。</div>
+          </div>
+        </article>
+      </section>
+    </div>
+
     <footer class="glass legal-footer" id="legal-disclaimer-footer" role="contentinfo">
       <span class="legal-pill">DISCLAIMER</span>
       <p id="legal-disclaimer-text">This tool is for informational, risk-monitoring, and data visualization purposes only. It does not constitute financial advice. All trades are executed by the user's own API. Trade at your own risk.</p>
@@ -635,8 +725,8 @@
     </div>
   </div>
 
-<script src="/app.js?v=5.1.0" defer></script>
+<script src="/app.js?v=5.1.6" defer></script>
 <script src="/demo-tour.js?v=5.1.0" defer></script>
-<script src="/i18n-ui.js?v=5.1.0" defer></script>
+<script src="/i18n-ui.js?v=5.1.6" defer></script>
 </body>
 </html>

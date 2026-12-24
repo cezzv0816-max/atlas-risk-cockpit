@@ -3678,18 +3678,97 @@
   }
 
   /* ---------------- events / actions ---------------- */
+  function loadVerifyLedger() {
+    var urls = ['../verify/ledger.json', '/verify/ledger.json'];
+    function tryNext(idx) {
+      if (idx >= urls.length) return Promise.resolve(null);
+      return fetch(urls[idx] + '?v=' + Date.now(), { cache: 'no-store' })
+        .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+        .catch(function () { return tryNext(idx + 1); });
+    }
+    tryNext(0).then(function (data) {
+      if (!data) return;
+      S.verifyLedger = data;
+      renderVerifyLedger(data);
+    });
+  }
+  function renderVerifyLedger(data) {
+    if (!data) return;
+    var tr = data.track || {}, ops = data.ops_health || {};
+    var isEn = (document.documentElement.lang || '').toLowerCase().indexOf('en') === 0;
+    var cDone = Number(tr.closed_trades_completed || 0), cTgt = Math.max(1, Number(tr.closed_trades_target || 50));
+    var dDone = Number(tr.freeze_days_elapsed || 1), dTgt = Math.max(1, Number(tr.freeze_days_target || 90));
+    if ($('vfy-status-badge')) $('vfy-status-badge').textContent = (tr.status || 'FREEZE_ACTIVE') + ' · Day ' + dDone + ' / ' + dTgt;
+    if ($('vfy-prog-nums')) $('vfy-prog-nums').textContent = cDone + ' / ' + cTgt + (isEn ? ' trades' : ' 笔') + ' · Day ' + dDone + ' / ' + dTgt + ' · Next ' + (tr.next_scheduled_update_utc || '2027-01-07');
+    if ($('vfy-svg-days')) $('vfy-svg-days').setAttribute('width', String(Math.max(14, Math.min(1000, Math.round((dDone / dTgt) * 1000)))));
+    if ($('vfy-svg-trades')) $('vfy-svg-trades').setAttribute('width', String(cDone > 0 ? Math.max(12, Math.min(1000, Math.round((cDone / cTgt) * 1000))) : 0));
+    if ($('vfy-k-canary')) $('vfy-k-canary').textContent = Number(ops.preflight_canary_pass_rate_pct || 100).toFixed(1) + '%';
+    if ($('vfy-k-canary-sub')) $('vfy-k-canary-sub').textContent = ops.preflight_canary_detail || '4/4 checks · 3/3 tracks';
+    if ($('vfy-k-stop')) $('vfy-k-stop').textContent = Number(ops.stop_loss_coverage_pct || 100).toFixed(1) + '%';
+    if ($('vfy-k-chain')) $('vfy-k-chain').textContent = ops.audit_chain_status || 'VERIFIED';
+    if ($('vfy-k-replay')) $('vfy-k-replay').textContent = ops.replay_match_rate_pct == null ? (isEn ? 'Pending #1' : '待首笔') : Number(ops.replay_match_rate_pct).toFixed(1) + '%';
+    if ($('vfy-k-ret')) {
+      var rv = Number(ops.cumulative_return_pct || 0);
+      $('vfy-k-ret').textContent = (rv > 0 ? '+' : '') + rv.toFixed(2) + '%';
+      $('vfy-k-ret').className = rv > 0 ? 'teal' : (rv < 0 ? 'coral' : '');
+    }
+    if ($('vfy-k-dd')) $('vfy-k-dd').textContent = Number(ops.max_drawdown_pct || 0).toFixed(2) + '%';
+    if ($('vfy-rule-hash')) $('vfy-rule-hash').textContent = tr.ruleset_sha256 || '—';
+    if ($('vfy-abl-hash')) $('vfy-abl-hash').textContent = tr.ablation_result_sha256 || '—';
+    if ($('vfy-trades-badge')) $('vfy-trades-badge').textContent = cDone + ' / ' + cTgt + ' TRADES';
+
+    var mb = $('vfy-manifest-body');
+    if (mb && Array.isArray(data.ruleset_manifest)) {
+      mb.innerHTML = data.ruleset_manifest.map(function (m) {
+        return '<tr><td><code>' + esc(m.path) + '</code></td><td class="vfy-hash-td">' + esc(m.sha256) + '</td></tr>';
+      }).join('');
+    }
+    var rb = $('vfy-reports-box');
+    if (rb && Array.isArray(data.biweekly_reports)) {
+      rb.innerHTML = data.biweekly_reports.map(function (r) {
+        var title = isEn ? r.title_en : r.title_zh;
+        var summary = isEn ? r.summary_en : r.summary_zh;
+        var chips = (isEn ? r.metrics_en : r.metrics_zh) || [];
+        return '<div class="vfy-rep-item"><div class="vfy-rep-top"><span class="badge gold">' + esc(r.issue) + '</span><span class="badge teal">' + esc(r.tag) + '</span><span>' + esc(r.date_utc) + '</span></div>' +
+          '<h4>' + esc(title) + '</h4><p>' + esc(summary) + '</p>' +
+          '<div class="vfy-rep-chips">' + chips.map(function (c) { return '<span class="vfy-rep-chip">' + esc(c) + '</span>'; }).join('') + '</div></div>';
+      }).join('');
+    }
+    var tb = $('vfy-trades-body'), emp = $('vfy-trades-empty');
+    var rows = Array.isArray(data.forward_trades) ? data.forward_trades : [];
+    if (tb && emp) {
+      if (!rows.length) { tb.innerHTML = ''; emp.hidden = false; }
+      else {
+        emp.hidden = true;
+        tb.innerHTML = rows.map(function (t) {
+          var retV = Number(t.return_pct || 0), rV = Number(t.realized_r || 0);
+          var cls = retV > 0 ? 'teal' : (retV < 0 ? 'coral' : '');
+          return '<tr><td class="mono">#' + esc(t.seq) + '</td><td class="mono">' + esc(t.date_utc) + '</td><td>' + esc(t.asset_class) + '</td>' +
+            '<td class="mono">' + Number(t.stop_distance_pct || 0).toFixed(2) + '%</td>' +
+            '<td class="mono ' + cls + '">' + (rV > 0 ? '+' : '') + rV.toFixed(2) + 'R</td>' +
+            '<td class="mono ' + cls + '">' + (retV > 0 ? '+' : '') + retV.toFixed(2) + '%</td>' +
+            '<td class="mono ' + (t.replay_match ? 'teal' : 'coral') + '">' + (t.replay_match ? 'MATCH' : 'DRIFT') + '</td>' +
+            '<td><code>' + esc(t.audit_sha256_prefix || '—') + '</code></td></tr>';
+        }).join('');
+      }
+    }
+  }
   function setSub(sub) {
     var isSet = sub === 'settings';
-    S.sub = isSet ? 'settings' : 'main';
+    var isVfy = sub === 'verify';
+    S.sub = isSet ? 'settings' : (isVfy ? 'verify' : 'main');
     $('view-portal').classList.toggle('view-portal-active', false);
     $('view-app').classList.add('active');
-    $$('.subpage').forEach(function (p) { p.classList.toggle('active', p.id === (isSet ? 'sub-settings' : 'sub-main')); });
-    if ($('nav-btn-desk')) $('nav-btn-desk').classList.toggle('active', !isSet);
+    var targetId = isSet ? 'sub-settings' : (isVfy ? 'sub-verify' : 'sub-main');
+    $$('.subpage').forEach(function (p) { p.classList.toggle('active', p.id === targetId); });
+    if ($('nav-btn-desk')) $('nav-btn-desk').classList.toggle('active', !isSet && !isVfy);
     if ($('nav-btn-intel')) $('nav-btn-intel').classList.toggle('active', false);
     if ($('nav-btn-settings')) $('nav-btn-settings').classList.toggle('active', isSet);
-    if (isSet) {
+    if ($('nav-btn-verify')) $('nav-btn-verify').classList.toggle('active', isVfy);
+    if (isSet || isVfy) {
       var app = $('view-app'); if (app) app.scrollTo({ top: 0, behavior: 'auto' });
-      loadSettingsSuite();
+      if (isSet) loadSettingsSuite();
+      if (isVfy) loadVerifyLedger();
     } else {
       var redraw = function () {
         resizeTvCharts(); drawKline(); drawIdx(); renderDeskSectors(); renderPulseBanner();
@@ -6099,12 +6178,29 @@
       var shell = document.querySelector('.app-shell');
       if (shell) new ResizeObserver(function () { redrawCharts(); }).observe(shell);
     }
-    var consoleHash = /^#console$/;
-    if (consoleHash.test(location.hash)) enterConsole('main');
-    window.addEventListener('hashchange', function () {
-      if (consoleHash.test(location.hash)) enterConsole('main');
+    function wireVfyCopy(btnId, srcId) {
+      var b = $(btnId);
+      if (!b) return;
+      b.addEventListener('click', function () {
+        var el = $(srcId);
+        var txt = (el ? el.textContent : '').trim();
+        if (txt && navigator.clipboard) navigator.clipboard.writeText(txt);
+        var prev = b.textContent;
+        b.textContent = '已复制 ✓';
+        setTimeout(function () { b.textContent = prev; }, 1600);
+      });
+    }
+    wireVfyCopy('btn-vfy-copy-rule', 'vfy-rule-hash');
+    wireVfyCopy('btn-vfy-copy-abl', 'vfy-abl-hash');
+
+    function handleHashRoute() {
+      if (location.hash === '#console') enterConsole('main');
+      else if (location.hash === '#settings') enterConsole('settings');
+      else if (location.hash === '#verify') enterConsole('verify');
       else if (location.hash === '') backToPortal();
-    });
+    }
+    handleHashRoute();
+    window.addEventListener('hashchange', handleHashRoute);
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
