@@ -162,9 +162,9 @@ python examples/ablation_stop_ceiling.py
 
 <table>
   <tr>
-    <td width="33%" align="center"><img src="https://raw.githubusercontent.com/cezzv0816-max/atlas-risk-cockpit/main/web/media/preview-mobile-widget.jpg" alt="安卓桌面半透明玻璃 HUD 小组件" /><br /><sub><b>桌面半透明玻璃 HUD 小组件</b> — 15/15 健康环形图、24h 自愈曲线、Top 3 能量条与日程</sub></td>
-    <td width="33%" align="center"><img src="https://raw.githubusercontent.com/cezzv0816-max/atlas-risk-cockpit/main/web/media/preview-mobile-hub.jpg" alt="安卓 Obsidian 主控中心" /><br /><sub><b>Obsidian 主控中心</b> — 2×2 主机与风控遥测、新闻 VETO、15m 异动归因与快捷工具</sub></td>
-    <td width="33%" align="center"><img src="https://raw.githubusercontent.com/cezzv0816-max/atlas-risk-cockpit/main/web/media/preview-mobile-radar.jpg" alt="安卓 31 合约态势与衍生品拥挤雷达" /><br /><sub><b>31 合约衍生品拥挤雷达</b> — 原生底部抽屉、多空极挤进度条与费率/队列筛选</sub></td>
+    <td width="33%" align="center" valign="top"><img src="https://raw.githubusercontent.com/cezzv0816-max/atlas-risk-cockpit/main/web/media/preview-mobile-widget.jpg" alt="安卓桌面半透明玻璃 HUD 小组件" /><br /><sub><b>桌面半透明玻璃 HUD 小组件</b> — 15/15 健康环形图、24h 自愈曲线、Top 3 能量条与日程</sub></td>
+    <td width="33%" align="center" valign="top"><img src="https://raw.githubusercontent.com/cezzv0816-max/atlas-risk-cockpit/main/web/media/preview-mobile-hub.jpg" alt="安卓 Obsidian 主控中心" /><br /><sub><b>Obsidian 主控中心</b> — 2×2 主机与风控遥测、新闻 VETO、15m 异动归因与快捷工具</sub></td>
+    <td width="33%" align="center" valign="top"><img src="https://raw.githubusercontent.com/cezzv0816-max/atlas-risk-cockpit/main/web/media/preview-mobile-radar.jpg" alt="安卓 31 合约态势与衍生品拥挤雷达" /><br /><sub><b>31 合约衍生品拥挤雷达</b> — 原生底部抽屉、多空极挤进度条与费率/队列筛选</sub></td>
   </tr>
 </table>
 <p align="center"><sub><i>以上为 Android v1.5.3 在小额验证子账户上的真机无 P 实拍图（拒绝伪造高额收益截图）。</i></sub></p>
