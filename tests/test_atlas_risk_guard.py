@@ -331,7 +331,7 @@ class TestHttpServerMixinAndClient(unittest.TestCase):
         client = AtlasGuardClient(base_url=self.base_url, timeout=1.0, account_id="desk-1", strategy_id="s1")
         h = client.health()
         self.assertTrue(h["ok"])
-        self.assertEqual(h["version"], "1.5.0")
+        self.assertEqual(h["version"], "1.5.1")
 
         v_ok = client.check(symbol="BTC/USDT:USDT", side="LONG", entry_price=94200, stop_price=90500, notional_usdt=200, equity_usdt=1000)
         self.assertTrue(v_ok["allow"])

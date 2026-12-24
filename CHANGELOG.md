@@ -2,6 +2,12 @@
 
 All notable changes to **Atlas Risk Cockpit** are documented here.
 
+## [1.5.1] - 2026-12-24
+
+### Changed
+- **PyPI Package Page & Provenance Docs**: Updated `README.md` with PyPI badge, `pip install atlas-risk-guard` quickstart, PEP 740 OIDC provenance disclosure, and absolute GitHub media/documentation URLs so images and links render cleanly on `pypi.org/project/atlas-risk-guard/`.
+- **Idempotent Tag Publishing**: Added `v*` tag trigger with `skip-existing: true` to `.github/workflows/publish-pypi.yml`.
+
 ## [1.5.0] - 2026-12-24
 
 ### Added

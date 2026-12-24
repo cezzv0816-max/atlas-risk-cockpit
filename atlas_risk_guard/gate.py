@@ -424,7 +424,7 @@ class PreTradeRiskGate:
         return {
             "ok": healthy,
             "status": "READY" if healthy else "DEGRADED_FAIL_CLOSED",
-            "version": "1.5.0",
+            "version": "1.5.1",
             "rule_version": RULE_VERSION,
             "mode": cfg.mode,
             "config_healthy": cfg.config_error is None,
