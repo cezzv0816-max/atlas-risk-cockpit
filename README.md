@@ -1,23 +1,33 @@
-# Atlas Risk Cockpit v1.4 — Fail-Closed Pre-Trade Risk Gate & Multi-Asset TradingView Cockpit
+<h1 align="center">Atlas Risk Cockpit</h1>
+
+<p align="center">
+  <strong>Local Risk Firewall &amp; Live Multi-Asset Terminal for Trading Bots.</strong><br />
+  <em>AI can write your trading bot. Atlas guards your stop-losses at 3 AM.</em><br />
+  <strong>量化机器人的本地风控防火墙 &amp; 多资产实盘终端</strong> — AI 可以替你写策略，Atlas 替你守止损、值夜班。
+</p>
 
 <p align="center">
   <a href="https://github.com/cezzv0816-max/atlas-risk-cockpit/actions/workflows/ci.yml"><img src="https://github.com/cezzv0816-max/atlas-risk-cockpit/actions/workflows/ci.yml/badge.svg" alt="CI Status" /></a>
-  <a href="https://cezzv0816-max.github.io/atlas-risk-cockpit/"><img src="https://img.shields.io/badge/Live%20Website-Open-7ec2b1?style=for-the-badge" alt="Live Website" /></a>
-  <a href="https://cezzv0816-max.github.io/atlas-risk-cockpit/demo/"><img src="https://img.shields.io/badge/Interactive%20Demo-V5.0-ebd197?style=for-the-badge" alt="Interactive Demo" /></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-9ad0dc?style=for-the-badge" alt="MIT License" /></a>
-  <img src="https://img.shields.io/badge/Python-3.10%2B%20Zero%20Deps-a78bfa?style=for-the-badge" alt="Python 3.10+ Zero Deps" />
-  <img src="https://img.shields.io/badge/Self--Hosted-Fail--Closed-10b981?style=for-the-badge" alt="Fail-Closed" />
+  <a href="https://cezzv0816-max.github.io/atlas-risk-cockpit/"><img src="https://img.shields.io/badge/Website-Live-7ec2b1?style=flat-square" alt="Live Website" /></a>
+  <a href="https://cezzv0816-max.github.io/atlas-risk-cockpit/demo/"><img src="https://img.shields.io/badge/Interactive%20Demo-V5.0-ebd197?style=flat-square" alt="Interactive Demo" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-9ad0dc?style=flat-square" alt="MIT License" /></a>
+  <img src="https://img.shields.io/badge/Release-v1.4-6ce0c2?style=flat-square" alt="v1.4" />
+  <img src="https://img.shields.io/badge/Python-3.10%2B%20Zero%20Deps-a78bfa?style=flat-square" alt="Python 3.10+ Zero Deps" />
 </p>
 
-> **AI can write your strategy. Who watches your stops and works the night shift at 3 AM?**  
-> Strategy-agnostic, zero-dependency, **local Fail-Closed Pre-Trade Risk Gate** (`POST /api/v1/pre-trade-check`) with **`shadow | enforce`** dual mode, **`params_by`** per-account/strategy/symbol overrides, **Freqtrade `AtlasGuardMixin` / `@atlas_guard`**, **SHA-256 hash-chained audit logs + one-command diagnostic report (`atlas-audit-report`)**, **Prometheus `/metrics` + Grafana dashboard**, and a **V5.0 Multi-Asset TradingView Risk Console**.  
-> **Zero cloud custody · Zero third-party deps · Zero order execution · Not a black-box strategy.**
+<p align="center">
+  <a href="https://cezzv0816-max.github.io/atlas-risk-cockpit/"><strong>Official Website / 官网</strong></a>
+  &nbsp;·&nbsp;
+  <a href="https://cezzv0816-max.github.io/atlas-risk-cockpit/demo/"><strong>Interactive V5.0 Demo / 免安装在线演示</strong></a>
+  &nbsp;·&nbsp;
+  <a href="#4-shadow-audit-report-observability-prometheus--grafana--quick-start"><strong>3-Minute Quick Start / 快速部署</strong></a>
+</p>
 
-- **Official Website / 官网**：[https://cezzv0816-max.github.io/atlas-risk-cockpit/](https://cezzv0816-max.github.io/atlas-risk-cockpit/)
-- **Interactive Demo / 免安装在线演示**：[https://cezzv0816-max.github.io/atlas-risk-cockpit/demo/](https://cezzv0816-max.github.io/atlas-risk-cockpit/demo/)
+> **What it does**: Runs 100% locally on `127.0.0.1:8899` (zero cloud custody, zero `pip` runtime deps, never touches exchange order keys) to check every order before execution against **7 safety rules** (`shadow` dry-run or `enforce` hard block, scoped `params_by` overrides, Freqtrade `AtlasGuardMixin`, `@atlas_guard`, SHA-256 tamper-evident audit logs + `atlas-audit-report`, Prometheus `/metrics` + Grafana) paired with a **V5.0 Multi-Asset Risk Console** (31-contract derivatives pulse, news catalyst VETO, and pure-`%` review).  
+> **核心定位**：纯本地运行的下单前风控拦截网关 + V5.0 多资产实时作战室。不碰下单密钥、不卖黑盒策略、零第三方依赖；支持先开 `shadow` 影子模式零风险试跑并导出审计诊断报告，验证无误后一键切 `enforce` 严格拦截异常止损、突发逆向利空/利多与过载杠杆。
 
 <p align="center">
-  <img src="web/media/risk-moment-demo.webp" alt="Atlas Risk Cockpit v1.4 V5.0 Walkthrough: 31-Contract Neural Arc, News x K-Line Linkage, 31-Pair Pure-SVG Pulse Matrix, Local Fail-Closed Gate, and AI Review" width="100%" />
+  <img src="web/media/risk-moment-demo.webp" alt="Atlas Risk Cockpit v1.4 V5.0 Walkthrough: 31-Contract Neural Arc, News x K-Line Linkage, 31-Pair Pure-SVG Pulse Matrix, Local Risk Firewall, and AI Review" width="100%" />
 </p>
 
 ---
