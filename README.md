@@ -2,8 +2,13 @@
 
 <p align="center">
   <strong>Local Fail-Closed Pre-Trade Risk Gate for Trading Bots (Python 3.10+, Zero Runtime Dependencies).</strong><br />
-  <em>A loopback-only safety checkpoint between your Freqtrade/CCXT strategy and the exchange — plus a local V5.1 monitoring console.</em><br />
-  <strong>量化机器人的纯本地 Fail-Closed 下单前风控网关</strong> — 零第三方依赖、与策略彻底解耦的 8 层风控防火墙与本地观测台。
+  <em>A loopback-only safety checkpoint between your Freqtrade/CCXT strategy and the exchange — paired with a V5.2 multi-asset console &amp; native Android companion app.</em>
+</p>
+
+<p align="center">
+  <strong>English</strong>
+  &nbsp;·&nbsp;
+  <a href="https://github.com/cezzv0816-max/atlas-risk-cockpit/blob/main/README_ZH.md">简体中文</a>
 </p>
 
 <p align="center">
@@ -13,7 +18,7 @@
   <a href="https://pypi.org/project/atlas-risk-guard/"><img src="https://img.shields.io/pypi/v/atlas-risk-guard?style=flat-square&amp;color=6ce0c2&amp;label=PyPI" alt="PyPI Version" /></a>
   <a href="https://deepwiki.com/cezzv0816-max/atlas-risk-cockpit"><img src="https://img.shields.io/badge/DeepWiki-Ask%20AI-4c9aff?style=flat-square" alt="Ask DeepWiki" /></a>
   <br />
-  <a href="https://cezzv0816-max.github.io/atlas-risk-cockpit/demo/"><img src="https://img.shields.io/badge/Interactive%20Demo-V5.1-ebd197?style=flat-square" alt="Interactive Demo" /></a>
+  <a href="https://cezzv0816-max.github.io/atlas-risk-cockpit/demo/"><img src="https://img.shields.io/badge/Interactive%20Demo-V5.2-ebd197?style=flat-square" alt="Interactive Demo" /></a>
   <a href="https://cezzv0816-max.github.io/atlas-risk-cockpit/verify/"><img src="https://img.shields.io/badge/Audit%20Ledger-Day--0-7ec2b1?style=flat-square" alt="Forward Audit Ledger" /></a>
   <a href="https://github.com/cezzv0816-max/atlas-risk-cockpit/blob/main/LICENSE"><img src="https://img.shields.io/badge/License-MIT-9ad0dc?style=flat-square" alt="MIT License" /></a>
   <img src="https://img.shields.io/badge/Python-3.10%2B%20Zero%20Deps-a78bfa?style=flat-square" alt="Python 3.10+ Zero Deps" />
@@ -31,7 +36,7 @@
   <a href="https://cezzv0816-max.github.io/atlas-risk-cockpit/"><strong>Project Website</strong></a>
 </p>
 
-> **What it is**: A deterministic, rule-based pre-trade risk firewall running locally on `127.0.0.1:8899` (**not** a black-box trading strategy and **not** an AI signal generator). It has **zero third-party runtime dependencies** (`dependencies = []`), never touches exchange order-signing keys, and evaluates every proposed trade in `< 1ms` against **8 Fail-Closed rules** — returning structured `ALLOW` / `DENY` / `SHADOW_ALLOW` verdicts with SHA-256 hash-chained audit logs, Prometheus `/metrics`, and an optional local V5.1 monitoring UI.
+> **What it is**: A deterministic, rule-based pre-trade risk firewall running locally on `127.0.0.1:8899` (**not** a black-box trading strategy and **not** an AI signal generator). It has **zero third-party runtime dependencies** (`dependencies = []`), never touches exchange order-signing keys, and evaluates every proposed trade in `< 1ms` against **8 Fail-Closed rules** — returning structured `ALLOW` / `DENY` / `SHADOW_ALLOW` verdicts with SHA-256 hash-chained audit logs, Prometheus `/metrics`, an optional local V5.2 monitoring console, and a native Android companion app.
 
 ---
 
@@ -160,7 +165,7 @@ atlas-preflight-canary --data-dir data                                    # read
 ### V5.2 Web Console & Spatial Command Portal (`http://127.0.0.1:8899/`)
 Try every view zero-install in your browser at [`/demo/`](https://cezzv0816-max.github.io/atlas-risk-cockpit/demo/) (live public Binance Futures K-lines, zero login):
 - **Spatial Command Portal & Custom Wallpapers**: Holographic 5-node portal (accounts, 31-pair star map, 4-core runtime, news catalysts, earnings calendar) with **independent Portal & Console wallpaper switchers** supporting built-in themes or local **JPG/PNG/WebP images & MP4/WebM video uploads (≤ 64 MB)**, plus **`M`-key** instant toggle to high-contrast **Obsidian Dark** terminal mode.
-- **Multi-Asset Desk + `+ Watch` Custom Binance Futures Watchlist**: 31 built-in cross-asset perpetuals (Crypto, Metals, Energy, US/HK/KR Equities) plus a **`+ Watch` (`+ 自选`)** sidebar manager — type any Binance USDT-M symbol (e.g., `DOGE`, `BNB`, `XRP`, `SUI`, `1000PEPE`) or click a 1-tap prompt on empty search to validate live against Binance Futures and immediately stream `5m / 15m / 1h / 4h` K-lines, 4h EMA200, Donchian rails, 8h funding, and top-trader ratios.
+- **Multi-Asset Desk + `+ Watch` Custom Binance Futures Watchlist**: 31 built-in cross-asset perpetuals (Crypto, Metals, Energy, US/HK/KR Equities) plus a **`+ Watch`** sidebar manager — type any Binance USDT-M symbol (e.g., `DOGE`, `BNB`, `XRP`, `SUI`, `1000PEPE`) or click a 1-tap prompt on empty search to validate live against Binance Futures and immediately stream `5m / 15m / 1h / 4h` K-lines, 4h EMA200, Donchian rails, 8h funding, and top-trader ratios.
 - **Risk Governance, Intel & Interactive Gate Tester**: 31-pair derivatives crowding pulse bar, 2×4 risk cluster matrix, `Canary PASS` & holiday `entry_pause` controls, 15m anomaly news attribution, 4-core CPU/memory/scan telemetry, interactive 8-layer Pre-Trade Gate tester (plain-language verdict + raw JSON), strict 0-leak **`ZH / EN` switcher**, keyboard-first navigation (`/`, `↑↓`, `1–4`, `Tab`, `M`), and a 12-step guided tour.
 
 <table>
@@ -202,5 +207,5 @@ If you use Claude Code, Cursor, Codex, or Windsurf to help wire `atlas-risk-guar
 ## 6. Security, Supply-Chain Provenance & License
 
 - **Auditable Supply Chain**: Zero third-party runtime dependencies (`dependencies = []`), pure Python stdlib source, GitHub Actions OIDC Trusted Publishing with **PEP 740 provenance attestations** on PyPI, CodeQL SAST, and OpenSSF Scorecard monitoring. Read [`SECURITY.md`](https://github.com/cezzv0816-max/atlas-risk-cockpit/blob/main/SECURITY.md) for loopback binding, fail-closed semantics, and private vulnerability reporting.
-- **Open-Source Boundary**: Everything in this repository — the 8-layer SDK, Freqtrade/CCXT adapters, audit & canary CLIs, Prometheus/Grafana templates, and V5.1 Console UI — is **MIT-licensed** ([`LICENSE`](https://github.com/cezzv0816-max/atlas-risk-cockpit/blob/main/LICENSE)). For teams that prefer a pre-packaged self-hosted desktop/ops deployment instead of wiring standalone collectors and daemon tooling themselves, optional packaging details are maintained separately on the [project website](https://cezzv0816-max.github.io/atlas-risk-cockpit/).
+- **Open-Source Boundary**: Everything in this repository — the 8-layer SDK, Freqtrade/CCXT adapters, audit & canary CLIs, Prometheus/Grafana templates, V5.2 Console UI, and native Android client — is **MIT-licensed** ([`LICENSE`](https://github.com/cezzv0816-max/atlas-risk-cockpit/blob/main/LICENSE)). For teams that prefer a pre-packaged self-hosted desktop/ops deployment instead of wiring standalone collectors and daemon tooling themselves, optional packaging details are maintained separately on the [project website](https://cezzv0816-max.github.io/atlas-risk-cockpit/).
 - **Disclaimer**: Provided strictly for local pre-trade risk validation, audit logging, and read-only visualization. Not financial advice; makes no profitability guarantees.
