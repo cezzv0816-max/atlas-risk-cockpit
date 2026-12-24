@@ -85,6 +85,9 @@
     '15m 越带触发': '15m Breakout Trigger',
     '股票保护 / 商品豁免': 'Equity Guard / Cmdty Exempt',
     '合约实时列表': 'Live Contracts',
+    '+ 自选': '+ Watch',
+    '添加': 'Add',
+    '自选': 'Custom',
     '操作价值': 'Actionable',
     '🎯 操作价值': '🎯 Actionable',
     '异常波动': 'Anomalies',
@@ -377,6 +380,7 @@
 
   var PLACEHOLDERS = {
     '过滤合约…  按 / 聚焦': 'Filter pairs… press /',
+    '输入币安合约如 DOGE / BNB / SUI': 'Add Binance perp (DOGE / BNB / SUI)',
     '输入 AT1-离线证书 / ATO-云端自动绑定码 / Creem Key': 'Enter AT1-Offline / ATO-Cloud / Creem Key',
     '暂停原因（如圣诞半日市 / 假期薄盘）': 'Pause reason (e.g. holiday / thin liquidity)',
     'Binance API Key（已存则留空保留）': 'Binance API Key (read-only)',

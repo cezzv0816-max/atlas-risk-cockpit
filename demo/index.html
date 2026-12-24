@@ -182,12 +182,29 @@
         <aside class="glass sidebar">
           <div class="sb-head" title="快捷键：/ 搜索 · ↑/↓ 切换合约 · 1/2/3/4 切 5m/15m/1h/4h 周期 · Tab 切控制页/情报与复盘 · M 切极简暗黑 · Esc 返回">
             <span>合约实时列表</span>
-            <span class="sb-count" id="sb-count">— / —</span>
+            <span class="sb-head-r">
+              <button type="button" class="sb-add-toggle" id="btn-sb-add" title="自定义添加或管理币安 USDT 永续观察合约">+ 自选</button>
+              <span class="sb-count" id="sb-count">— / —</span>
+            </span>
           </div>
           <div class="sb-search-wrap">
             <span class="sb-search-ic" aria-hidden="true">⌕</span>
             <input type="text" id="sb-search" class="sb-search-input" placeholder="过滤合约…  按 / 聚焦" autocomplete="off" spellcheck="false" />
             <button type="button" class="sb-search-clear" id="sb-search-clear" hidden aria-label="清空搜索">×</button>
+          </div>
+          <div class="sb-add-bar" id="sb-add-bar" hidden>
+            <div class="sb-add-row">
+              <input type="text" id="sb-add-input" class="sb-add-input" placeholder="输入币安合约如 DOGE / BNB / SUI" autocomplete="off" spellcheck="false" />
+              <button type="button" class="sb-add-go" id="btn-sb-add-go">添加</button>
+            </div>
+            <div class="sb-add-chips" id="sb-add-chips">
+              <button type="button" class="sb-chip" data-addsym="BNB">+ BNB</button>
+              <button type="button" class="sb-chip" data-addsym="DOGE">+ DOGE</button>
+              <button type="button" class="sb-chip" data-addsym="XRP">+ XRP</button>
+              <button type="button" class="sb-chip" data-addsym="SUI">+ SUI</button>
+              <button type="button" class="sb-chip" data-addsym="1000PEPE">+ PEPE</button>
+            </div>
+            <div class="sb-add-msg" id="sb-add-msg" hidden></div>
           </div>
           <div class="sb-pills" id="sb-pills">
             <button class="sb-pill active" data-flt="all">全部 —</button>

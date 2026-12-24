@@ -323,11 +323,65 @@ def filter_workspace_status(st: dict, pair: str | None) -> dict:
     return out
 
 
-def _build_status(pair_filter: str | None = None):
+def _normalize_custom_symbol(raw: str) -> str:
+    import re as _re
+    s = str(raw or '').strip().upper()
+    s = _re.sub(r'/USDT:USDT$|/USDT$|-USDT$|USDT$', '', s)
+    s = _re.sub(r'[^A-Z0-9]', '', s)
+    if len(s) < 2 or len(s) > 20:
+        return ''
+    return s
+
+
+def _read_custom_watchlist(data_dir: pathlib.Path | None) -> list[dict]:
+    if not data_dir:
+        return []
+    p = data_dir / 'custom_watchlist.json'
+    if not p.is_file():
+        return []
+    try:
+        raw = json.loads(p.read_text(encoding='utf-8'))
+        rows = raw.get('items') if isinstance(raw, dict) else (raw if isinstance(raw, list) else [])
+        out, seen = [], set()
+        for it in rows:
+            sym = _normalize_custom_symbol(it.get('sym') if isinstance(it, dict) else it)
+            if not sym or sym in seen:
+                continue
+            seen.add(sym)
+            px = float(it.get('price') or 0.0) if isinstance(it, dict) else 0.0
+            out.append({'sym': sym, 'pair': f'{sym}/USDT:USDT', 'price': px if px > 0 else 0.0})
+        return out[:30]
+    except Exception:
+        return []
+
+
+def _write_custom_watchlist(data_dir: pathlib.Path, items: list[dict]) -> list[dict]:
+    data_dir.mkdir(parents=True, exist_ok=True)
+    p = data_dir / 'custom_watchlist.json'
+    clean = items[:30]
+    tmp = data_dir / 'custom_watchlist.json.tmp'
+    tmp.write_text(json.dumps({'schema': 'atlas_custom_watchlist_v1', 'items': clean}, ensure_ascii=False, indent=2), encoding='utf-8')
+    tmp.replace(p)
+    return clean
+
+
+def _build_status(pair_filter: str | None = None, custom_watchlist: list[dict] | None = None):
     now = datetime.now(timezone.utc)
     now_iso = now.isoformat()
     ms_rows, an_rows = [], []
-    for idx, (pair, px, ema200, stg) in enumerate(DEMO_PAIRS):
+    base_pairs = {p for p, _, _, _ in DEMO_PAIRS}
+    all_specs = [(pair, px, ema200, stg, False) for pair, px, ema200, stg in DEMO_PAIRS]
+    for ci, item in enumerate(custom_watchlist or []):
+        cpair = item.get('pair') or ''
+        if not cpair or cpair in base_pairs:
+            continue
+        base_pairs.add(cpair)
+        cpx = float(item.get('price') or 0.0)
+        if cpx <= 0:
+            cpx = round(1.5 + (ci * 0.73) % 45.0, 4)
+        cema = round(cpx * 0.986, 6)
+        all_specs.append((cpair, cpx, cema, 'WATCH_LONG', True))
+    for idx, (pair, px, ema200, stg, is_custom) in enumerate(all_specs):
         bars5m = _make_bars(px, 96, 5, seed=50 + idx)
         bars15 = _make_bars(px, 96, 15, seed=100 + idx)
         bars1h = _make_bars(px, 96, 60, seed=150 + idx)
@@ -344,15 +398,17 @@ def _build_status(pair_filter: str | None = None):
         }
         ms_rows.append(dict(
             pair=pair,
+            custom_watchlist=is_custom,
             frames=frames,
             indicator_observation=build_indicator_observation(frames, now_iso),
             news={'state': 'PASS'},
         ))
         an_rows.append(dict(
             pair=pair,
+            custom_watchlist=is_custom,
             status='OBSERVED',
             direction='long' if px >= ema200 else 'short',
-            reason_code='MODEL_HOLD_NO_PYRAMIDING' if stg == 'HOLDING' else 'NO_NEW_PERSISTED_EVENT',
+            reason_code='CUSTOM_WATCHLIST_OBSERVED' if is_custom else ('MODEL_HOLD_NO_PYRAMIDING' if stg == 'HOLDING' else 'NO_NEW_PERSISTED_EVENT'),
             levels=[
                 {'kind': 'TREND', 'label': 'ema50', 'timeframe': '4h', 'price': str(round((px + ema200) / 2, 4))},
                 {'kind': 'TREND', 'label': 'ema200', 'timeframe': '4h', 'price': str(ema200)},
@@ -370,8 +426,17 @@ def _build_status(pair_filter: str | None = None):
             },
         ))
 
-    total_n = len(DEMO_PAIRS)
+    total_n = len(all_specs)
     deriv_map, deriv_radar = _build_derivatives_payload()
+    for pair, _px, _ema, _stg, is_custom in all_specs:
+        if is_custom and pair not in deriv_map:
+            deriv_map[pair] = {
+                'funding_rate_pct': 0.005,
+                'top_position_ratio': 1.08,
+                'pos_ratio_change_4h_pct': 0.0,
+                'top_account_ratio': 1.12,
+                'acct_ratio_change_4h_pct': 0.0,
+            }
     portfolio_gov = _build_portfolio_governance()
     payload = dict(
         schema='atlas_next_console_v1',
@@ -695,7 +760,7 @@ class DemoHandler(BaseHTTPRequestHandler):
             }
             self._write_wp_prefs(prefs)
             return self._send_json({'ok': True, 'target': tgt, 'spec': prefs[tgt], 'prefs': prefs}, code=200)
-        if sp.path not in ('/api/v1/pre-trade-check', '/api/v1/entry-pause', '/api/v1/preflight-canary', '/api/settings/wallpaper'):
+        if sp.path not in ('/api/v1/pre-trade-check', '/api/v1/entry-pause', '/api/v1/preflight-canary', '/api/settings/wallpaper', '/api/settings/watchlist'):
             return self._send_json({'ok': False, 'error': 'NOT_FOUND'}, code=404)
         try:
             length = int(self.headers.get('Content-Length') or '0')
@@ -713,6 +778,35 @@ class DemoHandler(BaseHTTPRequestHandler):
             return self._send_json({'ok': False, 'error': f'INVALID_JSON: {exc}'}, code=400)
         if not isinstance(payload, dict):
             return self._send_json({'ok': False, 'error': 'JSON_OBJECT_REQUIRED'}, code=400)
+        if sp.path == '/api/settings/watchlist':
+            act = str(payload.get('action') or 'add').strip().lower()
+            items = _read_custom_watchlist(self.gate.data_dir)
+            if act == 'reset':
+                _write_custom_watchlist(self.gate.data_dir, [])
+                return self._send_json({'ok': True, 'symbols': []}, code=200)
+            sym = _normalize_custom_symbol(payload.get('symbol') or '')
+            if not sym:
+                return self._send_json({'ok': False, 'error': 'INVALID_SYMBOL'}, code=400)
+            if act == 'remove':
+                nxt = [x for x in items if x['sym'] != sym]
+                _write_custom_watchlist(self.gate.data_dir, nxt)
+                return self._send_json({'ok': True, 'removed': f'{sym}/USDT:USDT', 'symbols': [x['pair'] for x in nxt]}, code=200)
+            pair = f'{sym}/USDT:USDT'
+            if all(x['sym'] != sym for x in items):
+                if len(items) >= 30:
+                    return self._send_json({'ok': False, 'error': 'WATCHLIST_LIMIT_30'}, code=400)
+                live_px = 0.0
+                try:
+                    import urllib.request as _ureq
+                    req = _ureq.Request(f'https://fapi.binance.com/fapi/v1/ticker/price?symbol={sym}USDT', headers={'User-Agent': 'atlas-risk-cockpit'})
+                    with _ureq.urlopen(req, timeout=2.5) as resp:
+                        j = json.loads(resp.read().decode('utf-8'))
+                        live_px = float(j.get('price') or 0.0)
+                except Exception:
+                    live_px = 0.0
+                items.append({'sym': sym, 'pair': pair, 'price': live_px})
+                _write_custom_watchlist(self.gate.data_dir, items)
+            return self._send_json({'ok': True, 'added': pair, 'sym': sym, 'symbols': [x['pair'] for x in items]}, code=200)
         if sp.path == '/api/settings/wallpaper':
             tgt = str(payload.get('target') or 'portal').strip().lower()
             preset = str(payload.get('preset') or 'default').strip().lower()
@@ -805,6 +899,9 @@ class DemoHandler(BaseHTTPRequestHandler):
                 rep = run_preflight_canary(self.gate, output_path=self.gate.canary_path)
                 self.gate.set_canary_status(rep)
             return self._send_json(rep, code=200 if rep.get('status') == 'PASS' else 503)
+        if path == '/api/settings/watchlist':
+            items = _read_custom_watchlist(self.gate.data_dir)
+            return self._send_json({'ok': True, 'symbols': [x['pair'] for x in items]})
         if path == '/api/settings/wallpaper':
             return self._send_json(self._read_wp_prefs())
         if path.startswith('/api/wallpapers/'):
@@ -822,7 +919,8 @@ class DemoHandler(BaseHTTPRequestHandler):
             return self._send_json(json.loads(BRANDING_PATH.read_text(encoding='utf-8')))
         if path == '/api/status':
             pair_q = (qs.get('pair') or [None])[0] if (qs.get('view') or [''])[0] == 'workspace' else None
-            st = _build_status(pair_q)
+            custom_wl = _read_custom_watchlist(self.gate.data_dir)
+            st = _build_status(pair_q, custom_watchlist=custom_wl)
             st['entry_pause'] = read_entry_pause(path=self.gate.entry_pause_path, data_dir=self.gate.data_dir)
             canary = self.gate.cached_canary_status()
             if canary is None:

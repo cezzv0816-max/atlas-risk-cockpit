@@ -462,8 +462,146 @@
     };
   }
 
+  var WATCHLIST_KEY = 'atlas_custom_watchlist_v1';
+
+  function loadCustomWatchlist() {
+    try {
+      var arr = JSON.parse(localStorage.getItem(WATCHLIST_KEY) || '[]');
+      if (!Array.isArray(arr)) return [];
+      var out = [], seen = {};
+      arr.forEach(function (x) {
+        var s = normalizeCustomSym(x);
+        if (s && !seen[s]) { seen[s] = 1; out.push(s + '/USDT:USDT'); }
+      });
+      return out.slice(0, 30);
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function saveCustomWatchlist(pairs) {
+    try { localStorage.setItem(WATCHLIST_KEY, JSON.stringify(pairs || [])); } catch (e) {}
+    return pairs || [];
+  }
+
+  function normalizeCustomSym(raw) {
+    var s = String(raw || '').trim().toUpperCase();
+    s = s.replace(/\/USDT:USDT$/i, '').replace(/\/USDT$/i, '').replace(/-USDT$/i, '').replace(/USDT$/i, '');
+    s = s.replace(/[^A-Z0-9]/g, '');
+    if (s.length < 2 || s.length > 20) return '';
+    return s;
+  }
+
+  function buildSyntheticCustomFrames(price) {
+    var px = Number(price) > 0 ? Number(price) : 1.0;
+    var nowMs = Date.now();
+    function mk(stepMs, count) {
+      var pts = [];
+      var p = px * 0.992;
+      for (var i = count; i >= 1; i--) {
+        var ts = nowMs - i * stepMs;
+        var wave = Math.sin(i * 0.45) * 0.0028;
+        var o = p;
+        var c = (i === 1) ? px : Number((o * (1 + wave)).toFixed(6));
+        var h = Number((Math.max(o, c) * 1.003).toFixed(6));
+        var l = Number((Math.min(o, c) * 0.997).toFixed(6));
+        pts.push([ts, o, h, l, c, 1200 + (i % 7) * 150]);
+        p = c;
+      }
+      var last = pts[pts.length - 1];
+      return { latest_point: { close: last[4], ts: last[0] }, points: pts };
+    }
+    return { '5m': mk(300000, 48), '15m': mk(900000, 48), '1h': mk(3600000, 48), '4h': mk(14400000, 48) };
+  }
+
+  function injectCustomWatchlistIntoStatus(data) {
+    var customPairs = loadCustomWatchlist();
+    if (!customPairs.length || !data || typeof data !== 'object') return;
+    if (!data.market_series) data.market_series = { rows: [] };
+    if (!Array.isArray(data.market_series.rows)) data.market_series.rows = [];
+    if (!data.analysis) data.analysis = { rows: [] };
+    if (!Array.isArray(data.analysis.rows)) data.analysis.rows = [];
+    if (!data.crypto_derivatives || typeof data.crypto_derivatives !== 'object') data.crypto_derivatives = {};
+    var msRows = data.market_series.rows;
+    var anRows = data.analysis.rows;
+    var existingMs = {};
+    msRows.forEach(function (r) { if (r && r.pair) existingMs[r.pair] = 1; });
+    var existingAn = {};
+    anRows.forEach(function (r) { if (r && r.pair) existingAn[r.pair] = 1; });
+    var tMap = liveCache.tickers || {};
+    var fMap = liveCache.funding || {};
+
+    customPairs.forEach(function (pair) {
+      var sym = pair.split('/')[0];
+      var lt = tMap[sym];
+      var wsCached = liveCache.ws[pair];
+      var ls = wsCached && wsCached.row && wsCached.row._live_stats;
+      var px = (ls && ls.close) || (lt && lt.price) || 1.0;
+      var ema200 = (ls && ls.ema200) || Number((px * 0.985).toFixed(6));
+      var atr = (ls && ls.atr14) || Number((px * 0.018).toFixed(6));
+      var hi = (ls && ls.hi20) || Number((px * 1.022).toFixed(6));
+      var lo = (ls && ls.lo20) || Number((px * 0.978).toFixed(6));
+      var tl = Number((hi + atr * 0.05).toFixed(6));
+      var ts = Number((lo - atr * 0.05).toFixed(6));
+      var isLong = px >= ema200;
+      var stage = isLong ? 'WATCH_LONG' : 'WATCH_SHORT';
+      var frames = (wsCached && wsCached.row && wsCached.row.frames) ? wsCached.row.frames : buildSyntheticCustomFrames(px);
+
+      if (!existingMs[pair]) {
+        msRows.push({
+          pair: pair,
+          custom_watchlist: true,
+          history_loaded: !!(wsCached && wsCached.row),
+          live_source: (wsCached && wsCached.row) ? 'binance_fapi_public' : 'custom_watchlist',
+          frames: frames,
+          news: { state: 'PASS' }
+        });
+        existingMs[pair] = 1;
+      } else {
+        msRows.forEach(function (r) { if (r && r.pair === pair) r.custom_watchlist = true; });
+      }
+      if (!existingAn[pair]) {
+        anRows.push({
+          pair: pair,
+          custom_watchlist: true,
+          status: 'OBSERVED',
+          direction: isLong ? 'long' : 'short',
+          reason_code: 'CUSTOM_WATCHLIST_LIVE',
+          levels: [
+            { kind: 'TREND', label: 'ema50', timeframe: '4h', price: String(Number(((px + ema200) / 2).toFixed(6))) },
+            { kind: 'TREND', label: 'ema200', timeframe: '4h', price: String(Number(ema200.toFixed(6))) }
+          ],
+          strategy_context: {
+            model_context: { ema200_4h: Number(ema200.toFixed(6)), atr14: Number(atr.toFixed(6)), trend_direction: isLong ? 'long' : 'short' },
+            donchian: { close_4h: px, ema200_regime: isLong ? 'ABOVE_EMA200' : 'BELOW_EMA200', trigger_long: tl, trigger_short: ts },
+            active_routes: {
+              donchian_4h: {
+                stage: stage, close_4h: String(px), ema200: String(Number(ema200.toFixed(6))),
+                ema200_regime: isLong ? 'ABOVE_EMA200' : 'BELOW_EMA200',
+                trigger_long: String(tl), trigger_short: String(ts),
+                hi: String(hi), lo: String(lo), buffer_atr: '0.08'
+              }
+            }
+          }
+        });
+        existingAn[pair] = 1;
+      }
+      if (!data.crypto_derivatives[pair]) {
+        var dl = ls && ls.deriv;
+        data.crypto_derivatives[pair] = {
+          funding_rate_pct: (typeof fMap[sym] === 'number') ? fMap[sym] : 0.005,
+          top_position_ratio: dl ? dl.top_position_ratio : 1.08,
+          pos_ratio_change_4h_pct: dl ? dl.pos_ratio_change_4h_pct : 0,
+          top_account_ratio: (dl && dl.top_account_ratio != null) ? dl.top_account_ratio : 1.12,
+          acct_ratio_change_4h_pct: (dl && dl.acct_ratio_change_4h_pct != null) ? dl.acct_ratio_change_4h_pct : 0
+        };
+      }
+    });
+  }
+
   function applyLiveMarketToStatus(data) {
     if (!data || typeof data !== 'object') return data;
+    injectCustomWatchlistIntoStatus(data);
     var H = 3600000, M = 60000;
     data.captured_at = isoOffset(0);
     data.release = { release: 'atlas-risk-cockpit-v1.5', release_tag: liveCache.tickers ? 'v1.5 · LIVE BINANCE' : 'v1.5.1' };
@@ -808,6 +946,48 @@
         count: demoAuditRows.length,
         rows: demoAuditRows.slice().reverse()
       }, 200));
+    }
+    if (path === '/api/settings/watchlist') {
+      if (method === 'GET') {
+        return Promise.resolve(jsonResponse({ ok: true, symbols: loadCustomWatchlist() }, 200));
+      }
+      if (method === 'POST') {
+        var wlb = {};
+        try { wlb = JSON.parse((init && init.body) || '{}'); } catch (e) {}
+        var act = String(wlb.action || 'add').toLowerCase();
+        var curList = loadCustomWatchlist();
+        if (act === 'reset') {
+          saveCustomWatchlist([]);
+          return Promise.resolve(jsonResponse({ ok: true, symbols: [] }, 200));
+        }
+        var sym = normalizeCustomSym(wlb.symbol);
+        if (!sym) {
+          return Promise.resolve(jsonResponse({ ok: false, error: 'INVALID_SYMBOL' }, 400));
+        }
+        if (act === 'remove') {
+          var nextRm = curList.filter(function (p) { return p.split('/')[0] !== sym && p !== (sym + '/USDT:USDT'); });
+          saveCustomWatchlist(nextRm);
+          return Promise.resolve(jsonResponse({ ok: true, removed: sym + '/USDT:USDT', symbols: nextRm }, 200));
+        }
+        return syncBinanceOverview().then(function () {
+          var tMap = liveCache.tickers;
+          var resolved = sym;
+          if (tMap) {
+            if (tMap[sym]) resolved = sym;
+            else if (tMap['1000' + sym]) resolved = '1000' + sym;
+            else return jsonResponse({ ok: false, error: 'SYMBOL_NOT_FOUND_ON_BINANCE_FUTURES', symbol: sym }, 404);
+          }
+          var pair = resolved + '/USDT:USDT';
+          if (curList.indexOf(pair) < 0) {
+            if (curList.length >= 30) return jsonResponse({ ok: false, error: 'WATCHLIST_LIMIT_30' }, 400);
+            curList.push(pair);
+            saveCustomWatchlist(curList);
+          }
+          return fetchBinanceWorkspace(pair).then(function () {
+            return jsonResponse({ ok: true, added: pair, sym: resolved, symbols: curList }, 200);
+          });
+        });
+      }
     }
     if (path === '/api/settings/wallpaper' || path === '/api/settings/wallpaper/upload') {
       var WP_KEY = 'atlas_demo_wallpaper_prefs_v1';

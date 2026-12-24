@@ -439,8 +439,9 @@
       if (!isNum(ema200) && isNum(dcRoute && dcRoute.ema200)) ema200 = nv(dcRoute.ema200);
       if (!isNum(ema200) && isNum(pt4.ema60)) ema200 = pt4.ema60;
       var sym = pair.split('/')[0].split('-')[0];
-      var fam = /^(XAU|XAG)$/i.test(sym) ? 'gold' : (/^(BZ|CL|NATGAS)$/i.test(sym) ? 'oil' : (/^(BTC|ETH|SOL)$/i.test(sym) ? 'crypto' : 'equity'));
-      var cap = fam === 'gold' ? 8 : (fam === 'oil' ? 6 : (fam === 'crypto' ? 6 : 10));
+      var isCustom = !!m.custom_watchlist;
+      var fam = /^(XAU|XAG)$/i.test(sym) ? 'gold' : (/^(BZ|CL|NATGAS)$/i.test(sym) ? 'oil' : ((isCustom || /^(BTC|ETH|SOL|BNB|XRP|DOGE|SUI|ADA|AVAX|LINK|1000PEPE|PEPE|ARB|OP|LTC|TON|UNI|APT|NEAR|DOT|ATOM|AAVE|FIL|WLD|TAO|HYPE)$/i.test(sym)) ? 'crypto' : 'equity'));
+      var cap = fam === 'gold' ? 8 : (fam === 'oil' ? 6 : (fam === 'crypto' ? 8 : 10));
       var volRatio = 1, chg24 = null;
       if (Array.isArray(bars4) && bars4.length >= 6) {
         var lb = bars4[bars4.length - 1];
@@ -473,7 +474,7 @@
         earnDate: earnNext[sym] || null,
         newsState: (m.news && m.news.state) || null,
         dir: pairDirHint,
-        bars4: bars4,
+        bars4: bars4, isCustom: isCustom,
         volRatio: volRatio, chg24: chg24, isHot: isHot, isAnomaly: isAnomaly, anomScore: anomScore
       };
     });
@@ -999,8 +1000,21 @@
       });
     }
     S.visibleSyms = rows.map(function (c) { return c.sym; });
+    $$('#sb-add-chips .sb-chip').forEach(function (ch) {
+      var cs = String(ch.dataset.addsym || '').toUpperCase();
+      var exists = S.contracts.some(function (c) { return c.sym.toUpperCase() === cs; });
+      ch.classList.toggle('is-added', exists);
+      ch.disabled = exists;
+    });
     var box = $('sb-list');
-    if (!rows.length) { box.innerHTML = '<div class="sb-empty">' + (q ? '未匹配到合约 “' + esc(q) + '”' : '该过滤器下无合约') + '</div>'; return; }
+    if (!rows.length) {
+      var cleanQ = q.replace(/[^A-Z0-9]/g, '');
+      var addHint = (cleanQ.length >= 2 && cleanQ.length <= 20)
+        ? '<button type="button" class="sb-empty-add" data-addsym="' + esc(cleanQ) + '">' + (uiEn() ? ('+ Watch ' + esc(cleanQ) + ' Live') : ('+ 添加 ' + esc(cleanQ) + ' 到观察列表')) + '</button>'
+        : '';
+      box.innerHTML = '<div class="sb-empty">' + (q ? (uiEn() ? ('No match for "' + esc(q) + '"') : ('未匹配到合约 “' + esc(q) + '”')) : (uiEn() ? 'No contracts in filter' : '该过滤器下无合约')) + addHint + '</div>';
+      return;
+    }
     box.innerHTML = rows.map(function (c) {
       var st = stageTag(c.stage);
       var er = c.earnDate ? daysTo(c.earnDate) : null;
@@ -1031,12 +1045,14 @@
         ? (c.stage === ST.S ? 'coral' : 'teal')
         : (c.isAnomaly && sortMode === 'anomaly' ? 'coral' : (c.gap == null ? 'muted' : (Math.abs(c.gap) < 1.8 ? 'gold' : '')));
       var tip = esc(c.sym + ' · ' + st.txt + (c.gap != null ? ' · 距触发 ' + Math.abs(c.gap).toFixed(2) + '%' : '') + (c.isAnomaly ? ' · 异常波动 ' + c.volRatio.toFixed(1) + '×' : '') + (c.chg24 != null ? ' · 24h ' + pct(c.chg24) : ''));
-      var rowCls = 'sb-item' + (c.pair === S.selected ? ' active' : '') + (isImminent ? (' is-imminent ' + (c.stage === ST.S ? 'imm-short' : 'imm-long')) : (c.isHot ? ' is-hot' : '')) + (c.isAnomaly ? ' is-anom' : '');
+      var rowCls = 'sb-item' + (c.pair === S.selected ? ' active' : '') + (c.isCustom ? ' is-custom' : '') + (isImminent ? (' is-imminent ' + (c.stage === ST.S ? 'imm-short' : 'imm-long')) : (c.isHot ? ' is-hot' : '')) + (c.isAnomaly ? ' is-anom' : '');
+      var customBadge = c.isCustom ? '<i class="sb-custom-tag">' + (uiEn() ? 'Custom' : '自选') + '</i>' : '';
+      var rmBtn = c.isCustom ? '<button type="button" class="sb-rm-btn" data-rmsym="' + esc(c.pair) + '" title="' + (uiEn() ? 'Remove from custom watchlist' : '移除自选观察合约') + '" aria-label="Remove">×</button>' : '';
       return '<div class="' + rowCls + '" data-on="pickSym|' + esc(c.sym) + '" role="button" tabindex="0" title="' + tip + '">' +
         leadIc +
-        '<div class="sb-left"><b>' + esc(c.sym) + '</b><span class="sb-name">' + esc(famLabel(c.fam)) + mark + '</span></div>' +
+        '<div class="sb-left"><b>' + esc(c.sym) + '</b><span class="sb-name">' + esc(famLabel(c.fam)) + mark + customBadge + '</span></div>' +
         '<span class="sb-tag ' + st.cls + '">' + st.short + '</span>' +
-        '<small class="sb-gap ' + gapCls + '">' + esc(subVal) + '</small></div>';
+        '<small class="sb-gap ' + gapCls + '">' + esc(subVal) + rmBtn + '</small></div>';
     }).join('');
     var cur = S.contracts.filter(function (c) { return c.pair === S.selected; })[0];
     if (cur) highlightSidebar(cur);
@@ -5213,6 +5229,82 @@
         renderSidebar();
       });
     }
+    /* Custom Watchlist: add/remove any Binance USDT-M Futures contract right from the sidebar */
+    var sbAddBtn = $('btn-sb-add'), sbAddBar = $('sb-add-bar'), sbAddInput = $('sb-add-input'), sbAddGo = $('btn-sb-add-go'), sbAddMsg = $('sb-add-msg');
+    function setWlMsg(text, isErr) {
+      if (!sbAddMsg) return;
+      sbAddMsg.hidden = !text;
+      sbAddMsg.textContent = text || '';
+      sbAddMsg.classList.toggle('is-err', !!isErr);
+    }
+    function addCustomContract(rawSym) {
+      var cleaned = String(rawSym || '').trim().toUpperCase();
+      if (!cleaned) return;
+      var en = uiEn();
+      if (sbAddBar && sbAddBar.hidden) sbAddBar.hidden = false;
+      setWlMsg(en ? ('Checking Binance Futures: ' + cleaned + '…') : ('正在核验币安永续：' + cleaned + '…'), false);
+      if (sbAddGo) sbAddGo.disabled = true;
+      apiPost('/api/settings/watchlist', { action: 'add', symbol: cleaned }).then(function (res) {
+        if (sbAddGo) sbAddGo.disabled = false;
+        if (sbAddInput) sbAddInput.value = '';
+        if (sbSearch) { sbSearch.value = ''; S.searchQuery = ''; if (sbClear) sbClear.hidden = true; }
+        S.filter = 'all';
+        if (res && res.added) delete S.ws[res.added];
+        setWlMsg(en ? ('Added ' + (res.sym || cleaned) + ' — loading live K-lines') : ('已添加 ' + (res.sym || cleaned) + '，正在载入实时 K 线'), false);
+        return loadStatus(1).then(function () {
+          if (res && res.sym) pickSym(res.sym);
+          setTimeout(function () { setWlMsg('', false); }, 2600);
+        });
+      }).catch(function (err) {
+        if (sbAddGo) sbAddGo.disabled = false;
+        var msg = String((err && err.message) || err || '');
+        if (/SYMBOL_NOT_FOUND/i.test(msg)) {
+          setWlMsg(en ? (cleaned + ' not found on Binance USDT-M Futures') : ('币安 USDT 永续未找到 ' + cleaned + '（请检查合约代码）'), true);
+        } else if (/WATCHLIST_LIMIT/i.test(msg)) {
+          setWlMsg(en ? 'Custom watchlist limit (30) reached' : '最多可添加 30 个自选观察合约', true);
+        } else {
+          setWlMsg(en ? ('Add failed: ' + msg) : ('添加失败：' + msg), true);
+        }
+      });
+    }
+    function removeCustomContract(pairOrSym) {
+      var en = uiEn();
+      apiPost('/api/settings/watchlist', { action: 'remove', symbol: pairOrSym }).then(function () {
+        delete S.ws[pairOrSym];
+        return loadStatus(1);
+      }).catch(function (err) {
+        setWlMsg(en ? ('Remove failed: ' + (err && err.message || err)) : ('移除失败：' + (err && err.message || err)), true);
+      });
+    }
+    if (sbAddBtn && sbAddBar) {
+      sbAddBtn.addEventListener('click', function () {
+        sbAddBar.hidden = !sbAddBar.hidden;
+        sbAddBtn.classList.toggle('active', !sbAddBar.hidden);
+        if (!sbAddBar.hidden && sbAddInput) { setWlMsg('', false); sbAddInput.focus(); }
+      });
+    }
+    if (sbAddGo && sbAddInput) {
+      sbAddGo.addEventListener('click', function () { addCustomContract(sbAddInput.value); });
+      sbAddInput.addEventListener('keydown', function (ev) {
+        if (ev.key === 'Enter') { ev.preventDefault(); addCustomContract(sbAddInput.value); }
+        else if (ev.key === 'Escape' && sbAddBar) { sbAddBar.hidden = true; if (sbAddBtn) sbAddBtn.classList.remove('active'); sbAddInput.blur(); }
+      });
+    }
+    document.addEventListener('click', function (ev) {
+      var rm = ev.target && ev.target.closest ? ev.target.closest('[data-rmsym]') : null;
+      if (rm) {
+        ev.preventDefault();
+        ev.stopPropagation();
+        removeCustomContract(rm.dataset.rmsym);
+        return;
+      }
+      var addChip = ev.target && ev.target.closest ? ev.target.closest('[data-addsym]') : null;
+      if (addChip && !addChip.disabled) {
+        ev.preventDefault();
+        ev.stopPropagation();
+        addCustomContract(addChip.dataset.addsym);
+      }
+    }, true);
     document.addEventListener('keydown', function (ev) {
       var tag = ev.target && ev.target.tagName;
       if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || ev.ctrlKey || ev.metaKey || ev.altKey) return;
