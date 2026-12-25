@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
-"""Atlas Risk Guard v1.5 — Read-Only Pre-Flight Canary Gate Probe.
+"""Atlas Risk Guard v1.6 — Read-Only Pre-Flight Canary Gate Probe.
 
 Runs before market open (or on demand via CLI / HTTP / systemd timer) with ZERO
 exchange POSTs and ZERO mutations to the pre-trade audit log.
 
 Surfaces silent system-level blockers before the trading session starts:
   1. Gate configuration health (catches corrupt/missing JSON failing closed)
-  2. SHA-256 audit hash-chain integrity (catches tampering or truncated lines)
+  2. SHA-256 / HMAC-SHA256 audit hash-chain integrity (catches tampering or head truncation)
   3. entry_pause state integrity (intentional holiday pause = INFO; corrupt file = FAIL)
-  4. Context provider & market/news feed liveness (catches stale or crashing providers)
+  4. Context provider & market/news feed liveness (catches missing, stale, or crashing providers)
   5. Synthetic read-only dry-run across Crypto / Commodities / Equity tracks
      (business rejections like active holiday pause or earnings blackout are INFO;
       only SYSTEM_ERROR / unexpected crashes mark the canary FAIL).
@@ -30,9 +30,9 @@ from .gate import GateConfig, PreTradeRiskGate, verify_audit_chain
 CANARY_SCHEMA = "atlas_preflight_canary_v1"
 
 _SYNTHETIC_PROBES = (
-    ("crypto_4h", {"symbol": "BTC/USDT:USDT", "side": "LONG", "entry_price": 94000.0, "stop_price": 91000.0, "notional_usdt": 150.0, "equity_usdt": 1000.0}),
-    ("commodities_4h", {"symbol": "XAU/USDT:USDT", "side": "LONG", "entry_price": 2745.0, "stop_price": 2670.0, "notional_usdt": 150.0, "equity_usdt": 1000.0}),
-    ("equity_1h", {"symbol": "NVDA/USDT:USDT", "side": "LONG", "entry_price": 142.0, "stop_price": 137.0, "notional_usdt": 150.0, "equity_usdt": 1000.0}),
+    ("crypto_4h", {"symbol": "BTC/USDT:USDT", "side": "LONG", "entry_price": 94000.0, "stop_price": 91000.0, "notional_usdt": 150.0, "equity_usdt": 1000.0, "open_positions": []}),
+    ("commodities_4h", {"symbol": "XAU/USDT:USDT", "side": "LONG", "entry_price": 2745.0, "stop_price": 2670.0, "notional_usdt": 150.0, "equity_usdt": 1000.0, "open_positions": []}),
+    ("equity_1h", {"symbol": "NVDA/USDT:USDT", "side": "LONG", "entry_price": 142.0, "stop_price": 137.0, "notional_usdt": 150.0, "equity_usdt": 1000.0, "open_positions": []}),
 )
 
 
@@ -70,8 +70,8 @@ def run_preflight_canary(
     if not cfg_ok:
         failures.append(f"CONFIG_INVALID:{cfg.config_error}")
 
-    # 2. SHA-256 audit hash-chain integrity
-    chain = verify_audit_chain(gate.audit_path)
+    # 2. SHA-256 / HMAC audit hash-chain integrity
+    chain = verify_audit_chain(gate.audit_path, hmac_key=gate._hmac_key)
     chain_ok = bool(chain.get("ok"))
     if not chain_ok:
         failures.append(f"AUDIT_CHAIN_BROKEN:{chain.get('error')}")
@@ -82,24 +82,34 @@ def run_preflight_canary(
     if not ep_ok:
         failures.append(f"ENTRY_PAUSE_INVALID:{ep.get('reason')}")
 
-    # 4. Context provider liveness
+    # 4. Context provider liveness & requirement check
     ctx_ok = True
     ctx_detail = "ok"
-    try:
-        st, nw = gate._extract_live_context()
-        if st and isinstance(st, dict) and st.get("captured_at"):
-            cap = datetime.fromisoformat(str(st["captured_at"]).replace("Z", "+00:00"))
-            if cap.tzinfo is None:
-                cap = cap.replace(tzinfo=timezone.utc)
-            age_s = (now_dt - cap.astimezone(timezone.utc)).total_seconds()
-            if age_s > 600:
+    needs_live_ctx = (
+        cfg_ok
+        and cfg.require_live_context
+        and (cfg.fomc_blackout_enabled or cfg.earnings_guard_enabled or cfg.news_veto_enabled)
+    )
+    if gate._context_provider is None:
+        if needs_live_ctx:
+            ctx_ok = False
+            ctx_detail = "missing_context_provider_for_enabled_macro_news_guards"
+            failures.append("CONTEXT_PROVIDER_MISSING_FAIL_CLOSED")
+        else:
+            ctx_detail = "standalone_rules_only"
+    else:
+        try:
+            st, nw = gate._extract_live_context()
+            max_age = cfg.context_max_age_seconds if (cfg_ok and cfg.context_max_age_seconds > 0) else 600.0
+            age_s = gate._context_age_seconds(st, nw, now_dt)
+            if age_s is not None and age_s > max_age:
                 ctx_ok = False
-                ctx_detail = f"stale_status_age_{int(age_s)}s"
+                ctx_detail = f"stale_context_age_{int(age_s)}s"
                 failures.append(f"MARKET_CONTEXT_STALE:age={int(age_s)}s")
-    except Exception as exc:
-        ctx_ok = False
-        ctx_detail = f"{type(exc).__name__}: {exc}"
-        failures.append(f"CONTEXT_PROVIDER_ERROR:{type(exc).__name__}")
+        except Exception as exc:
+            ctx_ok = False
+            ctx_detail = f"{type(exc).__name__}: {exc}"
+            failures.append(f"CONTEXT_PROVIDER_ERROR:{type(exc).__name__}")
 
     # 5. Synthetic dry-run across 3 asset tracks (zero audit log writes, zero orders)
     tracks: dict[str, str] = {}
@@ -116,6 +126,7 @@ def run_preflight_canary(
             probe_details[track_name] = {
                 "decision": verdict.get("decision"),
                 "outcome_type": otype,
+                "blocked_by": verdict.get("blocked_by") or [],
                 "latency_ms": verdict.get("latency_ms"),
             }
         except Exception as exc:
@@ -132,7 +143,12 @@ def run_preflight_canary(
         "tracks": tracks,
         "checks": {
             "gate_config": {"status": "PASS" if cfg_ok else "FAIL", "mode": cfg.mode, "error": cfg.config_error},
-            "audit_chain": {"status": "PASS" if chain_ok else "FAIL", "checked": chain.get("checked", 0), "error": chain.get("error")},
+            "audit_chain": {
+                "status": "PASS" if chain_ok else "FAIL",
+                "checked": chain.get("checked", 0),
+                "trust_model": chain.get("trust_model"),
+                "error": chain.get("error"),
+            },
             "entry_pause": {"status": "PASS" if ep_ok else "FAIL", "state": ep.get("status"), "active": ep.get("active"), "reason": ep.get("reason")},
             "context_feed": {"status": "PASS" if ctx_ok else "FAIL", "detail": ctx_detail},
             "synthetic_probes": probe_details,
@@ -145,16 +161,19 @@ def run_preflight_canary(
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Atlas v1.5 read-only Pre-Flight Canary self-check.")
+    parser = argparse.ArgumentParser(description="Atlas v1.6 read-only Pre-Flight Canary self-check.")
     parser.add_argument("--data-dir", default="data", help="Data directory (default: data)")
     parser.add_argument("--config", default=None, help="Optional gate JSON config file path")
     parser.add_argument("--entry-pause", default=None, help="Optional entry_pause JSON path")
+    parser.add_argument("--standalone-rules-only", action="store_true",
+                        help="Evaluate standalone rules-only profile (disables macro/news context check when no config given)")
     parser.add_argument("--out", default="", help="Persist atomic JSON report to this path")
     args = parser.parse_args(argv)
 
+    default_cfg = GateConfig.standalone_rules_only() if args.standalone_rules_only else GateConfig()
     gate = PreTradeRiskGate(
         data_dir=args.data_dir,
-        config=None if args.config else GateConfig(),
+        config=None if args.config else default_cfg,
         config_path=args.config,
         entry_pause_path=args.entry_pause,
     )

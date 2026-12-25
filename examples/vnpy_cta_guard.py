@@ -1,7 +1,7 @@
 """VnPy (VeighNa CTP) Domestic Futures CTA + Atlas Local Pre-Trade Risk Firewall Bridge.
 
 Designed for Chinese futures CTA / quantitative traders (SHFE / DCE / CZCE / CFFEX via CTP):
-  - Pure in-process `<1ms` guard (zero HTTP overhead, zero external pip deps).
+  - Pure in-process sub-millisecond rule evaluation (zero HTTP overhead, zero external pip deps).
   - Currency-agnostic: pass notional and equity in CNY (`notional_usdt` / `equity_usdt` are
     evaluated strictly as a unitless ratio `notional * stop_pct / equity`).
   - Demonstrates Layer-8 `entry_pause` (one-click pre-holiday / long-weekend entry pause
@@ -53,10 +53,11 @@ def main() -> None:
     with tempfile.TemporaryDirectory() as td:
         gate = PreTradeRiskGate(
             data_dir=td,
-            config=GateConfig(
+            config=GateConfig.standalone_rules_only(
                 mode="enforce",
                 max_stop_distance_equity_pct=3.5,
                 symbol_max_stop_pct={"RB2505": 2.5, "AU2506": 2.0, "IF2506": 2.0},
+                custom_sectors={"RB2505": "ferrous", "AU2506": "metals", "IF2506": "cn_index"},
                 max_loss_per_trade_pct=1.0,
             ),
         )

@@ -1,9 +1,10 @@
 """Defensive strategy integration hooks: Freqtrade `AtlasGuardMixin` & `@atlas_guard` decorator.
 
 Key defensive design:
-  `AtlasGuardMixin.__init_subclass__` automatically wraps any subclass's `confirm_trade_entry`
-  callback WITHOUT requiring the strategy author to remember `super().confirm_trade_entry(...)`.
-  This eliminates the classic "forgot super() -> risk gate silently bypassed" footgun.
+  - `AtlasGuardMixin.__init_subclass__` automatically wraps any subclass's `confirm_trade_entry`
+    callback WITHOUT requiring the strategy author to remember `super().confirm_trade_entry(...)`.
+  - In v1.6 strict Fail-Closed mode, if `wallets` equity or server-side account context is
+    unavailable, the gate DENIES (`RISK_INPUT_MISSING_FAIL_CLOSED`) instead of silently skipping.
 """
 from __future__ import annotations
 
@@ -23,8 +24,8 @@ class AtlasGuardMixin:
     Usage:
         class MyStrategy(AtlasGuardMixin, IStrategy):
             atlas_guard_url = "http://127.0.0.1:8899"
+            atlas_guard_api_token = os.environ.get("ATLAS_API_TOKEN")
             atlas_guard_account_id = "main-usdm"
-            atlas_guard_mode = "shadow"  # start in shadow, then switch to "enforce"
 
             def confirm_trade_entry(self, pair, order_type, amount, rate, time_in_force,
                                     current_time, entry_tag, side, **kwargs):
@@ -37,7 +38,8 @@ class AtlasGuardMixin:
     atlas_guard_fail_closed: bool = True
     atlas_guard_account_id: str = "default"
     atlas_guard_strategy_id: str | None = None
-    atlas_guard_mode: str | None = None  # None -> server default; or "enforce" | "shadow"
+    atlas_guard_mode: str | None = None  # None -> server default; ignored unless server allows override
+    atlas_guard_api_token: str | None = None
 
     def __init_subclass__(cls, **kwargs: Any) -> None:
         super().__init_subclass__(**kwargs)
@@ -76,6 +78,7 @@ class AtlasGuardMixin:
                 account_id=self.atlas_guard_account_id,
                 strategy_id=self.atlas_guard_strategy_id or self.__class__.__name__,
                 mode=self.atlas_guard_mode,
+                api_token=self.atlas_guard_api_token,
             )
             self._atlas_guard_client_instance = client
         return client
@@ -100,11 +103,16 @@ class AtlasGuardMixin:
                 return None
         return None
 
+    def atlas_resolve_open_positions(self) -> list[dict[str, Any]] | None:
+        """Optional override to supply live open positions when calling a standalone gate without context_provider."""
+        return None
+
     def _atlas_enforce_entry_gate(self, *, pair: str, amount: float, rate: float, side: str) -> bool:
         norm_side = "SHORT" if str(side or "").strip().lower() in ("short", "sell") else "LONG"
         stop_price = self.atlas_resolve_stop_price(pair, norm_side, float(rate))
         notional = abs(float(amount) * float(rate))
         equity = self._atlas_resolve_equity()
+        open_positions = self.atlas_resolve_open_positions()
         verdict = self._atlas_client().check(
             symbol=pair,
             side=norm_side,
@@ -112,6 +120,7 @@ class AtlasGuardMixin:
             stop_price=float(stop_price),
             notional_usdt=notional,
             equity_usdt=equity,
+            open_positions=open_positions,
         )
         self.last_atlas_verdict = verdict
         if not verdict.get("allow", False):
@@ -151,13 +160,15 @@ def atlas_guard(
     account_id: str = "default",
     strategy_id: str | None = None,
     mode: str | None = None,
+    api_token: str | None = None,
     raise_on_deny: bool = False,
 ) -> Callable[[Callable[..., Any]], Callable[..., Any]]:
     """One-line decorator for AI-generated or CCXT trading functions.
 
     Reads `symbol` (or `pair`), `side`, `entry_price` (or `price`), `stop_price`,
-    `notional_usdt` (optional), and `equity_usdt` (optional) from the decorated
-    function's bound arguments and enforces the Atlas Pre-Trade Risk Gate before running it.
+    `notional_usdt`, `equity_usdt`, `quantity`, `min_notional`, `step_size`, and
+    `open_positions` from the decorated function's bound arguments and enforces
+    the Atlas Pre-Trade Risk Gate before running it.
     """
     def _decorator(fn: Callable[..., Any]) -> Callable[..., Any]:
         sig = inspect.signature(fn)
@@ -168,6 +179,7 @@ def atlas_guard(
             account_id=account_id,
             strategy_id=strategy_id or fn.__name__,
             mode=mode,
+            api_token=api_token,
         )
 
         @functools.wraps(fn)
@@ -183,6 +195,10 @@ def atlas_guard(
             stop = params.get("stop_price")
             notional = params.get("notional_usdt")
             equity = params.get("equity_usdt")
+            qty = params.get("quantity")
+            min_not = params.get("min_notional")
+            step_sz = params.get("step_size")
+            open_pos = params.get("open_positions")
 
             verdict = client.check(
                 symbol=str(symbol),
@@ -191,6 +207,10 @@ def atlas_guard(
                 stop_price=float(stop) if stop is not None else 0.0,
                 notional_usdt=float(notional) if notional is not None else None,
                 equity_usdt=float(equity) if equity is not None else None,
+                quantity=float(qty) if qty is not None else None,
+                min_notional=float(min_not) if min_not is not None else None,
+                step_size=float(step_sz) if step_sz is not None else None,
+                open_positions=open_pos if isinstance(open_pos, list) else None,
             )
             if not verdict.get("allow", False):
                 if raise_on_deny:

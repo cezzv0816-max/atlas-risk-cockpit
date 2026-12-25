@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "atlas-risk-guard"
-version = "1.5.3"
+version = "1.6.0"
 description = "Broker-agnostic Fail-Closed local 8-layer Pre-Trade Risk Firewall for Python trading bots & AI agents (Hyperliquid, IBKR, MT5, Alpaca, Freqtrade, CCXT, VnPy, Kronos — zero dependencies)"
 readme = "README.md"
 license = {text = "MIT"}
@@ -38,6 +38,7 @@ Changelog = "https://github.com/cezzv0816-max/atlas-risk-cockpit/blob/main/CHANG
 Issues = "https://github.com/cezzv0816-max/atlas-risk-cockpit/issues"
 
 [project.scripts]
+atlas-gate-server = "atlas_risk_guard.server:main"
 atlas-verify-audit = "atlas_risk_guard.verify_audit:main"
 atlas-audit-report = "atlas_risk_guard.audit_report:main"
 atlas-entry-pause = "atlas_risk_guard.entry_pause:main"

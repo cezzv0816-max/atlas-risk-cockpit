@@ -30,8 +30,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from adapter.demo_server import create_server
-from atlas_risk_guard import GateConfig, PreTradeRiskGate, verify_audit_chain
+from atlas_risk_guard import GateConfig, PreTradeRiskGate, create_production_server, verify_audit_chain
 
 
 def _percentile(sorted_vals: list[float], pct: float) -> float:
@@ -96,13 +95,15 @@ def _sample_payloads() -> list[dict]:
 def _context_provider():
     now = datetime.now(timezone.utc)
     status = {
+        "captured_at": now.isoformat(),
         "operator_summary": {
             "position_exposure": {
                 "rows": [
                     {"pair": "XAU/USDT:USDT", "exchange_stop_price": "3620.0", "net_notional": "180"},
                     {"pair": "MRVL/USDT:USDT", "exchange_stop_price": "101.2", "net_notional": "140"},
                 ]
-            }
+            },
+            "account_balance": {"equity": 1000.0},
         },
         "catalyst_veto": {
             "active": {
@@ -115,10 +116,12 @@ def _context_provider():
         },
     }
     news = {
+        "checked_at": now.isoformat(),
+        "events": [],
         "calendar": [
             {"title": "FOMC Rate Decision", "pub_time": (now + timedelta(hours=72)).isoformat()},
             {"event_type": "earnings_release_schedule", "symbol": "MUUSDT", "start_date": (now + timedelta(hours=96)).isoformat()},
-        ]
+        ],
     }
     return status, news
 
@@ -128,8 +131,9 @@ def bench_in_process(iterations: int) -> dict:
     with tempfile.TemporaryDirectory() as td:
         gate = PreTradeRiskGate(
             data_dir=td,
-            config=GateConfig(mode="enforce"),
+            config=GateConfig(mode="enforce", allow_request_mode_override=True),
             context_provider=_context_provider,
+            fsync_audit=True,
         )
         # Warm-up
         for i in range(20):
@@ -189,7 +193,13 @@ def _post_check(url: str, body_bytes: bytes) -> tuple[float, str]:
 def bench_http(single_iters: int, concurrent_iters: int, workers: int) -> tuple[dict, dict]:
     payloads = [json.dumps(p).encode("utf-8") for p in _sample_payloads()]
     with tempfile.TemporaryDirectory() as td:
-        srv = create_server(host="127.0.0.1", port=0, data_dir=td)
+        srv = create_production_server(
+            host="127.0.0.1",
+            port=0,
+            data_dir=td,
+            config=GateConfig(mode="enforce", allow_request_mode_override=True),
+            context_provider=_context_provider,
+        )
         port = srv.server_address[1]
         url = f"http://127.0.0.1:{port}/api/v1/pre-trade-check"
         thread = threading.Thread(target=srv.serve_forever, daemon=True)
@@ -265,9 +275,9 @@ def main() -> int:
     print(f"Environment: Python {env['python']} | {env['platform']} | {env['cpu_count']} CPUs")
     print("=" * 72)
     print(
-        f"[1] In-Process 8-Layer Gate + Disk SHA-256 Audit ({inproc['count']} evals)\n"
-        f"    Rule Eval Only : P50={inproc['rule_eval_p50_ms']:.3f}ms  P95={inproc['rule_eval_p95_ms']:.3f}ms  P99={inproc['rule_eval_p99_ms']:.3f}ms\n"
-        f"    End-to-End Disk: P50={inproc['p50_ms']:.3f}ms  P95={inproc['p95_ms']:.3f}ms  "
+        f"[1] In-Process 8-Layer Gate + O_APPEND fsync SHA-256 Audit ({inproc['count']} evals)\n"
+        f"    Rule Eval Only  : P50={inproc['rule_eval_p50_ms']:.3f}ms  P95={inproc['rule_eval_p95_ms']:.3f}ms  P99={inproc['rule_eval_p99_ms']:.3f}ms\n"
+        f"    End-to-End fsync: P50={inproc['p50_ms']:.3f}ms  P95={inproc['p95_ms']:.3f}ms  "
         f"P99={inproc['p99_ms']:.3f}ms  Max={inproc['max_ms']:.3f}ms  "
         f"Throughput={inproc['ops_per_sec']:.0f} ops/s\n"
         f"    Peak Python Heap={inproc['peak_heap_kb']:.1f} KB | "

@@ -5,42 +5,43 @@
     "status": "FREEZE_ACTIVE",
     "start_date_utc": "2026-12-24",
     "target_end_date_utc": "2027-03-24",
-    "last_updated_utc": "2026-12-24T08:20:00Z",
+    "last_updated_utc": "2026-12-25T13:30:00Z",
     "next_scheduled_update_utc": "2027-01-07",
     "freeze_days_elapsed": 1,
     "freeze_days_target": 90,
     "closed_trades_completed": 0,
     "closed_trades_target": 50,
-    "rule_version": "atlas-pretrade-v1.5",
-    "sdk_version": "1.5.1",
+    "rule_version": "atlas-pretrade-v1.6",
+    "sdk_version": "1.6.0",
     "pypi_provenance": "PEP 740 · GitHub Actions OIDC (publish-pypi.yml)",
-    "ruleset_sha256": "11fc7d7bac3c664aab705f912fe995644d2a5520a2072fe0d481bfed3e8b87f3",
-    "ablation_result_sha256": "a61cde908e87b4e978053bb05d0f36ae675df57332e45c8e36ad32671e4b356b"
+    "ruleset_sha256": "74a0e1a46b1edfa81e30fc9a4d5dfb3dfef1dab4692520e301dc888e25cb1a2c",
+    "ablation_result_sha256": "5a2601586f419f07123f90c5869a73825cdb6623788dd1330c4e67bebe6ecec0",
+    "re_registration_note": "Day-1 (0/50 closed trades) security audit remediation upgrade from v1.5 (11fc7d7b...87f3) to v1.6.0 (74a0e1a4...1a2c): closed Fail-Open missing-input/context paths, removed hidden 5% risk-cap tolerance, added real min_notional/step_size rounding, anti-spoofing defaults, and cross-process fsynced append-only audit chain before Trade #1."
   },
   "ruleset_manifest": [
     {
       "path": "atlas_risk_guard/gate.py",
-      "sha256": "7e60381cfd575355e9aaf8fe2bc96f0c1ecddf7006191a4255d1d69dbe66b07b",
-      "role_zh": "8 层 Fail-Closed 核心风控规则、params_by 覆写与 SHA-256 哈希链",
-      "role_en": "8-layer Fail-Closed core rules, params_by overrides & SHA-256 audit chain"
+      "sha256": "b964ccda217cfc71b99466556353300a50c613d5d6da203d26af02d25d33dda3",
+      "role_zh": "v1.6 严格 8 层 Fail-Closed 规则、精确 1.00% 红线、min_notional/step_size 凑整复算、反伪造默认项与跨进程 fsync 哈希/HMAC 审计链",
+      "role_en": "v1.6 strict 8-layer Fail-Closed rules, exact 1.00% risk cap, min_notional/step_size rounding, anti-spoofing defaults & cross-process fsynced SHA-256/HMAC chain"
     },
     {
       "path": "atlas_risk_guard/entry_pause.py",
       "sha256": "9715ef043f310f956e7bec5fe5923150f097016f25f46368f5c8b7c089f6b24c",
-      "role_zh": "第 8 层原子化节假日/薄盘禁新开开关（损坏自动拒单）",
-      "role_en": "Layer-8 atomic holiday/thin-market entry pause (corrupt state fails closed)"
+      "role_zh": "第 8 层原子化节假日/薄盘禁新开开关（损坏自动拒单，v1.5 以来零改动）",
+      "role_en": "Layer-8 atomic holiday/thin-market entry pause (corrupt state fails closed; unchanged since v1.5)"
     },
     {
       "path": "atlas_risk_guard/preflight_canary.py",
-      "sha256": "11ee4161adb6a9fd6cd0673844b53e5dfad8195bca8ecdbcacc245bd412ea447",
-      "role_zh": "开盘前纯只读三轨自检哨兵（零下单、不污染审计日志）",
-      "role_en": "Read-only pre-session 3-track canary probe (zero orders, zero audit mutation)"
+      "sha256": "514111e0e57cba917fd070f1934448bc82c1060ab0eed4925ec91be204df6e04",
+      "role_zh": "开盘前纯只读三轨自检哨兵（校验缺失上下文与 HMAC 审计链，零下单、不污染审计日志）",
+      "role_en": "Read-only pre-session 3-track canary probe (checks missing context & HMAC audit chain; zero orders, zero audit mutation)"
     },
     {
       "path": "examples/ablation_snapshot_v1.json",
       "sha256": "289e86e88e8d9ae279c6119765f5c0da2b8e34630bd46b65ad351fba6cef9537",
-      "role_zh": "固定 60 笔高 Beta 合成信号消融基准快照（CI 锁死输出哈希）",
-      "role_en": "Immutable 60-signal high-beta ablation benchmark snapshot (CI-verified)"
+      "role_zh": "固定 60 笔高 Beta 合成信号消融基准快照（未改动，CI 锁死输出哈希）",
+      "role_en": "Immutable 60-signal high-beta synthetic ablation benchmark snapshot (unchanged; CI-verified)"
     }
   ],
   "ops_health": {
@@ -50,7 +51,7 @@
     "unprotected_entries_allowed": 0,
     "audit_chain_status": "VERIFIED",
     "tampered_entries_detected": 0,
-    "ci_tests_status": "11/11 PASS",
+    "ci_tests_status": "30/30 PASS",
     "replay_match_rate_pct": null,
     "cumulative_return_pct": 0.0,
     "max_drawdown_pct": 0.0,
@@ -64,16 +65,37 @@
   "baseline_ablation": {
     "sample_size": 60,
     "gate_off_executed": 60,
-    "gate_on_executed": 44,
-    "gate_on_blocked": 16,
+    "gate_on_executed": 40,
+    "gate_on_blocked": 20,
     "worst_single_off_pct": -2.59,
-    "worst_single_on_pct": -1.12,
-    "worst_single_reduction_pct": -56.8,
+    "worst_single_on_pct": -0.98,
+    "worst_single_reduction_pct": -62.2,
     "max_dd_off_pct": -13.39,
-    "max_dd_on_pct": -3.8,
-    "max_dd_reduction_pct": -71.6
+    "max_dd_on_pct": -3.82,
+    "max_dd_reduction_pct": -71.5
   },
   "biweekly_reports": [
+    {
+      "issue": "#00-R1",
+      "date_utc": "2026-12-25",
+      "tag": "DAY-1 SECURITY AUDIT RE-REGISTRATION (v1.6.0)",
+      "title_zh": "冻结期第 0 笔安全审计加固与规则哈希透明重签（v1.5 → v1.6.0）",
+      "title_en": "Day-1 (0-Trade) Adversarial Security Audit Remediation & Ruleset Re-Registration (v1.6.0)",
+      "summary_zh": "在冻结期尚未产生任何闭环成交（0 / 50 笔）的 Day 1 阶段，我们接受逐行对抗性源码审计并一次性关闭了 v1.5 中的所有 Fail-Open 边界：缺失 notional/equity/open_positions 或过期/缺失宏观新闻源改为默认拒单；移除 5% 风险容差并落地真实 min_notional/step_size 向上凑整复算；默认禁止请求体降级 shadow 或伪造持仓/净值；拆出零假数据生产认证网关 atlas-gate-server；审计日志升级为跨进程锁 O_APPEND + fsync + 可选 HMAC-SHA256 与创世头校验。固定 60 笔消融快照未动，移除 5% 容差后单笔最差亏损由 -1.12% 进一步收窄至 -0.98%。",
+      "summary_en": "At 0 / 50 closed forward trades (Day 1), an adversarial line-by-line source audit identified Fail-Open edge cases in v1.5. Before Trade #1 executes, we shipped v1.6.0 closing every gap: missing risk inputs or missing/stale macro-news feeds now fail closed; removed the hidden 5% risk tolerance and implemented real min_notional/step_size round-up math; disabled request-body mode/position/equity overrides by default; launched clean authenticated `atlas-gate-server` (zero synthetic data); upgraded audit logs to cross-process locked O_APPEND + fsync + optional HMAC-SHA256 + genesis head check; and expanded CI tests from 11 to 30. On the unchanged 60-signal synthetic snapshot, exact 1.00% enforcement compressed worst single-signal loss from -1.12% to -0.98%.",
+      "metrics_zh": [
+        "冻结窗口：0 / 50 笔 · Day 1 / 90（首笔前透明重签）",
+        "规则集哈希：11fc7d7b...87f3 → 74a0e1a4...1a2c (v1.6.0)",
+        "对抗性 CI 单测：11/11 → 30/30 PASS（Linux + Windows）",
+        "固定 60 笔合成消融：拦截 20 笔 · 单笔最差 -2.59% → -0.98%"
+      ],
+      "metrics_en": [
+        "Freeze Progress: 0 / 50 trades · Day 1 / 90 (re-registered prior to Trade #1)",
+        "Ruleset SHA-256: 11fc7d7b...87f3 → 74a0e1a4...1a2c (v1.6.0)",
+        "Adversarial CI Tests: 11/11 → 30/30 PASS (Linux + Windows)",
+        "Fixed 60-Signal Ablation: 20 blocked · Worst single -2.59% → -0.98%"
+      ]
+    },
     {
       "issue": "#00",
       "date_utc": "2026-12-24",

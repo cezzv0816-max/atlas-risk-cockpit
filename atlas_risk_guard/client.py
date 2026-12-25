@@ -1,10 +1,11 @@
-"""Zero-dependency HTTP client for Atlas Local Pre-Trade Risk Gate (v1.5).
+"""Zero-dependency HTTP client for Atlas Local Pre-Trade Risk Gate (v1.6).
 
 Explicit Fail-Closed timeout & degradation contract:
   - Default timeout is 1.0s (configurable).
-  - If the local risk gate is unreachable, times out, returns HTTP 5xx, or produces
-    malformed JSON, `fail_closed=True` (default) returns `allow=False`, `decision="ERROR"`,
-    `outcome_type="SYSTEM_ERROR"`, `blocked_by=["GATE_UNREACHABLE_FAIL_CLOSED"]`.
+  - Supports Bearer token auth (`api_token` arg or `ATLAS_API_TOKEN` env var).
+  - If the local risk gate is unreachable, rejects auth (401/403), times out, returns HTTP 5xx,
+    or produces malformed JSON, `fail_closed=True` (default) returns `allow=False`,
+    `decision="ERROR"`, `outcome_type="SYSTEM_ERROR"`, `blocked_by=["GATE_UNREACHABLE_FAIL_CLOSED"]`.
   - Callers may opt into `fail_closed=False` explicitly when running non-blocking shadow experiments.
 """
 from __future__ import annotations
@@ -38,6 +39,7 @@ class AtlasGuardClient:
         account_id: str = "default",
         strategy_id: str = "default",
         mode: str | None = None,
+        api_token: str | None = None,
     ):
         url = base_url or os.environ.get("ATLAS_URL", "http://127.0.0.1:8899")
         self.base_url = url.rstrip("/")
@@ -46,12 +48,22 @@ class AtlasGuardClient:
         self.account_id = account_id
         self.strategy_id = strategy_id
         self.mode = mode  # None -> server default; or "enforce" | "shadow"
+        tok = api_token if api_token is not None else os.environ.get("ATLAS_API_TOKEN")
+        self.api_token = tok.strip() if isinstance(tok, str) and tok.strip() else None
+
+    def _headers(self, *, json_body: bool = False) -> dict[str, str]:
+        hdrs = {"Accept": "application/json"}
+        if json_body:
+            hdrs["Content-Type"] = "application/json"
+        if self.api_token:
+            hdrs["Authorization"] = f"Bearer {self.api_token}"
+        return hdrs
 
     def health(self) -> dict[str, Any]:
         """Probe GET /health before starting a trading loop."""
         req = urllib.request.Request(
             f"{self.base_url}/health",
-            headers={"Accept": "application/json"},
+            headers=self._headers(json_body=False),
             method="GET",
         )
         try:
@@ -122,6 +134,9 @@ class AtlasGuardClient:
         stop_price: float,
         notional_usdt: float | None = None,
         equity_usdt: float | None = None,
+        quantity: float | None = None,
+        min_notional: float | None = None,
+        step_size: float | None = None,
         account_id: str | None = None,
         strategy_id: str | None = None,
         mode: str | None = None,
@@ -139,6 +154,12 @@ class AtlasGuardClient:
             payload["notional_usdt"] = notional_usdt
         if equity_usdt is not None:
             payload["equity_usdt"] = equity_usdt
+        if quantity is not None:
+            payload["quantity"] = quantity
+        if min_notional is not None:
+            payload["min_notional"] = min_notional
+        if step_size is not None:
+            payload["step_size"] = step_size
         eff_mode = mode or self.mode
         if eff_mode:
             payload["mode"] = eff_mode
@@ -148,7 +169,7 @@ class AtlasGuardClient:
         req = urllib.request.Request(
             f"{self.base_url}/api/v1/pre-trade-check",
             data=json.dumps(payload).encode("utf-8"),
-            headers={"Content-Type": "application/json", "Accept": "application/json"},
+            headers=self._headers(json_body=True),
             method="POST",
         )
         try:

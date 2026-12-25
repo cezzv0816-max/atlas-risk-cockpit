@@ -68,10 +68,11 @@ def main() -> None:
         # Strict Prop-Firm configuration: 0.50% max single-trade risk, tight FX/Gold stop caps
         gate = PreTradeRiskGate(
             data_dir=td,
-            config=GateConfig(
+            config=GateConfig.standalone_rules_only(
                 mode="enforce",
                 max_stop_distance_equity_pct=1.8,
                 symbol_max_stop_pct={"EURUSD": 0.60, "GBPUSD": 0.70, "XAUUSD": 1.80},
+                custom_sectors={"EURUSD": "fx_g10", "GBPUSD": "fx_g10", "XAUUSD": "metals"},
                 max_loss_per_trade_pct=0.50,
                 max_open_positions=3,
                 max_total_leverage=10.0,

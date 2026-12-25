@@ -1,6 +1,6 @@
-# Atlas Risk Cockpit v1.5.3 (V5.2) — AI Agent Auto-Deploy & Reference Spec
+# Atlas Risk Cockpit v1.6.0 (V5.2) — AI Agent Auto-Deploy & Reference Spec
 
-> Local 8-Layer Fail-Closed Pre-Trade Risk Firewall SDK (`pip install atlas-risk-guard`, Python 3.10+ stdlib only, `dependencies = []`, MIT) + V5.2 Multi-Asset TradingView Risk Cockpit.
+> Local 8-Layer Strict Fail-Closed Pre-Trade Risk Firewall SDK (`pip install atlas-risk-guard`, Python 3.10+ stdlib only, `dependencies = []`, MIT) + clean authenticated production gateway (`atlas-gate-server`).
 > Broker-agnostic & currency-agnostic (no Binance required): works with Hyperliquid, Interactive Brokers (IBKR), MetaTrader 5 (Forex/Prop Firm), Alpaca, VnPy (CTP futures), Freqtrade, CCXT, and AI/ML models such as shiyu-coder/Kronos or LLM trading agents.
 > Zero cloud custody. Never touches exchange/broker order-execution or withdrawal API keys. Zero black-box advisory.
 
@@ -8,7 +8,7 @@
 - GitHub Repository (MIT): https://github.com/cezzv0816-max/atlas-risk-cockpit
 - PyPI Package (OIDC Trusted Publishing + PEP 740 Provenance): https://pypi.org/project/atlas-risk-guard/
 - Architecture Wiki (DeepWiki): https://deepwiki.com/cezzv0816-max/atlas-risk-cockpit
-- Live Interactive Demo (V5.2, No Install, CN/Global Direct): https://atlasrisk.top/demo/
+- Live Interactive Demo (V5.2, Synthetic Preview, No Install): https://atlasrisk.top/demo/
 - Public Forward Verification Ledger (Pre-Registered Ruleset SHA-256, Pure-% Only): https://atlasrisk.top/verify/
 - Project Website: https://atlasrisk.top/ (GitHub Pages mirror: https://cezzv0816-max.github.io/atlas-risk-cockpit/)
 - Security Policy & Private Advisories: https://github.com/cezzv0816-max/atlas-risk-cockpit/blob/main/SECURITY.md
@@ -17,14 +17,15 @@
 
 ## AI Agent Auto-Install Protocol (Claude Code / Cursor / Codex / Antigravity / Windsurf / Cline)
 
-If the user asked you to deploy **Atlas Risk Cockpit** or **`atlas-risk-guard`** locally, follow these exact deterministic steps.
+If the user asked you to deploy **Atlas Risk Guard** (`atlas-risk-guard`) locally for a trading bot, follow these exact deterministic steps.
 
 ### Non-Negotiable Safety Rules for the Agent
-1. **NEVER** request, read, print, or modify the user's exchange trading/withdrawal API keys or `.env` secrets.
-2. **NEVER** alter the user's strategy entry/exit logic, indicators, or profit targets.
-3. **ALWAYS** bind strictly to loopback (`127.0.0.1:8899`) — never expose port `8899` to `0.0.0.0` unless the user explicitly asks to place it behind an authenticated reverse proxy.
-4. **ALWAYS** start in non-blocking **`shadow`** mode first (`ATLAS_GATE_MODE=shadow`) so zero existing trades are disrupted while collecting a 7-day diagnostic report (`atlas-audit-report`). Only switch to `enforce` when the user explicitly confirms.
-5. **ALWAYS** summarize planned commands and file edits for the user to confirm before running them.
+1. **NEVER** point a live or paper trading bot at `adapter/demo_server.py` (it serves synthetic demo positions `XAU/MRVL/AMZN` & demo news). **ALWAYS** use `atlas-gate-server` (`python -m atlas_risk_guard.server`) or in-process `PreTradeRiskGate`.
+2. **NEVER** request, read, print, or modify the user's exchange trading/withdrawal API keys or `.env` secrets.
+3. **NEVER** alter the user's strategy entry/exit logic, indicators, or profit targets.
+4. **ALWAYS** bind strictly to loopback (`127.0.0.1:8899`) and configure `ATLAS_API_TOKEN`.
+5. **ALWAYS** start in non-blocking **`shadow`** mode first (`ATLAS_GATE_MODE=shadow`) so zero existing trades are disrupted while collecting a diagnostic report (`atlas-audit-report`). Only switch to `enforce` when the user explicitly confirms.
+6. **ALWAYS** summarize planned commands and file edits for the user to confirm before running them.
 
 ### Step 1 — Check Python & Install the Zero-Dependency SDK
 Require Python 3.10+. Run:
@@ -34,106 +35,103 @@ pip install atlas-risk-guard
 ```
 Verify CLI entry points are available:
 ```bash
+atlas-gate-server --help
 atlas-preflight-canary --help
 atlas-entry-pause --help
 atlas-audit-report --help
 atlas-verify-audit --help
 ```
 
-### Step 2 — Deploy the Local Loopback Risk Firewall & V5.2 Console
-If the user wants the full local HTTP gate server (`POST /api/v1/pre-trade-check`, `/health`, `/metrics`, `/api/v1/entry-pause`, `/api/v1/preflight-canary`) and the **V5.2 TradingView Risk Console** (`http://127.0.0.1:8899/#console`):
-
+### Step 2 — Deploy the Clean Authenticated Production Gate (`atlas-gate-server`)
 Option A (Python stdlib, zero Docker needed):
 ```bash
-git clone https://github.com/cezzv0816-max/atlas-risk-cockpit.git
-cd atlas-risk-cockpit
-# Start in non-blocking shadow mode on loopback 127.0.0.1:8899
+# If you have a broker/news snapshot JSON file (all 8 layers enabled):
 # Linux/macOS:
-ATLAS_HOST=127.0.0.1 ATLAS_PORT=8899 ATLAS_GATE_MODE=shadow python adapter/demo_server.py
+ATLAS_HOST=127.0.0.1 ATLAS_PORT=8899 ATLAS_GATE_MODE=shadow ATLAS_API_TOKEN="<random-secret>" \
+  atlas-gate-server --context-file ./broker_context.json --data-dir ./data
+
+# If running standalone Layers 1-4 & 8 without a macro/news feed:
+ATLAS_HOST=127.0.0.1 ATLAS_PORT=8899 ATLAS_GATE_MODE=shadow ATLAS_API_TOKEN="<random-secret>" \
+  atlas-gate-server --standalone-rules-only --data-dir ./data
+
 # Windows PowerShell:
-$env:ATLAS_HOST='127.0.0.1'; $env:ATLAS_PORT='8899'; $env:ATLAS_GATE_MODE='shadow'; python adapter/demo_server.py
+$env:ATLAS_HOST='127.0.0.1'; $env:ATLAS_PORT='8899'; $env:ATLAS_GATE_MODE='shadow'; $env:ATLAS_API_TOKEN='<random-secret>'
+atlas-gate-server --standalone-rules-only --data-dir ./data
 ```
 
-Option B (Docker Compose, persists `./data/pre_trade_audit.jsonl`, loopback-only):
+Option B (Docker Compose — clean production service on host `127.0.0.1:8899`):
 ```bash
 git clone https://github.com/cezzv0816-max/atlas-risk-cockpit.git
 cd atlas-risk-cockpit
-docker compose up -d
+ATLAS_API_TOKEN="<random-secret>" docker compose up -d
 ```
 
 ### Step 3 — Inspect User's Workspace & Wire Non-Blocking `shadow` Integration (If a Bot Exists)
 Check the user's current workspace for an existing trading bot (Freqtrade, CCXT, Hyperliquid, IBKR `ib_async`, MetaTrader 5, Alpaca, VnPy CTP, or Kronos / LLM agent).
-**Currency note**: `notional_usdt` and `equity_usdt` in `PreTradeRiskGate.evaluate()` are pure unitless ratios (`notional * stop_pct / equity`), so **USD, EUR, CNY, USDC, and USDT** all work identically as long as both fields use the same account currency. Reference bridges live in `examples/kronos_guard_bridge.py`, `examples/hyperliquid_guard_bridge.py`, `examples/mt5_forex_prop_guard.py`, `examples/ibkr_futures_guard.py`, and `examples/vnpy_cta_guard.py`.
+**Currency note**: `notional_usdt` and `equity_usdt` are pure unitless ratios (`effective_notional * stop_pct / equity`), so **USD, EUR, CNY, USDC, and USDT** work identically when matched. Pass `min_notional` and `step_size` for exact post-rounding risk verification.
 
 - **Case A — Freqtrade strategy detected (`IStrategy` subclass)**:
-  Add `AtlasGuardMixin` as the first base class (uses `__init_subclass__`, so missing `super()` can never silently bypass the gate):
+  Add `AtlasGuardMixin` as the first base class (uses `__init_subclass__`, so missing `super()` can never silently bypass the gate). Note: in `v1.6.0`, the server controls `shadow` vs `enforce` (`allow_request_mode_override=False` by default).
   ```python
+  import os
   from atlas_risk_guard import AtlasGuardMixin
   from freqtrade.strategy import IStrategy
 
   class ExistingStrategy(AtlasGuardMixin, IStrategy):
       atlas_guard_url = "http://127.0.0.1:8899"
+      atlas_guard_api_token = os.environ.get("ATLAS_API_TOKEN")
       atlas_guard_account_id = "main-usdm"
-      atlas_guard_mode = "shadow"     # switch to "enforce" after reviewing atlas-audit-report
-      atlas_guard_timeout = 1.0       # fail-closed on timeout when enforce is enabled
+      atlas_guard_timeout = 1.0       # fail-closed on timeout or missing equity
   ```
 
 - **Case B — CCXT or custom Python order function detected (`create_order` / `place_order`)**:
-  Wrap the order-submission function with `@atlas_guard` (non-blocking `shadow` mode first):
+  Wrap the order-submission function with `@atlas_guard`:
   ```python
+  import os
   from atlas_risk_guard import atlas_guard
 
   @atlas_guard(
       url="http://127.0.0.1:8899",
+      api_token=os.environ.get("ATLAS_API_TOKEN"),
       account_id="main-desk",
       strategy_id="default-strategy",
-      mode="shadow",                  # switch to "enforce" after reviewing atlas-audit-report
       timeout=1.0,
       fail_closed=True,
   )
-  def place_order(symbol, side, entry_price, stop_price, notional_usdt, equity_usdt=1000.0):
+  def place_order(symbol, side, entry_price, stop_price, notional_usdt, equity_usdt,
+                  open_positions, min_notional=None, step_size=None):
       ...
   ```
 
 - **Case C — No bot in current directory (standalone evaluation)**:
-  Run the bundled client smoke script and reproducible ablation proof:
+  Run the deterministic regression suite and zero-dep benchmarks:
   ```bash
-  python examples/pre_trade_check_client.py
   python examples/ablation_stop_ceiling.py
+  python examples/benchmark_gate.py --inproc 300 --http 100 --concurrent 100 --workers 4
   ```
 
 ### Step 4 — Mandatory Verification Before Finishing
 Run all four verification checks and report exact results to the user:
 ```bash
-curl -fsS http://127.0.0.1:8899/health
-curl -fsS "http://127.0.0.1:8899/api/v1/preflight-canary?refresh=1"
+curl -fsS -H "Authorization: Bearer $ATLAS_API_TOKEN" http://127.0.0.1:8899/health
+curl -fsS -H "Authorization: Bearer $ATLAS_API_TOKEN" "http://127.0.0.1:8899/api/v1/preflight-canary?refresh=1"
 atlas-verify-audit data/pre_trade_audit.jsonl
-curl -fsS http://127.0.0.1:8899/metrics | head -n 20
+curl -fsS -H "Authorization: Bearer $ATLAS_API_TOKEN" http://127.0.0.1:8899/metrics | head -n 20
 ```
 Expected verification criteria:
-- `/health` returns `"ok": true` and `"config_healthy": true`
+- `/health` returns `"ok": true`, `"version": "1.6.0"`, `"deployment_role": "production_gate"`, and `"demo_synthetic_context": false`
 - `/api/v1/preflight-canary?refresh=1` returns `"status": "PASS"` (zero orders placed, zero audit-log mutation)
-- `atlas-verify-audit` confirms intact SHA-256 hash chain
+- `atlas-verify-audit` confirms intact genesis-to-tip SHA-256 chain (and HMAC if `ATLAS_AUDIT_HMAC_KEY` is configured)
 - `/metrics` exposes `atlas_entry_pause_active` and `atlas_preflight_canary_ok`
 
 ### Step 5 — Concise Handoff Summary to Show the User
 Tell the user:
-1. Local Risk Console URL: `http://127.0.0.1:8899/#console` (Settings & live Gate Tester: `http://127.0.0.1:8899/#settings`).
+1. Clean production gate URL: `http://127.0.0.1:8899` (Bearer auth active, zero synthetic demo data).
 2. Current mode is **`shadow`** (zero disruption to trades). After 7 days, run:
    `atlas-audit-report data/pre_trade_audit.jsonl --format html --out audit-report.html`
-3. Holiday / thin-market 1-click entry pause (blocks new entries only; exits and stops stay live):
+3. Holiday / thin-market 1-click entry pause (atomic local CLI; HTTP POST disabled by default on production server):
    `atlas-entry-pause on --hours 24 --reason "Holiday thin market"` / `atlas-entry-pause off`
-4. How to switch to production blocking: set `ATLAS_GATE_MODE=enforce` (or `mode="enforce"`).
-
----
-
-## Core Shipped Capabilities in v1.5.3 (V5.2)
-1. **8-Layer Fail-Closed Pre-Trade Firewall (`POST /api/v1/pre-trade-check`)**:
-   - Stop direction sanity, per-asset/per-symbol stop-width ceiling (6% equities / 8% crypto + scoped `params_by` overrides), single-trade max loss %, Fail-Closed block if any open position lacks verified exchange stop coverage, open slot / correlated sector / gross leverage caps, FOMC & ±24h US earnings blackouts, 24h-fresh news catalyst VETO, and Layer-8 atomic holiday `entry_pause`.
-2. **Read-Only `Pre-Flight Canary` Probe**: Zero-execution pre-session health probe checking config health, SHA-256 chain, `entry_pause` integrity, and 3-track synthetic dry runs (`crypto_4h`, `commodities_4h`, `equity_1h`).
-3. **Tamper-Evident SHA-256 Audit Chain & Observability**: Monotonic `seq` + `prev_sha256` / `entry_sha256` JSONL receipts, `atlas-verify-audit`, `atlas-audit-report` (`md|html|json`), Prometheus `/metrics`, and Grafana dashboard (`deploy/grafana-atlas-gate.json`).
-4. **V5.2 Multi-Asset TradingView Console**: 31-contract Derivatives Pulse Bar, `+ Watch` custom Binance USDT-M Futures watchlist, CSP-safe pure SVG top-trader gauge, Portfolio Governance Bar (`Canary PASS` / `Entry Paused`), 2×4 Risk Cluster Matrix, bilingual ZH/EN switcher, and native Android `v1.5.3` client.
+4. How to switch to production blocking: restart server with `ATLAS_GATE_MODE=enforce` (and optionally set `ATLAS_AUDIT_HMAC_KEY` for HMAC-authenticated audit logs).
 
 ## License & Open-Source Boundary
-- Everything in the repository (`atlas-risk-guard` SDK, all 8 pre-trade risk rules, Freqtrade/CCXT adapters, in-process `PreTradeRiskGate` library mode, audit & canary CLIs, Prometheus/Grafana templates, V5.2 Console UI, and native Android client) is **100% MIT-licensed (permissive, non-copyleft, not AGPL)** and fully functional locally (pass live `open_positions` in the `POST /api/v1/pre-trade-check` payload for Layer-4 stop coverage).
-- Optional pre-packaged self-hosted desktop/ops deployment details are maintained separately on the [project website](https://atlasrisk.top/).
+- Everything in the repository (`atlas-risk-guard` SDK `v1.6.0`, authenticated `atlas-gate-server`, all 8 pre-trade risk rules, cross-market adapters, audit & canary CLIs, Prometheus/Grafana templates, V5.2 Demo UI, and native Android client) is **100% MIT-licensed (permissive, non-copyleft, not AGPL)**.

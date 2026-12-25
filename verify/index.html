@@ -21,7 +21,7 @@
     <a class="logo" href="../" translate="no">
       <img src="../web/media/atlas-avatar-512.png" alt="Atlas" />
       <span>ATLAS <b data-i18n="brand_sub">验证账本</b></span>
-      <span class="ver-tag">v1.5 · PUBLIC AUDIT</span>
+      <span class="ver-tag">v1.6 · PUBLIC AUDIT</span>
     </a>
     <nav class="links">
       <a href="../" data-i18n="nav_home">返回官网</a>
@@ -61,7 +61,7 @@
         </div>
         <div class="hsb-row">
           <span data-i18n="hsb_prov_k">SDK 供应链来源证明</span>
-          <b class="gold" id="meta-prov">PyPI 1.5.1 · PEP 740 OIDC</b>
+          <b class="gold" id="meta-prov">PyPI 1.6.0 · PEP 740 OIDC</b>
         </div>
       </div>
     </div>
@@ -179,9 +179,9 @@
       </div>
       <pre class="vcb-pre" id="verify-cli-pre">pip install atlas-risk-guard
 git clone https://github.com/cezzv0816-max/atlas-risk-cockpit.git &amp;&amp; cd atlas-risk-cockpit
-python examples/ablation_stop_ceiling.py --json   # Verify Result SHA-256 = a61cde908e87...
-python -m unittest discover -s tests -v           # Verify 11/11 Fail-Closed tests PASS
-atlas-preflight-canary --data-dir data            # Read-only 3-track pre-session check</pre>
+python examples/ablation_stop_ceiling.py --json   # Verify Result SHA-256 = 5a2601586f41...
+python -m unittest discover -s tests -v           # Verify 30/30 adversarial Fail-Closed tests PASS
+atlas-preflight-canary --standalone-rules-only --data-dir data</pre>
     </div>
   </section>
 
@@ -207,21 +207,21 @@ atlas-preflight-canary --data-dir data            # Read-only 3-track pre-sessio
         <div class="ac-grid">
           <div class="ac-cell">
             <span data-i18n="ab_1">拦截高危单</span>
-            <b class="gold" id="ab-blocked">16 / 60</b>
+            <b class="gold" id="ab-blocked">20 / 60</b>
           </div>
           <div class="ac-cell">
             <span data-i18n="ab_2">单笔最差收益率</span>
-            <b class="teal" id="ab-single">-2.59% → -1.12%</b>
-            <small>-56.8% tail cut</small>
+            <b class="teal" id="ab-single">-2.59% → -0.98%</b>
+            <small id="ab-single-sub">-62.2% tail cut</small>
           </div>
           <div class="ac-cell">
             <span data-i18n="ab_3">峰值最大回撤</span>
-            <b class="teal" id="ab-dd">-13.39% → -3.80%</b>
-            <small>-71.6% drawdown cut</small>
+            <b class="teal" id="ab-dd">-13.39% → -3.82%</b>
+            <small id="ab-dd-sub">-71.5% drawdown cut</small>
           </div>
           <div class="ac-cell">
             <span data-i18n="ab_4">开源测试覆盖</span>
-            <b class="ice" id="ab-ci">11 / 11 PASS</b>
+            <b class="ice" id="ab-ci">30 / 30 PASS</b>
             <small>GitHub Actions CI</small>
           </div>
         </div>

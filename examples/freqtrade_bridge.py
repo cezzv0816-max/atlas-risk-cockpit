@@ -6,8 +6,10 @@ Connects to a local Freqtrade API (read-only endpoints /status and /balance)
 and emits an Atlas Risk Cockpit status snapshot compatible with adapter/SCHEMA.md.
 
 Usage:
-    FREQTRADE_URL=http://127.0.0.1:8080 FREQTRADE_USER=ft FREQTRADE_PASS=secret \
+    FREQTRADE_URL=http://127.0.0.1:8899 FREQTRADE_USER=ft FREQTRADE_PASS=secret \
       python examples/freqtrade_bridge.py
+    # Then point the clean production gate at the snapshot:
+    atlas-gate-server --context-file atlas_live_snapshot.json
 """
 from datetime import datetime, timezone
 import base64

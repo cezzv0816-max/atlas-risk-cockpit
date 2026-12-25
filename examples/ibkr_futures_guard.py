@@ -56,17 +56,26 @@ def guarded_ibkr_bracket(
 
 def main() -> None:
     now = datetime.now(timezone.utc)
-    # Inject a simulated upcoming NVDA earnings release 12 hours from now
+    # Inject a simulated live broker + calendar snapshot (NVDA earnings release 12h away)
     context_provider = lambda: (
-        {"operator_summary": {"position_exposure": {"rows": []}}},
         {
+            "captured_at": now.isoformat(),
+            "operator_summary": {
+                "position_exposure": {"rows": []},
+                "account_balance": {"equity": 50_000.0},
+            },
+            "catalyst_veto": {"active": {}},
+        },
+        {
+            "checked_at": now.isoformat(),
+            "events": [],
             "calendar": [
                 {
                     "symbol": "NVDA",
                     "event_type": "earnings_release_schedule",
                     "scheduled_at": (now + timedelta(hours=12)).isoformat(),
                 }
-            ]
+            ],
         },
     )
 
@@ -77,9 +86,11 @@ def main() -> None:
                 mode="enforce",
                 max_stop_distance_equity_pct=6.0,
                 symbol_max_stop_pct={"MNQ": 2.0, "MES": 1.8},
+                custom_sectors={"MNQ": "us_index_futures", "MES": "us_index_futures"},
                 max_loss_per_trade_pct=1.0,
                 earnings_guard_enabled=True,
                 fomc_blackout_enabled=True,
+                news_veto_enabled=True,
             ),
             context_provider=context_provider,
         )

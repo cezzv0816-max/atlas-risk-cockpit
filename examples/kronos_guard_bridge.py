@@ -4,9 +4,9 @@ Why pair a probabilistic K-line model (such as Tsinghua's shiyu-coder/Kronos) or
 trading agent with Atlas Risk Guard?
   - Probabilistic models generate forecasts (raw signals), NOT hard execution safety.
   - Never guard a probabilistic model with another probabilistic model.
-  - Atlas adds a <1ms, zero-dependency, deterministic Fail-Closed mechanical brake in front
+  - Atlas adds a sub-millisecond rule-eval, zero-dependency, deterministic Fail-Closed mechanical brake in front
     of order submission — blocking wide-stop hallucinations, oversized notional, unprotected
-    existing positions, and counter-news entries, with SHA-256 hash-chained receipts.
+    existing positions, and counter-news entries, with fsynced SHA-256 hash-chained receipts.
 
 Run this standalone demo (zero torch / zero external pip deps required):
     python examples/kronos_guard_bridge.py
@@ -73,7 +73,7 @@ def main() -> None:
     with tempfile.TemporaryDirectory() as td:
         gate = PreTradeRiskGate(
             data_dir=td,
-            config=GateConfig(
+            config=GateConfig.standalone_rules_only(
                 mode="enforce",
                 max_stop_distance_crypto_pct=8.0,
                 max_stop_distance_equity_pct=6.0,
@@ -109,9 +109,18 @@ def main() -> None:
         print("[2] Kronos disciplined structure forecast:")
         print(f"    decision={v2['decision']} allow={v2['allow']} blocked_by={v2['blocked_by']} latency={v2['latency_ms']}ms")
 
-        # Case 3: Shadow mode dry-run (logs would-be block without halting execution)
-        v3 = gate.evaluate({**wild_order, "mode": "shadow"})
-        print("[3] Same wide-stop order in SHADOW onboarding mode:")
+        # Case 3: Server-configured SHADOW onboarding gate (callers cannot downgrade enforce->shadow!)
+        shadow_gate = PreTradeRiskGate(
+            data_dir=td,
+            config=GateConfig.standalone_rules_only(
+                mode="shadow",
+                max_stop_distance_crypto_pct=8.0,
+                max_stop_distance_equity_pct=6.0,
+                max_loss_per_trade_pct=1.0,
+            ),
+        )
+        v3 = shadow_gate.evaluate(wild_order)
+        print("[3] Same wide-stop order in server-configured SHADOW onboarding mode:")
         print(f"    decision={v3['decision']} allow={v3['allow']} would_block={v3['would_block']} shadow_blocked_by={v3['shadow_blocked_by']}")
 
         chain = verify_audit_chain(pathlib.Path(td) / "pre_trade_audit.jsonl")

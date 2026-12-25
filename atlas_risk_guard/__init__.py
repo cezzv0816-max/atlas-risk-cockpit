@@ -2,6 +2,7 @@
 
 Zero third-party runtime dependencies (Python 3.10+ stdlib only).
 """
+from ._version import __version__
 from .audit_report import build_audit_report, render_html_report, render_markdown_report
 from .client import AtlasGuardClient, RiskGateDenied
 from .entry_pause import (
@@ -22,8 +23,8 @@ from .gate import (
 )
 from .mixin import AtlasGuardMixin, atlas_guard
 from .preflight_canary import CANARY_SCHEMA, run_preflight_canary
+from .server import create_production_server, make_json_file_context_provider
 
-__version__ = "1.5.3"
 __all__ = [
     "__version__",
     "RULE_VERSION",
@@ -47,4 +48,6 @@ __all__ = [
     "read_entry_pause",
     "write_entry_pause",
     "run_preflight_canary",
+    "create_production_server",
+    "make_json_file_context_provider",
 ]

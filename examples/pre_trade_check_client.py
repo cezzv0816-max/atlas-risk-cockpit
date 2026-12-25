@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Minimal v1.5 client example: probe /health and query Atlas Pre-Trade Risk Gate.
+"""Minimal v1.6 client example: probe /health and query Atlas Pre-Trade Risk Gate.
 
 Zero third-party dependencies (Python 3.10+ stdlib only).
 Demonstrates:

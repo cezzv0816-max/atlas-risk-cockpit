@@ -28,7 +28,7 @@
       k6_k: '冻结期峰值最大回撤', k6_sub: '单笔目标风险帽 <= 1.0% (1R)',
       hash_title: '不可篡改预注册哈希清单（任何人 3 秒本地复验）',
       hash_sub: '以下 SHA-256 指纹直接对应 GitHub 公开仓库当前 MIT 源码文件，确保规则未在事后偷改。',
-      hh_rule_lbl: '预注册 v1.5 冻结规则集总哈希（Canonical SHA-256）',
+      hh_rule_lbl: '预注册 v1.6 冻结规则集总哈希（Canonical SHA-256）',
       hh_abl_lbl: '60 笔确定性止损消融基准输出哈希（CI 锁死校验）',
       copy_btn: '复制哈希', copy_cmd: '复制命令', copied: '已复制 ✓',
       mt_col1: '公开源码文件（MIT）', mt_col2: 'LF 规范化 SHA-256 指纹', mt_col3: '风控职责说明',
@@ -68,7 +68,7 @@
       k6_k: 'Freeze Peak Max Drawdown', k6_sub: 'Single-trade risk budget <= 1.0% (1R)',
       hash_title: 'Pre-Registered Cryptographic Hashes (Verify Locally in 3s)',
       hash_sub: 'Every SHA-256 digest below maps directly to the shipped MIT source files on GitHub so rules cannot be altered retroactively.',
-      hh_rule_lbl: 'Pre-Registered v1.5 Frozen Ruleset Hash (Canonical SHA-256)',
+      hh_rule_lbl: 'Pre-Registered v1.6 Frozen Ruleset Hash (Canonical SHA-256)',
       hh_abl_lbl: 'Deterministic 60-Trade Ablation Result Hash (CI-Asserted)',
       copy_btn: 'Copy Hash', copy_cmd: 'Copy Commands', copied: 'Copied ✓',
       mt_col1: 'Public MIT Source File', mt_col2: 'LF-Normalized SHA-256 Digest', mt_col3: 'Risk-Enforcement Role',
@@ -114,7 +114,7 @@
     var dtEl = document.getElementById('meta-dates');
     if (dtEl) dtEl.textContent = (tr.start_date_utc || '') + ' · Next ' + (tr.next_scheduled_update_utc || '');
     var provEl = document.getElementById('meta-prov');
-    if (provEl) provEl.textContent = 'PyPI ' + (tr.sdk_version || '1.5.1') + ' · PEP 740 OIDC';
+    if (provEl) provEl.textContent = 'PyPI ' + (tr.sdk_version || '1.6.0') + ' · PEP 740 OIDC';
 
     var cDone = Number(tr.closed_trades_completed || 0);
     var cTgt = Math.max(1, Number(tr.closed_trades_target || 50));
@@ -193,11 +193,13 @@
 
     // Ablation summary
     var abB = document.getElementById('ab-blocked');
-    if (abB) abB.textContent = (abl.gate_on_blocked || 16) + ' / ' + (abl.sample_size || 60);
+    if (abB) abB.textContent = (abl.gate_on_blocked || 20) + ' / ' + (abl.sample_size || 60);
     var abS = document.getElementById('ab-single');
-    if (abS) abS.textContent = Number(abl.worst_single_off_pct || -2.59).toFixed(2) + '% → ' + Number(abl.worst_single_on_pct || -1.12).toFixed(2) + '%';
+    if (abS) abS.textContent = Number(abl.worst_single_off_pct || -2.59).toFixed(2) + '% → ' + Number(abl.worst_single_on_pct || -0.98).toFixed(2) + '%';
     var abD = document.getElementById('ab-dd');
-    if (abD) abD.textContent = Number(abl.max_dd_off_pct || -13.39).toFixed(2) + '% → ' + Number(abl.max_dd_on_pct || -3.80).toFixed(2) + '%';
+    if (abD) abD.textContent = Number(abl.max_dd_off_pct || -13.39).toFixed(2) + '% → ' + Number(abl.max_dd_on_pct || -3.82).toFixed(2) + '%';
+    var abCi = document.getElementById('ab-ci');
+    if (abCi && ops.ci_tests_status) abCi.textContent = ops.ci_tests_status;
 
     // Forward trades table
     var ttb = document.getElementById('trades-tbody');

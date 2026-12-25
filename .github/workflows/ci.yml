@@ -54,7 +54,7 @@ jobs:
       - name: Run deterministic ablation study, cross-market bridges & latency benchmark
         run: |
           python examples/ablation_stop_ceiling.py
-          python -c "import json, subprocess; d=json.loads(subprocess.check_output(['python','examples/ablation_stop_ceiling.py','--json'], text=True)); assert d['result_sha256']=='a61cde908e87b4e978053bb05d0f36ae675df57332e45c8e36ad32671e4b356b'; print('ABLATION_HASH_OK')"
+          python -c "import json, subprocess; d=json.loads(subprocess.check_output(['python','examples/ablation_stop_ceiling.py','--json'], text=True)); assert d['result_sha256']=='5a2601586f419f07123f90c5869a73825cdb6623788dd1330c4e67bebe6ecec0'; print('ABLATION_HASH_OK')"
           python examples/kronos_guard_bridge.py
           python examples/hyperliquid_guard_bridge.py
           python examples/mt5_forex_prop_guard.py
@@ -93,11 +93,57 @@ jobs:
             fi
           done
 
-      - name: Live HTTP smoke test (/health, /metrics, /pre-trade-check, /entry-pause, /preflight-canary, /verify, /report)
+      - name: Live HTTP smoke test (Production Gate + Demo Server + CLI tools)
         shell: python
         run: |
-          import json, os, subprocess, time, urllib.request
+          import json, os, subprocess, time, urllib.error, urllib.request
 
+          # 1) Production server smoke test (zero fake data, Bearer auth, read-only entry-pause, CSRF 415)
+          prod_env = dict(
+              os.environ,
+              ATLAS_DATA_DIR="/tmp/atlas-ci-prod",
+              ATLAS_PORT="8897",
+              ATLAS_API_TOKEN="ci-test-token",
+              ATLAS_STANDALONE_RULES_ONLY="1",
+          )
+          prod = subprocess.Popen(["python", "-m", "atlas_risk_guard.server"], env=prod_env)
+          try:
+              time.sleep(2)
+              pbase = "http://127.0.0.1:8897"
+              with urllib.request.urlopen(pbase + "/health", timeout=5) as r:
+                  ph = json.loads(r.read().decode("utf-8"))
+              assert ph["ok"] is True and ph["version"] == "1.6.0" and ph["demo_synthetic_context"] is False, ph
+
+              # Verify Bearer token enforced on /api/*
+              try:
+                  urllib.request.urlopen(pbase + "/metrics", timeout=5)
+                  raise AssertionError("Expected 401 on unauthenticated /metrics")
+              except urllib.error.HTTPError as exc:
+                  assert exc.code == 401, exc.code
+
+              # Verify authenticated pre-trade-check passes cleanly with standalone_rules_only
+              req = urllib.request.Request(
+                  pbase + "/api/v1/pre-trade-check",
+                  data=json.dumps({
+                      "symbol": "BTC/USDT:USDT", "side": "LONG",
+                      "entry_price": 94200, "stop_price": 90500,
+                      "notional_usdt": 200, "equity_usdt": 1000, "open_positions": [],
+                  }).encode("utf-8"),
+                  headers={"Content-Type": "application/json", "Authorization": "Bearer ci-test-token"},
+                  method="POST",
+              )
+              with urllib.request.urlopen(req, timeout=5) as r:
+                  pv = json.loads(r.read().decode("utf-8"))
+              assert pv["allow"] is True and pv["rule_version"] == "atlas-pretrade-v1.6", pv
+              print("PROD_SERVER_SMOKE_OK")
+          finally:
+              prod.terminate()
+              try:
+                  prod.wait(timeout=5)
+              except subprocess.TimeoutExpired:
+                  prod.kill()
+
+          # 2) Interactive Demo UI server smoke test
           env = dict(os.environ, ATLAS_DATA_DIR="/tmp/atlas-ci-data")
           srv = subprocess.Popen(["python", "adapter/demo_server.py"], env=env)
           try:
@@ -119,7 +165,7 @@ jobs:
                       return json.loads(r.read().decode("utf-8"))
 
               h = get_json("/health")
-              assert h["ok"] is True and h["version"] == "1.5.1", h
+              assert h["ok"] is True and h["version"] == "1.6.0" and h["demo_synthetic_context"] is True, h
               print("HEALTH_OK")
 
               st = get_json("/api/status")

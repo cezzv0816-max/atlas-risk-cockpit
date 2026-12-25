@@ -1,7 +1,13 @@
-"""Atlas Terminal — Standalone Demo & Adapter v1 Reference Server (Zero Live Dependencies).
+"""Atlas Terminal — Interactive Web UI Demo Server (SYNTHETIC DEMO DATA ONLY).
 
-Run locally:
-    python E:\\AtlasProduct\\adapter\\demo_server.py
+WARNING: This server feeds 100% synthetic demo positions (XAU/MRVL/AMZN), synthetic
+equity ($10,120), and synthetic news/VETO data for the interactive browser UI preview.
+NEVER attach live trading bots to `adapter/demo_server.py`.
+For real trading / self-hosted production enforcement, run:
+    atlas-gate-server   (or: python -m atlas_risk_guard.server)
+
+Run local interactive UI preview:
+    python adapter/demo_server.py
 Open:
     http://127.0.0.1:8899/          (Galaxy Portal)
     http://127.0.0.1:8899/#console  (Main Terminal Console)
@@ -26,6 +32,7 @@ if str(ROOT) not in sys.path:
 from atlas_risk_guard import (
     GateConfig,
     PreTradeRiskGate,
+    __version__,
     build_audit_report,
     read_entry_pause,
     render_html_report,
@@ -33,6 +40,13 @@ from atlas_risk_guard import (
     run_preflight_canary,
     verify_audit_chain,
     write_entry_pause,
+)
+from atlas_risk_guard.server import (
+    check_bearer_token,
+    check_origin_header,
+    is_json_content_type,
+    is_loopback_host,
+    parse_host_header,
 )
 
 WEB_DIR = ROOT / 'web'
@@ -445,7 +459,7 @@ def _build_status(pair_filter: str | None = None, custom_watchlist: list[dict] |
         captured_at=now_iso,
         mode='DEMO',
         display_only=True,
-        release={'release': 'atlas-risk-cockpit-v1.5', 'release_tag': 'v1.5.1'},
+        release={'release': f'atlas-risk-cockpit-v{__version__}', 'release_tag': f'v{__version__}'},
         service={'ActiveState': 'active', 'SubState': 'running', 'MainPID': 'DEMO', 'NRestarts': 0},
         collection_timing={
             'total_ms': 420.0,
@@ -476,9 +490,9 @@ def _build_status(pair_filter: str | None = None, custom_watchlist: list[dict] |
             'position_exposure': {
                 'status': 'COMPLETE', 'position_count': 3, 'flat': False,
                 'rows': [
-                    {'pair': 'XAU/USDT:USDT', 'symbol': 'XAUUSDT', 'direction': 'LONG', 'signed_quantity': '0.05', 'mark_price': '2745.0', 'exchange_stop_price': '2665.0'},
-                    {'pair': 'MRVL/USDT:USDT', 'symbol': 'MRVLUSDT', 'direction': 'LONG', 'signed_quantity': '1.0', 'mark_price': '112.4', 'exchange_stop_price': '106.8'},
-                    {'pair': 'AMZN/USDT:USDT', 'symbol': 'AMZNUSDT', 'direction': 'SHORT', 'signed_quantity': '-0.5', 'mark_price': '224.8', 'exchange_stop_price': '232.0'},
+                    {'pair': 'XAU/USDT:USDT', 'symbol': 'XAUUSDT', 'direction': 'LONG', 'signed_quantity': '0.05', 'mark_price': '2745.0', 'net_notional': '137.25', 'exchange_stop_price': '2665.0'},
+                    {'pair': 'MRVL/USDT:USDT', 'symbol': 'MRVLUSDT', 'direction': 'LONG', 'signed_quantity': '1.0', 'mark_price': '112.4', 'net_notional': '112.40', 'exchange_stop_price': '106.8'},
+                    {'pair': 'AMZN/USDT:USDT', 'symbol': 'AMZNUSDT', 'direction': 'SHORT', 'signed_quantity': '-0.5', 'mark_price': '224.8', 'net_notional': '112.40', 'exchange_stop_price': '232.0'},
                 ],
             },
             'account_balance': {'assets': [{'asset': 'USDT', 'walletBalance': '10000.00', 'availableBalance': '8450.00', 'marginBalance': '10120.00'}]},
@@ -628,8 +642,41 @@ WALLPAPER_EXTS = {
 MAX_WALLPAPER_BYTES = 64 * 1024 * 1024
 
 
+def _verify_media_magic(ext: str, blob: bytes) -> bool:
+    """Validate uploaded wallpaper file magic bytes (defense against spoofed extensions)."""
+    if not blob or len(blob) < 12:
+        return False
+    if ext == '.png':
+        return blob.startswith(b'\x89PNG\r\n\x1a\n')
+    if ext in ('.jpg', '.jpeg'):
+        return blob.startswith(b'\xff\xd8\xff')
+    if ext == '.webp':
+        return blob[:4] == b'RIFF' and blob[8:12] == b'WEBP'
+    if ext == '.mp4':
+        return blob[4:8] == b'ftyp'
+    if ext == '.webm':
+        return blob.startswith(b'\x1a\x45\xdf\xa3')
+    return False
+
+
 class DemoHandler(BaseHTTPRequestHandler):
     gate: PreTradeRiskGate = None  # attached by create_server()
+    api_token: str | None = None
+    bound_loopback: bool = True
+
+    def _enforce_security_boundary(self, *, require_auth: bool) -> bool:
+        if self.bound_loopback:
+            req_host = parse_host_header(self.headers.get('Host'))
+            if req_host and not is_loopback_host(req_host):
+                self._send_json({'ok': False, 'error': 'INVALID_HOST_HEADER'}, code=403)
+                return False
+        if not check_origin_header(self.headers.get('Origin'), allow_loopback_origin=True):
+            self._send_json({'ok': False, 'error': 'CROSS_ORIGIN_FORBIDDEN'}, code=403)
+            return False
+        if require_auth and not check_bearer_token(self.headers.get('Authorization'), self.api_token):
+            self._send_json({'ok': False, 'error': 'UNAUTHORIZED_BEARER_TOKEN_REQUIRED'}, code=401)
+            return False
+        return True
 
     def _wp_dir(self) -> pathlib.Path:
         return self.gate.data_dir / 'wallpapers'
@@ -724,6 +771,8 @@ class DemoHandler(BaseHTTPRequestHandler):
         self.wfile.write(body)
 
     def do_POST(self):
+        if not self._enforce_security_boundary(require_auth=True):
+            return
         sp = urlsplit(self.path)
         qs = parse_qs(sp.query)
         if sp.path == '/api/settings/wallpaper/upload':
@@ -742,6 +791,8 @@ class DemoHandler(BaseHTTPRequestHandler):
             if length <= 0 or length > MAX_WALLPAPER_BYTES:
                 return self._send_json({'ok': False, 'error': 'FILE_SIZE_INVALID'}, code=400)
             blob = self.rfile.read(length)
+            if not _verify_media_magic(raw_ext, blob):
+                return self._send_json({'ok': False, 'error': 'INVALID_FILE_MAGIC_BYTES'}, code=400)
             wp_dir = self._wp_dir()
             wp_dir.mkdir(parents=True, exist_ok=True)
             for old in wp_dir.glob(f'custom_{tgt}.*'):
@@ -773,6 +824,8 @@ class DemoHandler(BaseHTTPRequestHandler):
             rep = run_preflight_canary(self.gate, output_path=self.gate.canary_path)
             self.gate.set_canary_status(rep)
             return self._send_json(rep, code=200 if rep.get('status') == 'PASS' else 503)
+        if not is_json_content_type(self.headers.get('Content-Type')):
+            return self._send_json({'ok': False, 'error': 'UNSUPPORTED_MEDIA_TYPE_JSON_REQUIRED'}, code=415)
         if length <= 0 or length > 65536:
             return self._send_json({'ok': False, 'error': 'PAYLOAD_SIZE_OUT_OF_RANGE'}, code=400)
         try:
@@ -846,17 +899,26 @@ class DemoHandler(BaseHTTPRequestHandler):
             return self._send_json(rep, code=200 if rep.get('status') == 'PASS' else 503)
         verdict = self.gate.evaluate(payload)
         http_code = 503 if verdict.get('outcome_type') == 'SYSTEM_ERROR' else 200
-        return self._send_json(verdict, code=http_code)
+        resp_body = dict(verdict)
+        resp_body['demo_synthetic_context'] = True
+        return self._send_json(resp_body, code=http_code)
 
     def do_GET(self):
         sp = urlsplit(self.path)
         path = sp.path
         qs = parse_qs(sp.query)
         if path in ('/health', '/status', '/api/health'):
+            if not self._enforce_security_boundary(require_auth=False):
+                return
             snap = self.gate.health_snapshot()
             snap['mode_env'] = 'DEMO'
             snap['display_only'] = True
+            snap['deployment_role'] = 'interactive_ui_demo'
+            snap['demo_synthetic_context'] = True
             return self._send_json(snap, code=200 if snap.get('ok') else 503)
+        if path == '/metrics' or path.startswith('/api/'):
+            if not self._enforce_security_boundary(require_auth=True):
+                return
         if path == '/metrics':
             return self._send_text(
                 self.gate.prometheus_metrics(),
@@ -954,15 +1016,24 @@ def create_server(
     data_dir: pathlib.Path | str | None = None,
     config: GateConfig | None = None,
     config_path: pathlib.Path | str | None = None,
+    api_token: str | None = None,
 ) -> ThreadingHTTPServer:
     eff_host = host if host is not None else os.environ.get('ATLAS_HOST', '127.0.0.1')
     eff_port = port if port is not None else int(os.environ.get('ATLAS_PORT', '8899'))
     eff_data = pathlib.Path(data_dir or os.environ.get('ATLAS_DATA_DIR') or (ROOT / 'data'))
     eff_cfg_path = config_path or os.environ.get('ATLAS_CONFIG_PATH') or None
+    tok_raw = api_token if api_token is not None else os.environ.get('ATLAS_API_TOKEN')
+    eff_token = tok_raw.strip() if isinstance(tok_raw, str) and tok_raw.strip() else None
     eff_cfg = config
     if eff_cfg is None and eff_cfg_path is None:
         env_mode = os.environ.get('ATLAS_GATE_MODE', 'enforce').strip().lower()
-        eff_cfg = GateConfig(mode=env_mode if env_mode in ('enforce', 'shadow') else 'enforce')
+        # Demo UI tester explicitly allows shadow/enforce switching & custom equity tests.
+        # Production `atlas-gate-server` keeps allow_request_mode_override=False & trust_request_equity=False.
+        eff_cfg = GateConfig(
+            mode=env_mode if env_mode in ('enforce', 'shadow') else 'enforce',
+            allow_request_mode_override=True,
+            trust_request_equity=True,
+        )
 
     ctx_lock = threading.Lock()
     ctx_cache: dict[str, object] = {'ts': 0.0, 'val': None}
@@ -993,6 +1064,8 @@ def create_server(
         pass
 
     _BoundHandler.gate = gate
+    _BoundHandler.api_token = eff_token
+    _BoundHandler.bound_loopback = is_loopback_host(eff_host)
     srv = ThreadingHTTPServer((eff_host, eff_port), _BoundHandler)
     srv.gate = gate  # type: ignore[attr-defined]
     return srv
@@ -1002,5 +1075,9 @@ if __name__ == '__main__':
     srv = create_server()
     addr, bound_port = srv.server_address[:2]
     mode = srv.gate.active_config().mode
-    print(f'Atlas Risk Cockpit v1.5 running at http://{addr}:{bound_port}/ (gate_mode={mode}, #console for main view)')
+    print(
+        f'Atlas Risk Cockpit v{__version__} INTERACTIVE DEMO UI (synthetic account data ONLY) '
+        f'at http://{addr}:{bound_port}/ (gate_mode={mode}, #console for main view)\n'
+        f'WARNING: Do NOT point live trading bots at demo_server.py; use `atlas-gate-server` instead.'
+    )
     srv.serve_forever()

@@ -45,10 +45,12 @@ def build_audit_report(
     *,
     account_id: str | None = None,
     strategy_id: str | None = None,
+    allow_truncated_head: bool = False,
+    hmac_key: str | bytes | None = None,
 ) -> dict[str, Any]:
     """Build a structured, deterministic risk-audit report from pre_trade_audit.jsonl."""
     p = pathlib.Path(audit_path)
-    chain = verify_audit_chain(p)
+    chain = verify_audit_chain(p, allow_truncated_head=allow_truncated_head, hmac_key=hmac_key)
 
     acct_filter = sanitize_tenant_id(account_id, "") if account_id else ""
     strat_filter = sanitize_tenant_id(strategy_id, "") if strategy_id else ""
@@ -225,7 +227,8 @@ def render_markdown_report(report: dict[str, Any]) -> str:
     ch = report["chain"]
     sm = report["summary"]
     win = report["window"]
-    chain_badge = f"VERIFIED ({ch['checked']} entries, seq {ch['first_seq']}..{ch['last_seq']})" if ch["ok"] else f"FAILED ({ch['error']})"
+    trust = ch.get("trust_model", "LOCAL_HASH_CHAIN_ONLY")
+    chain_badge = f"VERIFIED ({ch['checked']} entries, seq {ch['first_seq']}..{ch['last_seq']}, {trust})" if ch["ok"] else f"FAILED ({ch['error']})"
 
     lines = [
         "# Atlas Risk Guard — Pre-Trade & Shadow Risk Audit Report",
@@ -405,9 +408,17 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--out", default="", help="Optional output file path (prints to stdout if omitted)")
     parser.add_argument("--account-id", default=None, help="Filter report by account_id")
     parser.add_argument("--strategy-id", default=None, help="Filter report by strategy_id")
+    parser.add_argument("--allow-truncated-head", action="store_true", help="Allow rotated log starting at seq > 1")
+    parser.add_argument("--hmac-key", default=None, help="Optional HMAC-SHA256 secret (falls back to ATLAS_AUDIT_HMAC_KEY)")
     args = parser.parse_args(argv)
 
-    report = build_audit_report(args.path, account_id=args.account_id, strategy_id=args.strategy_id)
+    report = build_audit_report(
+        args.path,
+        account_id=args.account_id,
+        strategy_id=args.strategy_id,
+        allow_truncated_head=args.allow_truncated_head,
+        hmac_key=args.hmac_key,
+    )
     if args.format == "json":
         rendered = json.dumps(report, ensure_ascii=False, indent=2)
     elif args.format == "html":

@@ -2,6 +2,33 @@
 
 All notable changes to **Atlas Risk Cockpit** are documented here.
 
+## [1.6.0] - 2026-12-25
+
+### Security Hardening & Truth-Alignment (Adversarial Source Audit Remediation)
+Following an adversarial line-by-line code review of `v1.5.3` (`HEAD 5a5b935`), `v1.6.0` closes every identified Fail-Open edge case, separates production serving from the interactive UI demo, hardens the local HTTP security boundary, upgrades the audit log for multi-process durability, and aligns all documentation claims 1:1 with verified code:
+
+- **Eliminated All Fail-Open Silent Passes (`atlas_risk_guard/gate.py`, `RULE_VERSION = "atlas-pretrade-v1.6"`)**:
+  - Missing or `<= 0` `notional_usdt` / `equity_usdt` now **DENY** (`RISK_INPUT_MISSING_FAIL_CLOSED`, `LEVERAGE_INPUT_MISSING_FAIL_CLOSED`) instead of `SKIPPED_NO_NOTIONAL` (including Freqtrade `AtlasGuardMixin` when `wallets` is unavailable).
+  - Enabled Macro/Earnings/News guards (`fomc_blackout_enabled`, `earnings_guard_enabled`, `news_veto_enabled`) now **DENY** (`*_CONTEXT_UNAVAILABLE_FAIL_CLOSED`, `*_CONTEXT_STALE_FAIL_CLOSED`) when `context_provider` is missing or older than `context_max_age_seconds` (`600s`); added explicit `GateConfig.standalone_rules_only()` profile that transparently records `DISABLED_BY_CONFIG`.
+  - Removed the hidden `5%` risk-cap tolerance (`* 1.05`): `max_loss_per_trade_pct` is now enforced strictly (`1.00%` means `1.00%`).
+  - Implemented real exchange **`min_notional` and `step_size` round-up recomputation** (`symbol_exchange_filters` in `GateConfig` + per-request fields) for both single-trade loss % and gross leverage.
+  - Changed `allow_request_mode_override`, `trust_request_positions`, and `trust_request_equity` defaults to **`False`** so callers cannot downgrade `enforce` → `shadow`, spoof empty `open_positions`, or inflate `equity_usdt` when a server `context_provider` is attached; standalone mode without `context_provider` requires explicit `open_positions` or fails closed.
+  - Fixed add-on bypass (`allow_addon_bypass_caps=False`), capped `sector == "other"` (`max_other_sector_positions=2`), added configurable `custom_sectors`, and computed existing position notionals from `net_notional` / `notional_usdt` / `abs(qty) * mark_price` (failing closed if uncomputable).
+  - Synchronized package & `/health` version via single-source `atlas_risk_guard/_version.py` (`1.6.0`) and switched `evaluate()` timing to high-resolution `time.perf_counter()`.
+- **Clean Authenticated Production Gateway (`atlas_risk_guard/server.py`, CLI `atlas-gate-server`)**:
+  - Separated production serving from `adapter/demo_server.py`: **zero synthetic positions, zero fake equity, zero fake AAPL VETO**. Supports `--context-file` (live broker snapshot) or `--standalone-rules-only`.
+  - Enforces loopback-only default bind (refuses non-loopback unless BOTH `ATLAS_ALLOW_NON_LOOPBACK=1` and `ATLAS_API_TOKEN` are set), Bearer token auth, `Host` allowlisting, cross-origin `Origin` rejection (`403`), strict `Content-Type: application/json` CSRF guard (`415`), and **read-only `/api/v1/entry-pause`** (`POST` returns `403` unless `ATLAS_ALLOW_HTTP_ENTRY_PAUSE=1` + `ATLAS_API_TOKEN`).
+  - Updated `Dockerfile` and `docker-compose.yml` to run `atlas_risk_guard.server` by default (demo UI moved to opt-in `demo` profile).
+- **Hardened Interactive Demo Server (`adapter/demo_server.py`)**:
+  - Tagged all responses with `demo_synthetic_context: true` and `deployment_role: "interactive_ui_demo"`, added `net_notional` to synthetic positions, enforced `Content-Type: application/json` (`415`) & `Host`/`Origin` boundary (`403`), and added real file **magic-byte verification** (`PNG`/`JPEG`/`WEBP`/`MP4`/`WEBM`) on wallpaper uploads.
+- **Multi-Process Append-Only Audit Chain + Optional HMAC (`verify_audit_chain`)**:
+  - Replaced full-file read-rewrite & silent 5,000-line truncation with cross-process OS file locking (`msvcrt`/`fcntl`) + `O_APPEND` + `os.fsync()`, embedding `config_sha256` on every receipt.
+  - Rejects head truncation (`first_seq != 1`) by default (`allow_truncated_head=False`) and adds optional `ATLAS_AUDIT_HMAC_KEY` signing/verification (`--hmac-key`, reporting honest `trust_model`: `LOCAL_HASH_CHAIN_ONLY` vs `HMAC_SHA256_AUTHENTICATED`).
+- **Tests, Docs & Transparent Day-1 Ledger Re-Registration**:
+  - Expanded stdlib test suite from **11 → 30 adversarial tests** (including 4-process concurrent audit appends, CSRF/auth/Host/Origin checks, anti-spoofing, and exchange filter round-up).
+  - Replaced blanket `"<1ms"` claim with reproducible `examples/benchmark_gate.py` latency table (`0.15ms` pure rule eval; `1.45ms` in-process `fsync`; `2.70ms` loopback HTTP).
+  - Transparently re-registered Day-1 (`0 / 50` closed trades) `verify/ledger.json` ruleset SHA-256 (`74a0e1a4...1a2c`) and exact-1.00% ablation result SHA-256 (`5a2601586f41...`, worst single loss `-2.59% → -0.98%`).
+
 ## [1.5.3] - 2026-12-25
 
 ### Added & Improved

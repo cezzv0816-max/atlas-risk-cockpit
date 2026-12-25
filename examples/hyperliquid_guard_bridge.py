@@ -70,7 +70,7 @@ def main() -> None:
     with tempfile.TemporaryDirectory() as td:
         gate = PreTradeRiskGate(
             data_dir=td,
-            config=GateConfig(
+            config=GateConfig.standalone_rules_only(
                 mode="enforce",
                 max_stop_distance_crypto_pct=6.5,
                 max_loss_per_trade_pct=1.0,

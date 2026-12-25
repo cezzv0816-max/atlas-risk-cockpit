@@ -27,7 +27,7 @@
   "@context": "https://schema.org",
   "@type": "SoftwareApplication",
   "name": "Atlas Risk Cockpit",
-  "softwareVersion": "1.5.3",
+  "softwareVersion": "1.6.0",
   "applicationCategory": "FinanceApplication",
   "operatingSystem": "Windows, macOS, Linux, Web (Desktop & Mobile)",
   "url": "https://atlasrisk.top/",
@@ -53,7 +53,7 @@
     <a class="logo" href="./" translate="no">
       <img src="./web/media/atlas-avatar-512.png" alt="Atlas" />
       <span>ATLAS <b data-i18n="brand_sub">风控驾驶舱</b></span>
-      <span class="ver-tag">v1.5.3 · V5.2</span>
+      <span class="ver-tag">v1.6.0 · V5.2</span>
     </a>
     <nav class="links">
       <a href="#stage" data-i18n="nav_prev">实机终端</a>
@@ -75,7 +75,7 @@
   <section class="hero-section" id="stage">
     <div class="hero-top">
       <div class="hero-left">
-        <div class="hero-eyebrow"><i></i><span data-i18n="hero_pill">跨市场通用 · 不绑币安 · 给任意量化机器人与 AI 代理装上确定性刹车片 (v1.5.3 MIT)</span></div>
+        <div class="hero-eyebrow"><i></i><span data-i18n="hero_pill">跨市场通用 · 不绑币安 · 给任意量化机器人与 AI 代理装上确定性刹车片 (v1.6.0 MIT)</span></div>
         <h1 data-i18n-html="hero_h1">AI 能替你写策略，<br />但绝不能让概率模型替你踩刹车。</h1>
       </div>
       <div class="hero-right">
@@ -101,7 +101,7 @@
       </div>
       <div class="proof-cell">
         <span class="proof-k teal" data-i18n="p3_k">SHA-256 + /metrics</span>
-        <span class="proof-v" data-i18n="p3_v">每笔校验写入防篡改哈希链 JSONL 审计日志，内置原生 Prometheus 指标</span>
+        <span class="proof-v" data-i18n="p3_v">跨进程锁 fsync 追加 SHA-256 / 可选 HMAC 审计链，内置 Prometheus 指标</span>
       </div>
       <div class="proof-cell">
         <span class="proof-k" data-i18n="p4_k">31 合约 · 零托管</span>
@@ -126,7 +126,7 @@
     <a class="verify-banner" href="./verify/" id="verify-banner">
       <div class="vb-left">
         <span class="vb-pill" data-i18n="vb_pill">公开前向验证账本 · 90 天冻结期</span>
-        <span class="vb-desc" data-i18n="vb_desc">零初始资金披露 · 预注册规则 SHA-256 <code>11fc7d7b...87f3</code> · 盘前哨兵 100% PASS · 每 14 天公开纯收益率（%）与回放一致率</span>
+        <span class="vb-desc" data-i18n="vb_desc">零初始资金披露 · 预注册规则 SHA-256 <code>74a0e1a4...1a2c</code> · 30/30 对抗单测 PASS · 每 14 天公开纯收益率（%）与回放一致率</span>
       </div>
       <span class="vb-cta" data-i18n="vb_cta">核验规则哈希与双周账本 →</span>
     </a>
@@ -153,7 +153,7 @@
 
       <div class="stage-caption-bar">
         <span id="stage-caption"></span>
-        <code id="stage-counter">01 / 05 · v1.5.3 · V5.2</code>
+        <code id="stage-counter">01 / 05 · v1.6.0 · V5.2</code>
       </div>
     </div>
   </section>
@@ -242,7 +242,7 @@
         </div>
         <div class="ledger-mid">
           <h3 data-i18n="inc2_t">高波动标的止损宽达 8.22%，触发美股 6% 硬上限拒单</h3>
-          <p data-i18n="inc2_d">NBIS 触发 84.88 时结构止损位于 91.86（止损宽 8.22% 超出美股 6.0% 上限），门禁按 Fail-Closed 原则直接拒单并写入防篡改哈希链审计。</p>
+          <p data-i18n="inc2_d">NBIS 触发 84.88 时结构止损位于 91.86（止损宽 8.22% 超出美股 6.0% 上限），门禁按 Fail-Closed 原则直接拒单并写入 fsync 哈希链审计。</p>
         </div>
         <div class="ledger-right">
           atlas_risk_guard/gate.py
@@ -423,7 +423,7 @@
       <table class="compare-table">
         <thead>
           <tr>
-            <th data-i18n="cmp_col0">v1.5.3 · V5.2 真实代码交付模块</th>
+            <th data-i18n="cmp_col0">v1.6.0 · V5.2 真实代码交付模块</th>
             <th data-i18n="cmp_col1">开源版 ($0)</th>
             <th data-i18n="cmp_col2">Pro ($199)</th>
             <th class="col-hot" data-i18n="cmp_col3">Macro ($349)</th>
@@ -471,7 +471,7 @@
         <p data-i18n="fa3">开源版让你零门槛审查并跑通核心风控门禁与 V5.2 前端；Pro ($199) 提供开箱即用的币安只读实盘采集、硬件指纹加密保险箱、实时资金曲线与 Windows .exe 托盘包；Macro ($349) 进一步交付全自动 AI 新闻催化 VETO、15m 异动归因、FOMC/财报源与 Linux systemd 7×24 自愈看门狗及盘前哨兵定时套件，省去数周数据与运维搭建成本。</p>
       </article>
       <article class="faq-item">
-        <h3 data-i18n="fq4">防篡改 SHA-256 审计日志和 Prometheus /metrics 有什么用？</h3>
+        <h3 data-i18n="fq4">SHA-256 / HMAC 审计日志和 Prometheus /metrics 有什么用？</h3>
         <p data-i18n="fa4">每次门禁决策都会写入带单调序号与前序哈希的 JSONL 凭证，运行 verify_audit 可秒级验证日志是否被事后篡改；/metrics 原生暴露请求量、拒单原因分布与延迟直方图，可直接接入 Grafana 监控大盘。</p>
       </article>
       <article class="faq-item">
@@ -493,7 +493,7 @@
 <div class="ck-mask" id="ck-mask" role="dialog" aria-modal="true" aria-labelledby="ck-title">
   <div class="ck-modal">
     <div class="ck-head">
-      <h3 id="ck-title" data-i18n="ck_title">获取正版自托管授权（v1.5.3 · V5.2）</h3>
+      <h3 id="ck-title" data-i18n="ck_title">获取正版自托管授权（v1.6.0 · V5.2）</h3>
       <button type="button" class="ck-close" id="ck-close" aria-label="Close">×</button>
     </div>
     <div class="ck-summary">

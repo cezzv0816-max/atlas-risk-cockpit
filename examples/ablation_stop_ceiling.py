@@ -88,17 +88,15 @@ def simulate(trades: list[dict], *, use_gate: bool, starting_equity: float = 100
     with tempfile.TemporaryDirectory() as td:
         gate = PreTradeRiskGate(
             data_dir=td,
-            config=GateConfig(
+            config=GateConfig.standalone_rules_only(
                 mode="enforce",
                 max_stop_distance_equity_pct=6.0,
                 max_loss_per_trade_pct=1.0,
                 max_open_positions=5,
                 max_sector_positions=2,
                 max_total_leverage=3.0,
-                fomc_blackout_enabled=False,
-                earnings_guard_enabled=False,
-                news_veto_enabled=False,
             ),
+            fsync_audit=False,
         )
         for t in trades:
             if use_gate:
@@ -111,6 +109,7 @@ def simulate(trades: list[dict], *, use_gate: bool, starting_equity: float = 100
                     "stop_price": t["stop_price"],
                     "notional_usdt": t["notional_usdt"],
                     "equity_usdt": equity,
+                    "open_positions": [],
                 })
                 if not verdict["allow"]:
                     blocked += 1
@@ -178,7 +177,7 @@ def main(argv: list[str] | None = None) -> int:
 
     off = res["gate_off"]
     on = res["gate_on"]
-    print("Atlas Risk Guard v1.5 — Deterministic Stop-Ceiling & Risk-Cap Ablation (Fixed Snapshot)")
+    print("Atlas Risk Guard v1.6 — Deterministic Stop-Ceiling & Exact 1.00% Risk-Cap Ablation")
     print("=" * 88)
     print(f"{'Metric':<30} | {'Gate OFF (Unfiltered)':>24} | {'Gate ON (6% Stop / 1% Risk)':>26}")
     print("-" * 88)
