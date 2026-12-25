@@ -133,5 +133,5 @@ Tell the user:
 4. **V5.1 Multi-Asset TradingView Console**: 31-contract Derivatives Pulse Bar, CSP-safe pure SVG top-trader gauge, Portfolio Governance Bar (`Canary PASS` / `Entry Paused`), 2×4 Risk Cluster Matrix, and live `ZH / EN` switcher.
 
 ## License & Open-Source Boundary
-- Everything in the repository (`atlas-risk-guard` SDK, all 8 pre-trade risk rules, Freqtrade/CCXT adapters, audit & canary CLIs, Prometheus/Grafana templates, and the V5.1 Console UI) is **MIT-licensed** and 100% functional locally (pass live `open_positions` in the `POST /api/v1/pre-trade-check` payload for Layer-4 stop coverage).
+- Everything in the repository (`atlas-risk-guard` SDK, all 8 pre-trade risk rules, Freqtrade/CCXT adapters, in-process `PreTradeRiskGate` library mode, audit & canary CLIs, Prometheus/Grafana templates, V5.2 Console UI, and native Android client) is **100% MIT-licensed (permissive, non-copyleft, not AGPL)** and fully functional locally (pass live `open_positions` in the `POST /api/v1/pre-trade-check` payload for Layer-4 stop coverage).
 - Optional pre-packaged self-hosted desktop/ops deployment details are maintained separately on the [project website](https://atlasrisk.top/).

@@ -95,7 +95,23 @@ def place_order(symbol, side, entry_price, stop_price, notional_usdt, equity_usd
     ...  # only executes if Atlas returns allow=True (or shadow dry-run)
 ```
 
-### Option C — Scoped Overrides (`params_by`) with Strict Fail-Closed Config Validation
+### Option C — Pure In-Process Python Library (Zero Server, Zero Port)
+Prefer **not** to run a separate local HTTP process? Import `PreTradeRiskGate` directly inside your strategy loop — zero sockets, zero background daemon, same 8 Fail-Closed rules & SHA-256 audit chain:
+
+```python
+from atlas_risk_guard import GateConfig, PreTradeRiskGate
+
+gate = PreTradeRiskGate(data_dir="data", config=GateConfig(mode="shadow"))  # flip to "enforce" after review
+verdict = gate.evaluate({
+    "account_id": "desk-1", "strategy_id": "donchian-4h",
+    "symbol": "NBIS/USDT:USDT", "side": "SHORT",
+    "entry_price": 84.88, "stop_price": 91.86, "notional_usdt": 120.0, "equity_usdt": 1000.0,
+})
+if verdict["allow"]:
+    ...  # submit order
+```
+
+### Option D — Scoped Overrides (`params_by`) with Strict Fail-Closed Config Validation
 Tighten limits per account, strategy, or high-beta symbol (`base < accounts < strategies < symbols`) — see [`examples/gate_config_params_by.json`](https://github.com/cezzv0816-max/atlas-risk-cockpit/blob/main/examples/gate_config_params_by.json):
 
 ```json
@@ -222,5 +238,5 @@ If you use Claude Code, Cursor, Codex, or Windsurf to help wire `atlas-risk-guar
 ## 6. Security, Supply-Chain Provenance & License
 
 - **Auditable Supply Chain**: Zero third-party runtime dependencies (`dependencies = []`), pure Python stdlib source, GitHub Actions OIDC Trusted Publishing with **PEP 740 provenance attestations** on PyPI, CodeQL SAST, and OpenSSF Scorecard monitoring. Read [`SECURITY.md`](https://github.com/cezzv0816-max/atlas-risk-cockpit/blob/main/SECURITY.md) for loopback binding, fail-closed semantics, and private vulnerability reporting.
-- **Open-Source Boundary**: Everything in this repository — the 8-layer SDK, Freqtrade/CCXT adapters, audit & canary CLIs, Prometheus/Grafana templates, V5.2 Console UI, and native Android client — is **MIT-licensed** ([`LICENSE`](https://github.com/cezzv0816-max/atlas-risk-cockpit/blob/main/LICENSE)). For teams that prefer a pre-packaged self-hosted desktop/ops deployment instead of wiring standalone collectors and daemon tooling themselves, optional packaging details are maintained separately on the [project website](https://atlasrisk.top/).
+- **Open-Source Boundary (100% Permissive MIT — Not AGPL)**: Everything in this repository — the 8-layer SDK, Freqtrade/CCXT adapters, audit & canary CLIs, Prometheus/Grafana templates, V5.2 Console UI, and native Android client — is released under the permissive **MIT License** ([`LICENSE`](https://github.com/cezzv0816-max/atlas-risk-cockpit/blob/main/LICENSE), **non-copyleft**, zero source-disclosure obligations for private or commercial modifications). For teams that prefer a pre-packaged self-hosted desktop/ops deployment instead of wiring standalone collectors and daemon tooling themselves, optional packaging details are maintained separately on the [project website](https://atlasrisk.top/).
 - **Disclaimer**: Provided strictly for local pre-trade risk validation, audit logging, and read-only visualization. Not financial advice; makes no profitability guarantees.

@@ -95,7 +95,23 @@ def place_order(symbol, side, entry_price, stop_price, notional_usdt, equity_usd
     ...  # 仅在门禁放行（或 shadow 模式）时执行真实下单
 ```
 
-### 方式 C — 按账户 / 策略 / 单只标的精细化覆写（`params_by`）
+### 方式 C — 纯内存嵌入式 Python 库（免起独立服务、零端口）
+如果不想额外维护一个 `127.0.0.1:8899` 本地 HTTP 进程，可以直接在你的策略主循环里 `import PreTradeRiskGate` 进程内同步调用（零网络开销，同样完整执行 8 层 Fail-Closed 规则与 SHA-256 哈希链审计）：
+
+```python
+from atlas_risk_guard import GateConfig, PreTradeRiskGate
+
+gate = PreTradeRiskGate(data_dir="data", config=GateConfig(mode="shadow"))  # 验证无误后改为 "enforce"
+verdict = gate.evaluate({
+    "account_id": "desk-1", "strategy_id": "donchian-4h",
+    "symbol": "NBIS/USDT:USDT", "side": "SHORT",
+    "entry_price": 84.88, "stop_price": 91.86, "notional_usdt": 120.0, "equity_usdt": 1000.0,
+})
+if verdict["allow"]:
+    ...  # 合规放行后再发单
+```
+
+### 方式 D — 按账户 / 策略 / 单只标的精细化覆写（`params_by`）
 支持严格优先级 `base < accounts < strategies < symbols`（详见 [`examples/gate_config_params_by.json`](https://github.com/cezzv0816-max/atlas-risk-cockpit/blob/main/examples/gate_config_params_by.json)），任何未知字段或非法阈值均按 `SYSTEM_ERROR / CONFIG_INVALID_FAIL_CLOSED` 闭锁拒单。
 
 ---
@@ -190,5 +206,5 @@ python examples/benchmark_gate.py
 ## 6. 安全边界、供应链溯源与开源协议
 
 - **可审计供应链**：零第三方运行时依赖（`dependencies = []`）、PyPI OIDC + PEP 740 来源证明、GitHub CodeQL SAST 扫描与 OpenSSF Scorecard 持续监控。安全边界与漏洞上报见 [`SECURITY.md`](https://github.com/cezzv0816-max/atlas-risk-cockpit/blob/main/SECURITY.md)。
-- **开源边界说明**：本仓库内全部内容（8 层风控 SDK、Freqtrade / CCXT 适配器、审计与哨兵 CLI、Prometheus / Grafana 模板、V5.2 作战台前端与原生 Android 客户端）均按 **MIT 协议**开源（[`LICENSE`](https://github.com/cezzv0816-max/atlas-risk-cockpit/blob/main/LICENSE)）。对于希望省去自建实盘采集与无人值守运维环境的用户，可选的自托管打包套件说明单独维护在[项目官网](https://atlasrisk.top/)。
+- **开源边界说明（100% 宽松 MIT 协议，非 AGPL）**：本仓库内全部内容（8 层风控 SDK、Freqtrade / CCXT 适配器、审计与哨兵 CLI、Prometheus / Grafana 模板、V5.2 作战台前端与原生 Android 客户端）均按宽松 **MIT 协议**开源（[`LICENSE`](https://github.com/cezzv0816-max/atlas-risk-cockpit/blob/main/LICENSE)，**非 AGPL、无传染性**，私人改造或商业内部集成均无源码披露义务）。对于希望省去自建实盘采集与无人值守运维环境的用户，可选的自托管打包套件说明单独维护在[项目官网](https://atlasrisk.top/)。
 - **免责声明**：本项目仅用于本地下单前风控校验、审计留痕与只读可视化观测，不构成投资建议，不承诺任何策略盈利。

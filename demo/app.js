@@ -6266,23 +6266,55 @@
       return String(document.documentElement.lang || '').toLowerCase().indexOf('en') === 0;
     }
 
-    function explainViolation(v, en) {
+    function fmtFixPx(v) {
+      var n = Number(v);
+      if (!isFinite(n) || n <= 0) return '';
+      if (n >= 1000) return n.toFixed(2);
+      if (n >= 10) return n.toFixed(2);
+      return n.toFixed(4);
+    }
+
+    function explainViolation(v, en, req) {
       var code = String((v && v.code) || '');
       var d = (v && v.details) || {};
       var reason = String((v && v.reason) || '');
+      var r = req || {};
+      var entryPx = Number(r.entry_price || 0);
+      var stopPx = Number(r.stop_price || 0);
+      var eq = Number(r.equity_usdt || 0);
+      var sideU = String(r.side || '').toUpperCase();
       if (code === 'FINAL_STOP_DISTANCE_INVALID') {
         var sp = isNum(d.stop_pct) ? Number(d.stop_pct).toFixed(2) + '%' : '';
         var mp = isNum(d.max_stop_pct) ? Number(d.max_stop_pct).toFixed(1) + '%' : '';
-        return en
+        var fixStop = '';
+        if (entryPx > 0 && isNum(d.max_stop_pct) && (sideU === 'LONG' || sideU === 'SHORT')) {
+          var maxFrac = Number(d.max_stop_pct) / 100;
+          var boundPx = sideU === 'LONG' ? entryPx * (1 - maxFrac) : entryPx * (1 + maxFrac);
+          var opStr = sideU === 'LONG' ? '&gt;= ' : '&lt;= ';
+          fixStop = en
+            ? ('<br><i>→ Remediation: tighten stop_price to ' + opStr + fmtFixPx(boundPx) + ' (within ' + mp + ' cap) or skip this chase entry.</i>')
+            : ('<br><i>→ 合规修复建议：将止损价收紧至 ' + opStr + fmtFixPx(boundPx) + '（不超过 ' + mp + ' 上限），或直接放弃追高单。</i>');
+        }
+        return (en
           ? ('<b>Stop too wide:</b> planned stop distance ' + (sp ? sp + ' ' : '') + 'exceeds the ' + (mp || 'configured') + ' cap for this asset class — prevents chasing extended moves.')
-          : ('<b>止损太宽被拦：</b>计划止损宽度' + (sp ? (' ' + sp + ' ') : '') + '超出了当前板块上限' + (mp ? (' ' + mp) : '') + '，防止追高杀跌扛大单。');
+          : ('<b>止损太宽被拦：</b>计划止损宽度' + (sp ? (' ' + sp + ' ') : '') + '超出了当前板块上限' + (mp ? (' ' + mp) : '') + '，防止追高杀跌扛大单。')) + fixStop;
       }
       if (code === 'TRADE_RISK_EXCEEDS_LIMIT') {
         var lp = isNum(d.projected_loss_pct) ? Number(d.projected_loss_pct).toFixed(2) + '%' : '';
         var lim = isNum(d.limit_pct) ? Number(d.limit_pct).toFixed(2) + '%' : '';
-        return en
+        var fixNotional = '';
+        if (eq > 0 && entryPx > 0 && stopPx > 0 && isNum(d.limit_pct)) {
+          var sFrac = Math.abs(entryPx - stopPx) / entryPx;
+          if (sFrac > 0) {
+            var maxNot = (eq * (Number(d.limit_pct) / 100)) / sFrac;
+            fixNotional = en
+              ? ('<br><i>→ Remediation: reduce notional_usdt to &lt;= ' + maxNot.toFixed(2) + ' (at current stop width) to stay within the ' + lim + ' risk budget.</i>')
+              : ('<br><i>→ 合规修复建议：当前止损宽度下，将名义本金降至 &lt;= ' + maxNot.toFixed(2) + ' USDT 即可回到 ' + lim + ' 亏损红线内。</i>');
+          }
+        }
+        return (en
           ? ('<b>Single-trade risk exceeds budget:</b> stopping out would lose ' + (lp || 'too much') + ', above your ' + (lim || '1.00%') + ' per-trade risk ceiling.')
-          : ('<b>单笔亏损超红线：</b>按当前仓位和止损宽度测算，一旦扫损将亏损 ' + (lp || '超标') + '，高于你设定的单笔上限 ' + (lim || '1.00%') + '。');
+          : ('<b>单笔亏损超红线：</b>按当前仓位和止损宽度测算，一旦扫损将亏损 ' + (lp || '超标') + '，高于你设定的单笔上限 ' + (lim || '1.00%') + '。')) + fixNotional;
       }
       if (code === 'CATALYST_VETO_ACTIVE') {
         var hl = (Array.isArray(d.headlines) && d.headlines[0]) ? d.headlines[0] : reason;
@@ -6319,9 +6351,14 @@
           : ('<b>缺少硬止损价：</b>Fail-Closed 规则强制每笔开仓都必须同时给出有效的入场价与止损价，严禁裸奔下单。');
       }
       if (code === 'STOP_DIRECTION_INVALID') {
-        return en
+        var fixDir = entryPx > 0
+          ? (en
+            ? ('<br><i>→ Remediation: set stop_price below ' + fmtFixPx(entryPx) + ' for LONG or above ' + fmtFixPx(entryPx) + ' for SHORT.</i>')
+            : ('<br><i>→ 合规修复建议：做多止损需低于 ' + fmtFixPx(entryPx) + '，做空止损需高于 ' + fmtFixPx(entryPx) + '。</i>'))
+          : '';
+        return (en
           ? ('<b>Stop price on wrong side:</b> LONG stops must be below entry; SHORT stops must be above entry.')
-          : ('<b>止损方向填反了：</b>做多（LONG）止损必须低于入场价，做空（SHORT）止损必须高于入场价。');
+          : ('<b>止损方向填反了：</b>做多（LONG）止损必须低于入场价，做空（SHORT）止损必须高于入场价。')) + fixDir;
       }
       if (code === 'EXISTING_POSITION_UNPROTECTED') {
         var syms = Array.isArray(d.unprotected_symbols) ? d.unprotected_symbols.join(', ') : '';
@@ -6340,9 +6377,10 @@
           : ('<b>同板块相关性限仓：</b>风险簇 ' + esc(String(d.sector || '')) + ' 持仓已达上限，防止同向波动连环亏损。');
       }
       if (code === 'LEVERAGE_EXCEEDS_LIMIT') {
+        var levLim = esc(String(d.limit || ''));
         return en
-          ? ('<b>Total leverage cap exceeded:</b> projected account leverage (' + esc(String(d.projected_leverage || '')) + 'x) exceeds your ' + esc(String(d.limit || '')) + 'x limit.')
-          : ('<b>账户总杠杆超限：</b>加上这笔订单后总杠杆将达到 ' + esc(String(d.projected_leverage || '')) + 'x，超过上限 ' + esc(String(d.limit || '')) + 'x。');
+          ? ('<b>Total leverage cap exceeded:</b> projected account leverage (' + esc(String(d.projected_leverage || '')) + 'x) exceeds your ' + levLim + 'x limit.<br><i>→ Remediation: trim notional_usdt or reduce open exposure so gross leverage stays &lt;= ' + levLim + 'x.</i>')
+          : ('<b>账户总杠杆超限：</b>加上这笔订单后总杠杆将达到 ' + esc(String(d.projected_leverage || '')) + 'x，超过上限 ' + levLim + 'x。<br><i>→ 合规修复建议：缩减下单名义本金或先平掉部分旧仓，将总杠杆控制在 &lt;= ' + levLim + 'x 以内。</i>');
       }
       if (code === 'INVALID_SYMBOL_OR_SIDE') {
         return en
@@ -6418,7 +6456,7 @@
           : '对照体验：点上方「SHADOW · NBIS 影子试跑」可对比仅记录不拦单，点「ALLOW · BTC 合规放行」可看通过态；下方黑框是给 Freqtrade / CCXT 程序读取的原始 JSON。';
       }
       var listHtml = viols.length
-        ? ('<ol class="ptc-hm-list">' + viols.map(function (v) { return '<li>' + explainViolation(v, en) + '</li>'; }).join('') + '</ol>')
+        ? ('<ol class="ptc-hm-list">' + viols.map(function (v) { return '<li>' + explainViolation(v, en, lastPtcState.req) + '</li>'; }).join('') + '</ol>')
         : '';
       ptcHuman.hidden = false;
       if (ptcJsonCap) ptcJsonCap.hidden = false;
@@ -6435,7 +6473,7 @@
 
     function runPreTradeTest() {
       if (!ptcOut) return;
-      ptcOut.textContent = '正在调用 POST /api/v1/pre-trade-check …';
+      ptcOut.textContent = isUiEn() ? 'Calling POST /api/v1/pre-trade-check ...' : '正在调用 POST /api/v1/pre-trade-check …';
       ptcOut.className = 'ptc-out';
       if (ptcBar) ptcBar.hidden = true;
       if (ptcHuman) ptcHuman.hidden = true;
@@ -6469,7 +6507,7 @@
             '<span class="ptc-vpill gold">' + esc(latTxt) + '</span>' +
             '<span class="ptc-vpill">' + esc(seqTxt) + '</span>';
         }
-        lastPtcState = { kind: 'check', data: j };
+        lastPtcState = { kind: 'check', data: j, req: payload };
         renderPreTradeHuman();
       }).catch(function (e) {
         ptcOut.className = 'ptc-out blocked';
