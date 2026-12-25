@@ -112,7 +112,7 @@ jobs:
               pbase = "http://127.0.0.1:8897"
               with urllib.request.urlopen(pbase + "/health", timeout=5) as r:
                   ph = json.loads(r.read().decode("utf-8"))
-              assert ph["ok"] is True and ph["version"] == "1.6.0" and ph["demo_synthetic_context"] is False, ph
+              assert ph["ok"] is True and ph["version"] == "1.6.1" and ph["demo_synthetic_context"] is False, ph
 
               # Verify Bearer token enforced on /api/*
               try:
@@ -165,7 +165,7 @@ jobs:
                       return json.loads(r.read().decode("utf-8"))
 
               h = get_json("/health")
-              assert h["ok"] is True and h["version"] == "1.6.0" and h["demo_synthetic_context"] is True, h
+              assert h["ok"] is True and h["version"] == "1.6.1" and h["demo_synthetic_context"] is True, h
               print("HEALTH_OK")
 
               st = get_json("/api/status")

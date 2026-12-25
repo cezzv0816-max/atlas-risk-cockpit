@@ -36,7 +36,7 @@
   <a href="https://atlasrisk.top/"><strong>项目官网</strong></a>
 </p>
 
-> **项目定位（`v1.6.0`）**：一套**券商无关、币种无关、严格 Fail-Closed（故障/缺失输入均默认拒单）**的本地下单前风控防火墙（**不是**黑盒交易策略，也**不是** AI 信号生成器）。无论你的机器人跑在 **Hyperliquid（欧盟 MiCA 后免中心化交易所）、IBKR 盈透 / Alpaca、MT5 外汇与 FTMO / Topstep 自营考核、国内 VnPy CTP 期货**，还是由 **清华 Kronos / LLM** 生成信号——**完全不需要币安账户即可使用**。纯 Python 3.10+ 标准库（`dependencies = []`）、绝不触碰下单密钥、亚毫秒级规则判定（含 `O_APPEND + fsync` 落盘与本地环回 HTTP 端到端约 `1.5–3ms`）、跨进程锁追加审计链 + 可选 `HMAC-SHA256` 签名校验。
+> **项目定位（`v1.6.1`）**：一套**券商无关、币种无关、严格 Fail-Closed（故障/缺失输入/过期快照均默认拒单）**的本地下单前风控防火墙（**不是**黑盒交易策略，也**不是** AI 信号生成器）。历经两轮逐行对抗性源码审计加固（**36/36** 零依赖安全回归测试，纯 Python 3.10+ 标准库 `dependencies = []`，绝不触碰下单密钥）：兼容 **Hyperliquid、IBKR 盈透 / Alpaca、MT5 外汇与 FTMO / Topstep 自营考核、国内 VnPy CTP 期货、Freqtrade / CCXT 与清华 Kronos / LLM 机器人**，**无需币安账户**。亚毫秒级规则判定（含 `O_APPEND + fsync` 落盘与环回 HTTP 端到端约 `1.5–4ms`），跨进程锁追加审计链 + 可选 `HMAC-SHA256` 签名校验。
 
 ### 跨市场、跨券商 &amp; AI 模型兼容矩阵（不限币安 / 支持 USD · EUR · CNY · USDC · USDT）
 
@@ -85,7 +85,7 @@ atlas-verify-audit data/pre_trade_audit.jsonl                             # 校�
 atlas-audit-report data/pre_trade_audit.jsonl --format html --out shadow-report.html
 ```
 
-Docker Compose（`docker compose up -d`）默认拉起干净的生产服务 `atlas-risk-gate`（仅映射到宿主机 `127.0.0.1:8899`）；如需启动可视化演示 UI 可使用 `docker compose --profile demo up`（独立运行在 `8898` 端口）。
+Docker Compose（`ATLAS_API_TOKEN="<随机密钥>" docker compose up -d`）强制要求设置 `ATLAS_API_TOKEN`（无默认弱口令），默认拉起干净的生产服务 `atlas-risk-gate`（仅映射到宿主机 `127.0.0.1:8899`）。**注意**：Compose 开箱默认 `ATLAS_STANDALONE_RULES_ONLY=1`（严格执行第 1–4 与 8 层，第 5–6 层显式 `DISABLED_BY_CONFIG`），需挂载你的券商/新闻快照并设置 `ATLAS_CONTEXT_FILE` 以启用完整 8 层；如需跨机访问务必前置 Caddy/Nginx/Tailscale TLS（`atlas-gate-server` 本身为明文 HTTP）。*（可视化演示 UI 见 `docker compose --profile demo up`，独立跑在 `8898` 端口。）*
 
 ### 方式 A — Freqtrade 接入（`AtlasGuardMixin`，防忘写 `super()` 绕过）
 ```python
@@ -100,11 +100,16 @@ class MyStrategy(AtlasGuardMixin, IStrategy):
     atlas_guard_timeout = 1.0         # enforce 模式下超时默认 Fail-Closed 拒单
     stoploss = -0.04
 
+    # 仅在连接 --standalone-rules-only（未挂 --context-file）时需要覆写；
+    # 挂接了 --context-file 时无需覆写，服务端默认只信任权威快照持仓。
+    def atlas_resolve_open_positions(self):
+        return []  # 或从 Trade.get_open_trades() 映射 pair / net_notional / exchange_stop_price
+
     def confirm_trade_entry(self, pair, order_type, amount, rate, time_in_force,
                             current_time, entry_tag, side, **kwargs) -> bool:
         return True  # __init_subclass__ 会在此之前强制执行门禁校验
 ```
-> 若 `wallets` 净值不可用且服务端未挂接权威 `--context-file` 净值，`v1.6.0` 将直接 **Fail-Closed 拒单**（`RISK_INPUT_MISSING_FAIL_CLOSED`），绝不静默跳过。
+> 若 `wallets` 净值或 `open_positions` 缺失且服务端未挂接权威 `--context-file` 快照，`v1.6.1` 将直接 **Fail-Closed 拒单**（`RISK_INPUT_MISSING_FAIL_CLOSED` / `POSITION_STATE_MISSING_FAIL_CLOSED`），绝不静默跳过。
 
 ### 方式 B — CCXT / 自定义脚本（1 行 `@atlas_guard` 装饰器）
 ```python
@@ -149,28 +154,32 @@ if verdict["allow"]:
 
 ---
 
-## 2. 8 层严格 Fail-Closed 下单前风控规则（`v1.6.0` MIT）
+## 2. 8 层严格 Fail-Closed 下单前风控规则（`v1.6.1` MIT）
 
 每笔校验均通过**跨进程文件锁 + `O_APPEND` + `os.fsync()`** 追加写入带 `config_sha256` 的单调哈希链日志（`data/pre_trade_audit.jsonl`），并严格区分 **`BUSINESS_REJECT`** 与 **`SYSTEM_ERROR`**：
 
-1. **止损缺失、方向与参数合法性**（`STOP_PRICE_MISSING` / `STOP_DIRECTION_INVALID` / `INVALID_EXCHANGE_FILTER`）：拦截无止损单、方向写反或非法交易所过滤参数。
+1. **止损缺失、方向与参数合法性**（`STOP_PRICE_MISSING` / `STOP_DIRECTION_INVALID` / `INVALID_EXCHANGE_FILTER`）：拦截无止损单、方向写反或负数/非数值交易所过滤参数。
 2. **分资产 & 按单标的止损宽度上限**（`FINAL_STOP_DISTANCE_INVALID`）：默认美股 `<= 6.0%` / 加密 `<= 8.0%`，支持 `params_by` 单标的收紧。
-3. **凑整后精确单笔风险预算硬帽**（`TRADE_RISK_EXCEEDS_LIMIT` / `RISK_INPUT_MISSING_FAIL_CLOSED`）：先按交易所 `step_size` 与 `min_notional` 真实向上凑整计算 `effective_notional`，再按精确红线 `<= max_loss_per_trade_pct` 复算（**零隐式容差**；缺少 `notional_usdt` 或 `equity_usdt` 默认直接拒单，绝不静默跳过）。
-4. **在仓持仓硬止损覆盖审计**（`EXISTING_POSITION_UNPROTECTED` / `POSITION_STATE_MISSING_FAIL_CLOSED`）：只要在仓持仓中有任意一笔缺失交易所硬止损，立刻禁止开任何新仓。服务端挂接 `context_provider` / `--context-file` 时，默认忽略请求体自报的 `open_positions` 与 `equity_usdt`（`trust_request_positions=False` / `trust_request_equity=False`），防止调用方伪造空仓或虚增净值绕过；离线库模式不传 `open_positions` 直接拒单。
-5. **总槽位 / 可配置板块分组 / 总杠杆封顶**（`POSITION_SLOT_FULL` / `SECTOR_CORRELATION_CAP` / `LEVERAGE_EXCEEDS_LIMIT` / `POSITION_NOTIONAL_MISSING_FAIL_CLOSED`）：同标的加仓默认同样计入槽位与板块上限（`allow_addon_bypass_caps=False`）；支持静态默认分组 + `custom_sectors` 自定义映射 + 未归类 `other` 板块封顶（`max_other_sector_positions`，非实时滚动相关矩阵）；杠杆计算自动兼容 `net_notional`、`notional_usdt` 与 `abs(qty) * mark_price`，缺失名义价值直接 Fail-Closed。
-6. **宏观 FOMC & 美股 ±24h 财报黑窗**（`FOMC_MACRO_BLACKOUT_ACTIVE` / `EARNINGS_WINDOW_24H_PROTECTION` / `*_CONTEXT_UNAVAILABLE_FAIL_CLOSED` / `*_CONTEXT_STALE_FAIL_CLOSED`）：启用时若未挂接日历源或快照过期（默认超过 `600s`）**直接拒单**，除非显式关闭（`GateConfig.standalone_rules_only()`）。
-7. **24h 新鲜度新闻催化 VETO**（`CATALYST_VETO_ACTIVE` / `NEWS_CONTEXT_UNAVAILABLE_FAIL_CLOSED` / `NEWS_CONTEXT_STALE_FAIL_CLOSED`）：拦截逆重磅新闻开单，硬过滤超 24 小时旧闻，启用但缺少/过期新闻源时 Fail-Closed。
+3. **凑整后精确单笔风险预算硬帽**（`TRADE_RISK_EXCEEDS_LIMIT` / `RISK_INPUT_MISSING_FAIL_CLOSED`）：先按交易所 `step_size` 与 `min_notional` 向上凑整计算 `effective_notional`（在配置过滤器与请求参数之间严格取**更严/更大**的凑整结果，调用方绝无法用更小的 `step_size` 削弱配置），再按精确红线 `<= max_loss_per_trade_pct` 复算（**零隐式容差**；缺少 `notional_usdt` 或 `equity_usdt` 默认拒单）。
+4. **在仓硬止损覆盖与账户快照独立新鲜度**（`EXISTING_POSITION_UNPROTECTED` / `POSITION_STATE_MISSING_FAIL_CLOSED` / `ACCOUNT_CONTEXT_STALE_FAIL_CLOSED` / `ACCOUNT_CONTEXT_TIMESTAMP_MISSING_FAIL_CLOSED`）：校验每笔在仓持仓均具备**正数且方向合法**的交易所硬止损（`> 0`、多单 `< mark_price`、空单 `> mark_price`）。挂接 `context_provider` / `--context-file` 时默认忽略请求体自报的 `open_positions` 与 `equity_usdt`，并**独立校验 `status` 账户快照时间戳**（新鲜新闻绝不能掩盖过期账户快照；缺失、超 `600s` 或未来偏移超 `60s` 均 Fail-Closed）。
+5. **总槽位 / 可配置板块分组 / 总杠杆封顶**（`POSITION_SLOT_FULL` / `SECTOR_CORRELATION_CAP` / `LEVERAGE_EXCEEDS_LIMIT` / `POSITION_NOTIONAL_MISSING_FAIL_CLOSED`）：同标的加仓默认同样计入槽位与板块上限（`allow_addon_bypass_caps=False`）；支持静态默认分组 + `custom_sectors` 自定义映射 + 未归类 `other` 板块封顶（`max_other_sector_positions`，非实时滚动相关矩阵）；杠杆兼容 `net_notional` / `notional_usdt` / `abs(qty)*mark_price`，缺值直接 Fail-Closed。
+6. **宏观 FOMC & 美股 ±24h 财报黑窗**（`FOMC_MACRO_BLACKOUT_ACTIVE` / `EARNINGS_WINDOW_24H_PROTECTION` / `*_CONTEXT_UNAVAILABLE_FAIL_CLOSED` / `*_TIMESTAMP_MISSING_FAIL_CLOSED` / `*_CONTEXT_STALE_FAIL_CLOSED`）：独立校验 `news` 时间戳；未挂接日历源、缺时间戳、未来偏移或过期时**直接拒单**，除非显式关闭（`GateConfig.standalone_rules_only()`）。
+7. **24h 新鲜度新闻催化 VETO**（`CATALYST_VETO_ACTIVE` / `NEWS_CONTEXT_UNAVAILABLE_FAIL_CLOSED` / `NEWS_CONTEXT_TIMESTAMP_MISSING_FAIL_CLOSED` / `NEWS_CONTEXT_STALE_FAIL_CLOSED`）：拦截逆重磅新闻开单，硬过滤超 24 小时旧闻，并同时校验 `status.catalyst_veto` 与 `news.events` 各自时间戳。
 8. **节假日 / 薄盘一键禁新开（`entry_pause`）**（`ENTRY_PAUSE_ACTIVE` / `ENTRY_PAUSE_FILE_INVALID`）：原子写盘开关（`atlas-entry-pause on --hours 24`），只拦截新开仓、绝不中断既有平仓与止损监控；生产网关默认禁止 HTTP 修改，强制通过本地 CLI / 文件边界控制；状态文件损坏按 `SYSTEM_ERROR` 闭锁。
 
-### 审计链真实安全边界说明（如实披露）
-- **默认模式（`LOCAL_HASH_CHAIN_ONLY`）**：单调 `seq` + 严格创世头校验（默认要求 `first_seq == 1`，删除头部记录即报 `HEAD_TRUNCATED_NOT_GENESIS`）+ `prev_sha256` / `entry_sha256` + 每条绑定 `config_sha256`。可防误改、半写损坏与删头，**但无法阻止拥有本机写权限的攻击者整份重算链**。
-- **鉴权防伪模式（`HMAC_SHA256_AUTHENTICATED`）**：配置带外密钥 `ATLAS_AUDIT_HMAC_KEY` 后每条记录附加 `audit.hmac_sha256`（由 `atlas-verify-audit --hmac-key` 校验），配合异机日志投递/外部锚定实现防本机提权篡改。
+### 工程安全边界速查表（能力 / 运维前提 / 非承诺）
+
+| Atlas 代码已保证 | 需要部署方自行配合 | Atlas 明确不宣称 |
+|---|---|---|
+| 8 层默认严格 Fail-Closed（**36/36** 对抗单测验证）：缺输入、缺/过期/未来偏移时间戳、负数或反向在仓止损一律拒单 | 挂载真实券商/新闻快照 `--context-file` 以启用全部 8 层；离线纯数学模式显式启用 `--standalone-rules-only`（仅 1–4 与 8 层） | **不是**黑盒交易策略或收益保证（60 笔消融仅为固定合成信号回归基准） |
+| 反绕过默认值（禁请求降级 `shadow`、禁伪造持仓/净值、禁 `step_size` 削弱配置）+ Bearer / CSRF 415 / Origin &amp; Host 403 | 配置强随机 `ATLAS_API_TOKEN`；若跨机访问务必前置 Caddy/Nginx/Tailscale TLS（`atlas-gate-server` 本身明文 HTTP） | **不是**实时滚动相关性矩阵（采用静态默认分组 + 用户可配置 `custom_sectors`） |
+| 跨进程锁 `O_APPEND + fsync` 审计链，绑定 `config_sha256`、严格创世头校验（`first_seq == 1`）与可选 `ATLAS_AUDIT_HMAC_KEY` | 配置带外 `ATLAS_AUDIT_HMAC_KEY` **并配合异机日志投递 / 外部锚定 `last_seq` 与 `head_sha256`**（本机 HMAC 仍无法单独发现**删除尾部 N 条记录**或 root 篡改） | **暂无**第三方外部实盘验证记录（90 天公开账本目前处于 Day 1 / `0 / 50` 笔） |
 
 ---
 
 ## 3. 项目由来、时间线说明与可复现基准
 
-**时间线透明披露**：本开源仓库创建于 **2026 年 12 月**（`v1.0.0 → v1.6.0`），是从私有 7×24 多资产交易引擎中解耦出的策略无关风控层。为了不依赖无法核验的私有历史，项目另设物理隔离的 **90 天公开前向验证账本**（[`/verify/`](https://atlasrisk.top/verify/)），从 **Trade #0** 起预注册核心规则 SHA-256 并按双周披露纯百分比指标（零资金披露）。*（冻结期 Day 1 / 0 笔成交阶段，我们接受对抗性代码审计并一次性修复 `v1.5` 的静默放行边界与 5% 隐式容差，将单元测试从 11 个扩至 30 个，并透明重签冻结规则哈希至 `v1.6.0`，详见 `verify/ledger.json` `#00-R1` 公告。）*
+**时间线透明披露**：本开源仓库创建于 **2026 年 12 月**（`v1.0.0 → v1.6.1`），是从私有 7×24 多资产交易引擎中解耦出的策略无关风控层。为了不依赖无法核验的私有历史，项目另设物理隔离的 **90 天公开前向验证账本**（[`/verify/`](https://atlasrisk.top/verify/)），从 **Trade #0** 起预注册核心规则 SHA-256 并按双周披露纯百分比指标（零资金披露）。*（冻结期 Day 1 / 0 笔成交阶段，历经两轮逐行对抗性源码审计并一次性补齐全部 Fail-Open 边界，单元测试由 11 个扩至 36 个，并透明重签冻结规则哈希至 `v1.6.1`，详见 `verify/ledger.json` `#00-R1` 与 `#00-R2` 公告。）*
 
 ### 3 秒可复现 CI 确定性合成消融测试（零依赖）
 ```bash
@@ -234,7 +243,7 @@ python examples/benchmark_gate.py
 
 ### 观测与仓库结构
 - **Prometheus & Grafana**：原生暴露 `/health` 与 `/metrics`（进程内计数器，重启归零；持久化审计见 `pre_trade_audit.jsonl`），内置 Grafana 看板 [`deploy/grafana-atlas-gate.json`](https://github.com/cezzv0816-max/atlas-risk-cockpit/blob/main/deploy/grafana-atlas-gate.json) 与告警规则 [`deploy/prometheus-atlas-gate.yml`](https://github.com/cezzv0816-max/atlas-risk-cockpit/blob/main/deploy/prometheus-atlas-gate.yml)。
-- **核心目录**：[`atlas_risk_guard/`](https://github.com/cezzv0816-max/atlas-risk-cockpit/tree/main/atlas_risk_guard)（`v1.6.0` 零依赖 SDK、独立生产认证网关 `server.py` 与 5 个 CLI）、[`adapter/demo_server.py`](https://github.com/cezzv0816-max/atlas-risk-cockpit/blob/main/adapter/demo_server.py)（**仅限前端 UI 演示**）、[`web/`](https://github.com/cezzv0816-max/atlas-risk-cockpit/tree/main/web) & [`demo/`](https://github.com/cezzv0816-max/atlas-risk-cockpit/tree/main/demo)（V5.2 前端与在线 Demo）、[`mobile-android/`](https://github.com/cezzv0816-max/atlas-risk-cockpit/tree/main/mobile-android)（原生 Android 客户端）、[`verify/`](https://github.com/cezzv0816-max/atlas-risk-cockpit/tree/main/verify)（90 天验证账本）、[`tests/`](https://github.com/cezzv0816-max/atlas-risk-cockpit/tree/main/tests)（**30 项对抗性安全回归测试**，覆盖 Python `3.10–3.13` Linux + Windows）。
+- **核心目录**：[`atlas_risk_guard/`](https://github.com/cezzv0816-max/atlas-risk-cockpit/tree/main/atlas_risk_guard)（`v1.6.1` 零依赖 SDK、独立生产认证网关 `server.py` 与 5 个 CLI）、[`adapter/demo_server.py`](https://github.com/cezzv0816-max/atlas-risk-cockpit/blob/main/adapter/demo_server.py)（**仅限前端 UI 演示**）、[`web/`](https://github.com/cezzv0816-max/atlas-risk-cockpit/tree/main/web) & [`demo/`](https://github.com/cezzv0816-max/atlas-risk-cockpit/tree/main/demo)（V5.2 前端与在线 Demo）、[`mobile-android/`](https://github.com/cezzv0816-max/atlas-risk-cockpit/tree/main/mobile-android)（原生 Android 客户端）、[`verify/`](https://github.com/cezzv0816-max/atlas-risk-cockpit/tree/main/verify)（90 天验证账本）、[`tests/`](https://github.com/cezzv0816-max/atlas-risk-cockpit/tree/main/tests)（**36 项对抗性安全回归测试**，覆盖 Python `3.10–3.13` Linux + Windows）。
 
 ---
 
@@ -247,5 +256,5 @@ python examples/benchmark_gate.py
 ## 6. 安全边界、供应链溯源与开源协议
 
 - **可审计供应链**：零第三方运行时依赖（`dependencies = []`）、PyPI OIDC + PEP 740 来源证明、GitHub CodeQL SAST 扫描与 OpenSSF Scorecard 持续监控。完整安全边界与漏洞上报见 [`SECURITY.md`](https://github.com/cezzv0816-max/atlas-risk-cockpit/blob/main/SECURITY.md)。
-- **开源边界说明（100% 宽松 MIT 协议，非 AGPL）**：本仓库内全部内容（`v1.6.0` 风控 SDK、生产认证网关、跨市场适配器、审计与哨兵 CLI、Prometheus / Grafana 模板、V5.2 作战台前端与原生 Android 客户端）均按宽松 **MIT 协议**开源（[`LICENSE`](https://github.com/cezzv0816-max/atlas-risk-cockpit/blob/main/LICENSE)，**非 AGPL、无传染性**）。可选的预打包自托管运维套件说明单独维护在[项目官网](https://atlasrisk.top/)。
+- **开源边界说明（100% 宽松 MIT 协议，非 AGPL）**：本仓库内全部内容（`v1.6.1` 风控 SDK、生产认证网关、跨市场适配器、审计与哨兵 CLI、Prometheus / Grafana 模板、V5.2 作战台前端与原生 Android 客户端）均按宽松 **MIT 协议**开源（[`LICENSE`](https://github.com/cezzv0816-max/atlas-risk-cockpit/blob/main/LICENSE)，**非 AGPL、无传染性**）。可选的预打包自托管运维套件说明单独维护在[项目官网](https://atlasrisk.top/)。
 - **免责声明**：本项目仅用于本地下单前风控校验、审计留痕与只读可视化观测，不构成投资建议，不承诺任何策略盈利。

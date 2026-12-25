@@ -4,23 +4,27 @@ services:
     container_name: atlas-risk-gate
     restart: unless-stopped
     ports:
-      # Loopback-only host mapping (NEVER expose port 8899 to public 0.0.0.0)
+      # Loopback-only host mapping (NEVER expose plain HTTP port 8899 directly to the public internet;
+      # if remote access is required, front 127.0.0.1:8899 with TLS via Caddy/Nginx or Tailscale).
       - "127.0.0.1:8899:8899"
     environment:
       # Container listens on 0.0.0.0 inside Docker bridge, protected by host 127.0.0.1 mapping + Bearer token
       - ATLAS_HOST=0.0.0.0
       - ATLAS_PORT=8899
       - ATLAS_ALLOW_NON_LOOPBACK=1
-      # REQUIRED for non-loopback container bind — replace with a strong random secret before running!
-      - ATLAS_API_TOKEN=${ATLAS_API_TOKEN:-change-me-local-secret-token}
-      # Optional: enable HMAC-SHA256 authentication on pre_trade_audit.jsonl
-      # - ATLAS_AUDIT_HMAC_KEY=replace-with-hmac-secret
-      # Switch to "shadow" during onboarding to record would-be blocks without blocking orders
+      # REQUIRED: no default fallback — compose refuses to start until you export a strong random ATLAS_API_TOKEN!
+      - ATLAS_API_TOKEN=${ATLAS_API_TOKEN:?Set a strong random ATLAS_API_TOKEN before running docker compose up}
+      # Recommended: set an out-of-band HMAC key + ship/anchor pre_trade_audit.jsonl off-host
+      # - ATLAS_AUDIT_HMAC_KEY=${ATLAS_AUDIT_HMAC_KEY}
+      # Switch to "shadow" during onboarding to log would-be blocks without blocking live orders
       - ATLAS_GATE_MODE=enforce
       - ATLAS_DATA_DIR=/app/data
-      # Option A (recommended): mount your broker adapter's live JSON snapshot and set:
-      # - ATLAS_CONTEXT_FILE=/app/data/broker_context.json
-      # Option B: run Layers 1-4 & 8 only (explicitly disables FOMC/Earnings/News layers):
+      # IMPORTANT — Deployment Profile Selection:
+      #   Option A (Full 8-Layer Protection, recommended for production):
+      #     Comment out ATLAS_STANDALONE_RULES_ONLY below, mount your broker/news snapshot JSON into ./data,
+      #     and set ATLAS_CONTEXT_FILE=/app/data/broker_context.json.
+      #   Option B (Out-of-the-box Standalone Rules-Only):
+      #     Enforces Layers 1-4 & 8 strictly; Layers 5-6 (FOMC/Earnings/News) are explicitly DISABLED_BY_CONFIG.
       - ATLAS_STANDALONE_RULES_ONLY=1
     volumes:
       # Persist append-only fsynced pre_trade_audit.jsonl & entry_pause.json across restarts

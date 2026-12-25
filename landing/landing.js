@@ -1,4 +1,4 @@
-/* Atlas Risk Cockpit v1.6.0 (V5.2) — Strict-CSP External Landing Runtime
+/* Atlas Risk Cockpit v1.6.1 (V5.2) — Strict-CSP External Landing Runtime
    Zero inline scripts, zero inline style attributes, zero style.setProperty. */
 (function () {
   'use strict';
@@ -237,10 +237,10 @@
       title: 'Atlas Risk Cockpit — 本地 8 层量化风控防火墙与多资产作战台',
       brand_sub: '风控驾驶舱',
       nav_prev: '实机终端', nav_arch: 'v1.5 防火墙', nav_verify: '验证账本', nav_inc: '运维日志', nav_price: '版本与买断', nav_faq: 'FAQ', nav_demo: '体验 V5.2 Demo →',
-      hero_pill: '跨市场通用 · 不绑币安 · 给任意量化机器人与 AI 代理装上确定性刹车片 (v1.6.0 MIT)',
+      hero_pill: '跨市场通用 · 不绑币安 · 给任意量化机器人与 AI 代理装上确定性刹车片 (v1.6.1 MIT)',
       hero_h1: 'AI 能替你写策略，<br />但绝不能让概率模型替你踩刹车。',
       hero_sub: '<strong>券商无关、币种无关、零第三方依赖、不碰下单密钥。</strong>一套本地 <strong>8 层 Fail-Closed 下单前风控防火墙</strong>，原生兼容 <strong>Hyperliquid · IBKR · MT5 外汇/Prop Firm · Alpaca · VnPy 期货 · Freqtrade · CCXT · Kronos / LLM 策略</strong>（<code>shadow/enforce</code>、<code>entry_pause</code>、<code>Pre-Flight Canary</code> 与 SHA-256 审计）+ <strong>V5.2 作战台</strong>。',
-      cta_demo: '进入 V5.2 在线 Demo →', cta_price: '对比开源与商业版', cta_gh: 'GitHub v1.6.0 (MIT) ↗',
+      cta_demo: '进入 V5.2 在线 Demo →', cta_price: '对比开源与商业版', cta_gh: 'GitHub v1.6.1 (MIT) ↗',
       p1_k: '8 层 Fail-Closed', p1_v: '含节假日/薄盘一键禁新开 entry_pause；配置损坏、超时或漏挂止损默认拒单',
       p2_k: 'Pre-Flight Canary', p2_v: '开盘前纯只读三轨自检哨兵 + Shadow 零风险影子试跑与独立诊断报告',
       p3_k: 'SHA-256 / HMAC', p3_v: '跨进程锁 fsync 追加 SHA-256 / 可选 HMAC 审计链，内置 Prometheus 指标',
@@ -250,9 +250,9 @@
       ai_spec: '查看 llms.txt ↗',
       ai_copy: '一键复制发给 AI',
       ai_copied: '已复制指令，去粘贴给 AI ✓',
-      ai_prompt: '请阅读 ' + LLMS_URL + ' 并帮我在本地部署 Atlas Risk Guard v1.6.0：安装 atlas-risk-guard，使用零假数据生产网关 atlas-gate-server（绝不用 demo_server.py）在 127.0.0.1:8899 搭配 ATLAS_API_TOKEN 以不拦单的 shadow 模式启动，若当前目录已有量化机器人则按规范接入，最后运行 atlas-preflight-canary 与 /health 核验。',
+      ai_prompt: '请阅读 ' + LLMS_URL + ' 并帮我在本地部署 Atlas Risk Guard v1.6.1：安装 atlas-risk-guard，使用零假数据生产网关 atlas-gate-server（绝不用 demo_server.py）在 127.0.0.1:8899 搭配 ATLAS_API_TOKEN 以不拦单的 shadow 模式启动，若当前目录已有量化机器人则按规范接入，最后运行 atlas-preflight-canary 与 /health 核验。',
       vb_pill: '公开前向验证账本 · 90 天冻结期',
-      vb_desc: '零初始资金披露 · 预注册规则 SHA-256 74a0e1a4...1a2c · 30/30 对抗单测 PASS · 每 14 天公开纯收益率（%）与回放一致率',
+      vb_desc: '零初始资金披露 · 预注册规则 SHA-256 1b63bf01...7c96 · 36/36 对抗单测 PASS · 每 14 天公开纯收益率（%）与回放一致率',
       vb_cta: '核验规则哈希与双周账本 →',
       tab_console: '机构极简暗黑', tab_wall: '空间壁纸模式', tab_intel: '情报归因 & 纯比例曲线', tab_gate: 'v1.5 门禁 & 哨兵', tab_portal: '全息空间引导页',
       auto_on: '轮播中', auto_off: '已暂停', zoom_btn: '全屏放大',
@@ -330,7 +330,7 @@
       delivery_note: '支持 USDT（Arbitrum One / BEP20 / ERC20）7×24 自动核验交付（弹窗内已预留 Creem 支付宝 / 国际银行卡通道），交付 v1.5 完整商业安装包 + RSA-2048 双设备激活码 + 双语 PDF 手册。',
       presales_tg_txt: '购买前有疑问（交易所兼容 / Ubuntu 部署 / 白标定制）或需要极速人工核验？',
       presales_tg_btn: 'Telegram 售前直聊 (@AtlasRISK) ↗',
-      cmp_col0: 'v1.6.0 · V5.2 真实代码交付模块', cmp_col1: '开源版 ($0)', cmp_col2: 'Pro ($199)', cmp_col3: 'Macro ($349)', cmp_col4: 'White-Label ($999)',
+      cmp_col0: 'v1.6.1 · V5.2 真实代码交付模块', cmp_col1: '开源版 ($0)', cmp_col2: 'Pro ($199)', cmp_col3: 'Macro ($349)', cmp_col4: 'White-Label ($999)',
       r1: '本地 8 层 Fail-Closed 门禁 API（enforce/shadow + 节假日 entry_pause + params_by）',
       r2: 'Pre-Flight Canary 盘前哨兵 + AtlasGuardMixin + @atlas_guard + 零依赖 SDK',
       r3: 'Prometheus /metrics、Grafana 模板、SHA-256 哈希链审计与 atlas-audit-report CLI',
@@ -352,12 +352,12 @@
       fq3: '核心 8 层门禁都已经 MIT 开源了，Pro / Macro 商业版解决什么痛点？',
       fa3: '开源版让你零门槛审查并跑通核心风控门禁与 V5.2 前端；Pro ($199) 提供开箱即用的币安只读实盘采集、硬件指纹加密保险箱、实时资金曲线与 Windows .exe 托盘包；Macro ($349) 进一步交付全自动 AI 新闻催化 VETO、15m 异动归因、FOMC/财报源与 Linux systemd 7×24 自愈看门狗及盘前哨兵定时套件，省去数周数据与运维搭建成本。',
       fq4: 'SHA-256 / HMAC 审计日志和 Prometheus /metrics 有什么用？',
-      fa4: '每次门禁决策都会通过跨进程锁 O_APPEND + fsync 写入带单调序号、config_sha256 与前序哈希的 JSONL 凭证；默认校验创世头防删行，配置 ATLAS_AUDIT_HMAC_KEY 后可防本机伪造重算；/metrics 原生暴露请求量、拒单原因与延迟直方图，可直接接入 Grafana。',
+      fa4: '每次门禁决策都会通过跨进程锁 O_APPEND + fsync 写入带单调序号、config_sha256 与前序哈希的 JSONL 凭证；默认校验创世头防删行，配置 ATLAS_AUDIT_HMAC_KEY 可防本机伪造重算（配合异机投递/外部锚定防删尾）；/metrics 原生暴露请求量、拒单原因与延迟直方图，可直接接入 Grafana。',
       fq5: '需要把交易所 API 密钥上传到任何云端服务器吗？',
       fa5: '完全不需要。Atlas 100% 运行在你的 Windows 电脑、Mac 或私有 Linux VPS 上，零云端托管。商业版仅需只读 API 权限，本机硬件指纹加密落盘且前端永不回显。',
       fq6: '购买商业版后如何交付？支持哪些支付方式？',
       fa6: '支持 USDT（Arbitrum One / BEP20 / ERC20）7×24 链上核验并邮件交付 v1.5 完整商业包、双语 PDF 部署手册与 RSA-2048 双设备授权码；弹窗内同时预留 Creem（支付宝 / 国际银行卡）通道。',
-      ck_title: '获取正版自托管授权（v1.6.0 · V5.2）',
+      ck_title: '获取正版自托管授权（v1.6.1 · V5.2）',
       ck_tab_usdt: 'USDT 链上直付（7×24 自动发卡）',
       ck_tab_creem: '支付宝 / 银行卡（Creem 预留通道）',
       ck_s1: '步骤 1 · USDT 链上直付（独立 Web3 收款钱包）',
@@ -382,10 +382,10 @@
       title: 'Atlas Risk Cockpit — Local 8-Layer Pre-Trade Risk Firewall',
       brand_sub: 'RISK COCKPIT',
       nav_prev: 'Console', nav_arch: 'v1.5 Firewall', nav_verify: 'Audit Ledger', nav_inc: 'Post-Mortems', nav_price: 'Pricing', nav_faq: 'FAQ', nav_demo: 'Live V5.2 Demo →',
-      hero_pill: 'Broker-Agnostic · No Binance Required · Deterministic Mechanical Brake for Any Bot & AI Agent (v1.6.0 MIT)',
+      hero_pill: 'Broker-Agnostic · No Binance Required · Deterministic Mechanical Brake for Any Bot & AI Agent (v1.6.1 MIT)',
       hero_h1: 'AI Writes Your Strategy.<br />Never Let a Probabilistic Model Guard Your Stops.',
       hero_sub: '<strong>Broker-agnostic, currency-agnostic (USD/EUR/CNY/USDC), zero dependencies, zero custody of trade keys.</strong> Local <strong>8-Layer Fail-Closed Pre-Trade Risk Firewall</strong> for <strong>Hyperliquid · IBKR · MetaTrader 5 (Forex/Prop) · Alpaca · VnPy · Freqtrade · CCXT · Kronos / LLM bots</strong> + <strong>V5.2 Multi-Asset Cockpit</strong>.',
-      cta_demo: 'Launch V5.2 Demo →', cta_price: 'Compare Editions', cta_gh: 'GitHub v1.6.0 ↗',
+      cta_demo: 'Launch V5.2 Demo →', cta_price: 'Compare Editions', cta_gh: 'GitHub v1.6.1 ↗',
       p1_k: '8-Layer Fail-Closed', p1_v: 'Includes holiday/thin-market entry_pause switch; broken config or timeout defaults to deny',
       p2_k: 'Pre-Flight Canary', p2_v: 'Read-only pre-session 3-track self-check + non-blocking shadow mode & audit reports',
       p3_k: 'SHA-256 / HMAC', p3_v: 'Cross-process locked fsynced SHA-256 / optional HMAC audit chain + Prometheus /metrics',
@@ -395,9 +395,9 @@
       ai_spec: 'Inspect llms.txt ↗',
       ai_copy: 'Copy Prompt for AI',
       ai_copied: 'Copied! Paste to your AI ✓',
-      ai_prompt: 'Read ' + LLMS_URL + ' and deploy Atlas Risk Guard v1.6.0 locally for me: install atlas-risk-guard, start the clean authenticated atlas-gate-server (never demo_server.py) on 127.0.0.1:8899 with ATLAS_API_TOKEN in non-blocking shadow mode, wire my bot if present, and verify with atlas-preflight-canary and /health.',
+      ai_prompt: 'Read ' + LLMS_URL + ' and deploy Atlas Risk Guard v1.6.1 locally for me: install atlas-risk-guard, start the clean authenticated atlas-gate-server (never demo_server.py) on 127.0.0.1:8899 with ATLAS_API_TOKEN in non-blocking shadow mode, wire my bot if present, and verify with atlas-preflight-canary and /health.',
       vb_pill: 'PUBLIC FORWARD AUDIT · 90-DAY FREEZE',
-      vb_desc: 'Zero balances shown · Pre-registered ruleset SHA-256 74a0e1a4...1a2c · 30/30 adversarial tests PASS · Bi-weekly pure-% & replay parity',
+      vb_desc: 'Zero balances shown · Pre-registered ruleset SHA-256 1b63bf01...7c96 · 36/36 adversarial tests PASS · Bi-weekly pure-% & replay parity',
       vb_cta: 'Inspect Audit Ledger →',
       tab_console: 'Obsidian Dark Desk', tab_wall: 'Spatial Wallpaper', tab_intel: 'Attribution & % Curve', tab_gate: 'v1.5 Gate & Canary', tab_portal: 'Spatial Portal',
       auto_on: 'Playing', auto_off: 'Paused', zoom_btn: 'Full Screen',
@@ -475,7 +475,7 @@
       delivery_note: 'Supports 24/7 automated USDT on-chain delivery (Arbitrum One / BEP20 / ERC20) with Creem Alipay / Visa / Mastercard checkout pre-wired. Delivers v1.5 commercial bundle + RSA-2048 2-device key + bilingual PDF guide.',
       presales_tg_txt: 'Questions before buying (exchange support, Linux VPS setup, or white-label)?',
       presales_tg_btn: 'Chat on Telegram (@AtlasRISK) ↗',
-      cmp_col0: 'Shipped v1.6.0 · V5.2 Deliverable Module', cmp_col1: 'MIT ($0)', cmp_col2: 'Pro ($199)', cmp_col3: 'Macro ($349)', cmp_col4: 'White-Label ($999)',
+      cmp_col0: 'Shipped v1.6.1 · V5.2 Deliverable Module', cmp_col1: 'MIT ($0)', cmp_col2: 'Pro ($199)', cmp_col3: 'Macro ($349)', cmp_col4: 'White-Label ($999)',
       r1: 'Local 8-Layer Fail-Closed Gate API (enforce/shadow + holiday entry_pause + params_by)',
       r2: 'Pre-Flight Canary Probe + Freqtrade AtlasGuardMixin + @atlas_guard Zero-Dep SDK',
       r3: 'Prometheus /metrics, Grafana JSON, SHA-256 Audit Chain & atlas-audit-report CLI',
@@ -497,12 +497,12 @@
       fq3: 'If the 8-layer Risk Gate is open-source MIT, what do Pro & Macro add?',
       fa3: 'MIT gives you full auditable risk-gate core and the V5.2 frontend. Pro ($199) adds the turnkey read-only Binance live collector, hardware-encrypted vault, live % equity analytics, and Windows .exe tray bundle; Macro ($349) adds automated AI catalyst VETO feeds, 15m anomaly attribution, FOMC/earnings feeds, and Linux systemd 24/7 self-healing watchdogs + Pre-Flight Canary timers.',
       fq4: 'Why fsynced SHA-256 / HMAC audit logs and Prometheus /metrics?',
-      fa4: 'Every evaluation appends a sequenced, config_sha256-tagged receipt to pre_trade_audit.jsonl via cross-process file lock + O_APPEND + fsync; verify_audit enforces genesis-to-tip integrity (catches edits & head truncation) and supports out-of-band ATLAS_AUDIT_HMAC_KEY signing. Native /metrics plugs into Prometheus & Grafana with zero external dependencies.',
+      fa4: 'Every evaluation appends a sequenced, config_sha256-tagged receipt to pre_trade_audit.jsonl via cross-process file lock + O_APPEND + fsync; verify_audit enforces genesis-to-tip integrity (catches edits & head truncation) and supports out-of-band ATLAS_AUDIT_HMAC_KEY signing (pair with off-host shipping/anchoring to detect tail truncation). Native /metrics plugs into Prometheus & Grafana with zero external dependencies.',
       fq5: 'Do I ever upload exchange API keys to any cloud server?',
       fa5: 'Never. Atlas runs 100% locally on your Windows PC, Mac, or private Linux VPS with zero cloud custody. Commercial live sync requires read-only API permissions only, encrypted at rest using your local machine fingerprint.',
       fq6: 'How are commercial editions delivered and what payment methods work?',
       fa6: 'Instant 24/7 automated delivery via USDT (Arbitrum One / BEP20 / ERC20) emails your v1.5 bundle, bilingual PDF guide, and RSA-2048 2-device key upon on-chain verification. Creem (Alipay / Visa / Mastercard) checkout is also pre-wired in the checkout modal.',
-      ck_title: 'Get Your Self-Hosted License (v1.6.0 · V5.2)',
+      ck_title: 'Get Your Self-Hosted License (v1.6.1 · V5.2)',
       ck_tab_usdt: 'USDT On-Chain (24/7 Auto-Delivery)',
       ck_tab_creem: 'Alipay / Card (Creem Reserved)',
       ck_s1: 'Step 1 · Pay via USDT (Dedicated Web3 Wallet)',
@@ -572,7 +572,7 @@
     var capEl = document.getElementById('stage-caption');
     if (capEl) capEl.innerHTML = '<b>' + lbl + '</b>' + (curLang === 'en' ? s.en : s.zh);
     var cntEl = document.getElementById('stage-counter');
-    if (cntEl) cntEl.textContent = '0' + (idx + 1) + ' / 0' + SHOT_ORDER.length + ' · v1.6.0 · V5.2';
+    if (cntEl) cntEl.textContent = '0' + (idx + 1) + ' / 0' + SHOT_ORDER.length + ' · v1.6.1 · V5.2';
     document.querySelectorAll('[data-shot]').forEach(function (b) {
       var isAct = b.getAttribute('data-shot') === curShot;
       b.classList.remove('active', 'playing');

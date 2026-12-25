@@ -119,6 +119,40 @@ def _parse_iso(raw: Any) -> datetime | None:
         return None
 
 
+def _timestamp_age_seconds(raw: Any, now: datetime, *, max_future_skew_s: float = 60.0) -> float | None:
+    """Return age in seconds for an ISO-8601 timestamp; rejects future-skewed timestamps (>60s) as stale (`inf`)."""
+    dt = _parse_iso(raw)
+    if dt is None:
+        return None
+    delta = (now - dt).total_seconds()
+    if delta < -max_future_skew_s:
+        return float("inf")
+    return max(0.0, delta)
+
+
+def _check_open_position_stop(row: dict[str, Any]) -> tuple[bool, str]:
+    """Validate an open position carries a positive, directionally valid exchange stop-loss."""
+    sp = _num(row.get("exchange_stop_price"))
+    if sp is None or sp <= 0:
+        return False, "missing_or_non_positive_stop"
+
+    raw_dir = str(row.get("direction") or row.get("side") or "").strip().upper()
+    direction = "LONG" if raw_dir in ("LONG", "BUY") else ("SHORT" if raw_dir in ("SHORT", "SELL") else "")
+    if not direction:
+        sq = _num(row.get("signed_quantity"))
+        if sq is not None and sq > 0:
+            direction = "LONG"
+        elif sq is not None and sq < 0:
+            direction = "SHORT"
+
+    mark = _num(row.get("mark_price"))
+    if direction == "LONG" and mark is not None and mark > 0 and sp >= mark:
+        return False, f"long_stop_invalid({sp}>={mark})"
+    if direction == "SHORT" and mark is not None and mark > 0 and sp <= mark:
+        return False, f"short_stop_invalid({sp}<={mark})"
+    return True, "ok"
+
+
 def _num(val: Any) -> float | None:
     if isinstance(val, bool) or val is None:
         return None
@@ -841,12 +875,28 @@ class PreTradeRiskGate:
         return _num(bal.get("total_wallet_balance") or bal.get("equity"))
 
     @staticmethod
-    def _context_age_seconds(status: dict[str, Any], news: dict[str, Any], now: datetime) -> float | None:
-        for raw in (news.get("checked_at"), news.get("captured_at"), status.get("captured_at"), status.get("checked_at")):
-            dt = _parse_iso(raw)
-            if dt is not None:
-                return max(0.0, (now - dt).total_seconds())
+    def _status_age_seconds(status: dict[str, Any], now: datetime) -> float | None:
+        """Freshness of account/position/catalyst_veto snapshot (`status` ONLY — never masked by `news`)."""
+        for raw in (status.get("captured_at"), status.get("checked_at")):
+            age = _timestamp_age_seconds(raw, now)
+            if age is not None:
+                return age
         return None
+
+    @staticmethod
+    def _news_age_seconds(news: dict[str, Any], now: datetime) -> float | None:
+        """Freshness of calendar/news events snapshot (`news` ONLY — never masked by `status`)."""
+        for raw in (news.get("checked_at"), news.get("captured_at")):
+            age = _timestamp_age_seconds(raw, now)
+            if age is not None:
+                return age
+        return None
+
+    @classmethod
+    def _context_age_seconds(cls, status: dict[str, Any], news: dict[str, Any], now: datetime) -> float | None:
+        """Worst-case freshness across status and news; returns None if timestamps are absent."""
+        ages = [a for a in (cls._status_age_seconds(status, now), cls._news_age_seconds(news, now)) if a is not None]
+        return max(ages) if ages else None
 
     def _commit_audit_and_metrics(self, receipt: dict[str, Any], elapsed_s: float) -> dict[str, Any]:
         with self._lock:
@@ -1156,29 +1206,44 @@ class PreTradeRiskGate:
         else:
             equity = req_equity if (req_equity is not None and req_equity > 0) else live_equity
 
-        # Exchange rounding filters (take stricter of configured vs caller-supplied filters)
+        # Exchange rounding filters: callers can NEVER weaken configured symbol_exchange_filters!
         cfg_flt = cfg.symbol_exchange_filters.get(sym, {})
         cfg_min_notional = _num(cfg_flt.get("min_notional"))
         cfg_step_size = _num(cfg_flt.get("step_size"))
-        req_min_notional = _num(safe_payload.get("min_notional"))
-        req_step_size = _num(safe_payload.get("step_size"))
+        raw_req_min_not = safe_payload.get("min_notional")
+        raw_req_step = safe_payload.get("step_size")
+        req_min_notional = _num(raw_req_min_not)
+        req_step_size = _num(raw_req_step)
         filter_error = (
-            (req_min_notional is not None and req_min_notional < 0)
-            or (req_step_size is not None and req_step_size < 0)
+            (raw_req_min_not is not None and (req_min_notional is None or req_min_notional < 0))
+            or (raw_req_step is not None and (req_step_size is None or req_step_size < 0))
         )
         eff_min_notional = max(
             [v for v in (cfg_min_notional, req_min_notional) if v is not None and v > 0],
             default=None,
         )
-        eff_step_size = req_step_size if (req_step_size is not None and req_step_size > 0) else cfg_step_size
 
+        # Evaluate rounding under configured step_size AND request step_size separately,
+        # picking whichever yields the STRICTER (larger) effective_notional so no caller
+        # can ever bypass configured exchange step rounding with a smaller request step_size.
+        eff_step_size: float | None = None
         effective_notional: float | None = None
         effective_qty: float | None = None
         rounding_amp = 1.0
         if raw_notional is not None and raw_notional > 0 and not filter_error:
-            effective_notional, effective_qty, rounding_amp = _apply_exchange_rounding(
-                raw_notional, entry, eff_min_notional, eff_step_size
-            )
+            candidates: list[tuple[float, float | None, float, float | None]] = []
+            if cfg_step_size is not None and cfg_step_size > 0:
+                c_not, c_qty, c_amp = _apply_exchange_rounding(raw_notional, entry, eff_min_notional, cfg_step_size)
+                candidates.append((c_not, c_qty, c_amp, cfg_step_size))
+            if req_step_size is not None and req_step_size > 0:
+                r_not, r_qty, r_amp = _apply_exchange_rounding(raw_notional, entry, eff_min_notional, req_step_size)
+                candidates.append((r_not, r_qty, r_amp, req_step_size))
+            if candidates:
+                effective_notional, effective_qty, rounding_amp, eff_step_size = max(candidates, key=lambda x: x[0])
+            else:
+                effective_notional, effective_qty, rounding_amp = _apply_exchange_rounding(
+                    raw_notional, entry, eff_min_notional, None
+                )
 
         is_crypto = sec == "crypto"
 
@@ -1272,6 +1337,31 @@ class PreTradeRiskGate:
 
         # 4. Live exposure, leverage, sector slot cap & existing stop coverage
         # Server-authoritative positions when context_provider is attached (unless trust_request_positions=True).
+        status_age_s = self._status_age_seconds(status, now) if self._context_provider is not None else None
+        news_age_s = self._news_age_seconds(news, now) if self._context_provider is not None else None
+        enforce_freshness = cfg.require_live_context and cfg.context_max_age_seconds > 0
+
+        # Independent account snapshot (`status`) freshness check: fresh `news` can NEVER mask stale equity/positions!
+        uses_server_account_state = self._context_provider is not None and (
+            not cfg.trust_request_positions or not cfg.trust_request_equity
+        )
+        if uses_server_account_state and enforce_freshness:
+            if status_age_s is None:
+                record("ACCOUNT_CONTEXT_FRESHNESS", False, "ACCOUNT_CONTEXT_TIMESTAMP_MISSING_FAIL_CLOSED",
+                       "Fail-Closed: authoritative status snapshot missing valid captured_at/checked_at timestamp",
+                       {"max_age_seconds": cfg.context_max_age_seconds})
+            elif status_age_s > cfg.context_max_age_seconds:
+                age_detail = "future_clock_skew" if math.isinf(status_age_s) else f"{int(status_age_s)}s"
+                record("ACCOUNT_CONTEXT_FRESHNESS", False, "ACCOUNT_CONTEXT_STALE_FAIL_CLOSED",
+                       f"Fail-Closed: account status snapshot age {age_detail} > {int(cfg.context_max_age_seconds)}s",
+                       {
+                           "status_age_seconds": None if math.isinf(status_age_s) else round(status_age_s, 1),
+                           "max_age_seconds": cfg.context_max_age_seconds,
+                       })
+            else:
+                record("ACCOUNT_CONTEXT_FRESHNESS", True, "OK",
+                       f"status_age={int(status_age_s)}s <= {int(cfg.context_max_age_seconds)}s")
+
         request_positions_ignored = False
         if self._context_provider is not None:
             if cfg.trust_request_positions and isinstance(safe_payload.get("open_positions"), list):
@@ -1306,16 +1396,19 @@ class PreTradeRiskGate:
         if live_pos is not None:
             open_syms = [normalize_symbol(p.get("pair") or p.get("symbol")) for p in live_pos]
             same_sec_cnt = sum(1 for s in open_syms if sector_of(s, cfg.custom_sectors) == sec)
-            unprotected = [
-                normalize_symbol(p.get("pair") or p.get("symbol"))
-                for p in live_pos
-                if not _num(p.get("exchange_stop_price"))
-            ]
+            unprotected: list[str] = []
+            unprotected_reasons: dict[str, str] = {}
+            for p in live_pos:
+                psym = normalize_symbol(p.get("pair") or p.get("symbol")) or "UNKNOWN"
+                stop_ok, stop_reason = _check_open_position_stop(p)
+                if not stop_ok:
+                    unprotected.append(psym)
+                    unprotected_reasons[psym] = stop_reason
 
             if cfg.fail_closed_on_unprotected and unprotected:
                 record("EXISTING_STOP_COVERAGE", False, "EXISTING_POSITION_UNPROTECTED",
-                       f"Fail-Closed: open position(s) missing exchange stop-loss: {', '.join(unprotected[:5])}",
-                       {"unprotected_symbols": unprotected[:10]})
+                       f"Fail-Closed: open position(s) missing valid positive exchange stop-loss: {', '.join(unprotected[:5])}",
+                       {"unprotected_symbols": unprotected[:10], "reasons": unprotected_reasons})
             else:
                 record("EXISTING_STOP_COVERAGE", True, "OK", f"{len(live_pos)} open positions verified")
 
@@ -1370,14 +1463,14 @@ class PreTradeRiskGate:
                 record("TOTAL_LEVERAGE_CAP", True, "SKIPPED_BY_CONFIG",
                        "require_risk_inputs=False: notional_usdt or equity_usdt omitted")
 
-        # 5. Macro FOMC blackout & US ±24h earnings guard (strict live context check when enabled)
-        ctx_age_s = self._context_age_seconds(status, news, now) if self._context_provider is not None else None
-        ctx_stale = (
-            ctx_age_s is not None
-            and cfg.context_max_age_seconds > 0
-            and ctx_age_s > cfg.context_max_age_seconds
-        )
+        # 5. Macro FOMC blackout & US ±24h earnings guard (independent `news` timestamp freshness enforced!)
         has_calendar = self._context_provider is not None and isinstance(news.get("calendar"), list)
+        news_ts_missing = enforce_freshness and news_age_s is None
+        news_stale = (
+            cfg.context_max_age_seconds > 0
+            and news_age_s is not None
+            and news_age_s > cfg.context_max_age_seconds
+        )
         cal = news.get("calendar") if has_calendar else []
 
         fomc_hits = []
@@ -1408,10 +1501,15 @@ class PreTradeRiskGate:
             else:
                 record("MACRO_BLACKOUT", True, "SKIPPED_NO_CONTEXT_BY_CONFIG",
                        "require_live_context=False: calendar context not attached")
-        elif ctx_stale:
+        elif news_ts_missing:
+            record("MACRO_BLACKOUT", False, "MACRO_CONTEXT_TIMESTAMP_MISSING_FAIL_CLOSED",
+                   "Fail-Closed: calendar news snapshot missing valid checked_at/captured_at timestamp",
+                   {"max_age_seconds": cfg.context_max_age_seconds})
+        elif news_stale:
+            age_txt = "future_clock_skew" if math.isinf(news_age_s or 0.0) else f"{int(news_age_s or 0)}s"
             record("MACRO_BLACKOUT", False, "MACRO_CONTEXT_STALE_FAIL_CLOSED",
-                   f"Fail-Closed: calendar context age {int(ctx_age_s or 0)}s > {int(cfg.context_max_age_seconds)}s",
-                   {"context_age_seconds": round(ctx_age_s or 0.0, 1), "max_age_seconds": cfg.context_max_age_seconds})
+                   f"Fail-Closed: calendar context age {age_txt} > {int(cfg.context_max_age_seconds)}s",
+                   {"context_age_seconds": None if math.isinf(news_age_s or 0.0) else round(news_age_s or 0.0, 1), "max_age_seconds": cfg.context_max_age_seconds})
         elif fomc_hits:
             record("MACRO_BLACKOUT", False, "FOMC_MACRO_BLACKOUT_ACTIVE", "; ".join(fomc_hits[:2]),
                    {"events": fomc_hits[:2], "window_hours": cfg.fomc_blackout_hours})
@@ -1428,24 +1526,41 @@ class PreTradeRiskGate:
             else:
                 record("EARNINGS_GUARD", True, "SKIPPED_NO_CONTEXT_BY_CONFIG",
                        "require_live_context=False: calendar context not attached")
-        elif ctx_stale:
+        elif news_ts_missing:
+            record("EARNINGS_GUARD", False, "EARNINGS_CONTEXT_TIMESTAMP_MISSING_FAIL_CLOSED",
+                   "Fail-Closed: earnings calendar snapshot missing valid checked_at/captured_at timestamp",
+                   {"max_age_seconds": cfg.context_max_age_seconds})
+        elif news_stale:
+            age_txt = "future_clock_skew" if math.isinf(news_age_s or 0.0) else f"{int(news_age_s or 0)}s"
             record("EARNINGS_GUARD", False, "EARNINGS_CONTEXT_STALE_FAIL_CLOSED",
-                   f"Fail-Closed: calendar context age {int(ctx_age_s or 0)}s > {int(cfg.context_max_age_seconds)}s",
-                   {"context_age_seconds": round(ctx_age_s or 0.0, 1), "max_age_seconds": cfg.context_max_age_seconds})
+                   f"Fail-Closed: calendar context age {age_txt} > {int(cfg.context_max_age_seconds)}s",
+                   {"context_age_seconds": None if math.isinf(news_age_s or 0.0) else round(news_age_s or 0.0, 1), "max_age_seconds": cfg.context_max_age_seconds})
         elif earn_hits:
             record("EARNINGS_GUARD", False, "EARNINGS_WINDOW_24H_PROTECTION", "; ".join(earn_hits[:2]),
                    {"events": earn_hits[:2]})
         else:
             record("EARNINGS_GUARD", True, "OK", "no ±24h earnings conflict")
 
-        # 6. News Catalyst VETO gate (24h freshness & live context enforced)
-        has_news_context = (
-            self._context_provider is not None
-            and (isinstance(status.get("catalyst_veto"), dict) or isinstance(news.get("events"), list))
+        # 6. News Catalyst VETO gate (24h freshness & independent status/news freshness enforced)
+        has_catalyst_block = self._context_provider is not None and isinstance(status.get("catalyst_veto"), dict)
+        has_events_list = self._context_provider is not None and isinstance(news.get("events"), list)
+        has_news_context = has_catalyst_block or has_events_list
+
+        veto_ts_missing = enforce_freshness and (
+            (has_events_list and news_age_s is None)
+            or (has_catalyst_block and status_age_s is None)
         )
+        veto_stale_ages = []
+        if cfg.context_max_age_seconds > 0:
+            if has_events_list and news_age_s is not None and news_age_s > cfg.context_max_age_seconds:
+                veto_stale_ages.append(news_age_s)
+            if has_catalyst_block and status_age_s is not None and status_age_s > cfg.context_max_age_seconds:
+                veto_stale_ages.append(status_age_s)
+        veto_stale = len(veto_stale_ages) > 0
+
         veto_hits = []
         max_age_sec = cfg.news_freshness_hours * 3600.0
-        if cfg.news_veto_enabled and has_news_context and not ctx_stale and sym:
+        if cfg.news_veto_enabled and has_news_context and not veto_ts_missing and not veto_stale and sym:
             cv_active = (status.get("catalyst_veto") or {}).get("active") or {}
             if isinstance(cv_active, dict):
                 for k, vrow in cv_active.items():
@@ -1481,10 +1596,16 @@ class PreTradeRiskGate:
             else:
                 record("NEWS_CATALYST_VETO", True, "SKIPPED_NO_CONTEXT_BY_CONFIG",
                        "require_live_context=False: news context not attached")
-        elif ctx_stale:
+        elif veto_ts_missing:
+            record("NEWS_CATALYST_VETO", False, "NEWS_CONTEXT_TIMESTAMP_MISSING_FAIL_CLOSED",
+                   "Fail-Closed: news/catalyst snapshot missing valid checked_at/captured_at timestamp",
+                   {"max_age_seconds": cfg.context_max_age_seconds})
+        elif veto_stale:
+            worst_age = max(veto_stale_ages)
+            age_txt = "future_clock_skew" if math.isinf(worst_age) else f"{int(worst_age)}s"
             record("NEWS_CATALYST_VETO", False, "NEWS_CONTEXT_STALE_FAIL_CLOSED",
-                   f"Fail-Closed: news context age {int(ctx_age_s or 0)}s > {int(cfg.context_max_age_seconds)}s",
-                   {"context_age_seconds": round(ctx_age_s or 0.0, 1), "max_age_seconds": cfg.context_max_age_seconds})
+                   f"Fail-Closed: news/catalyst context age {age_txt} > {int(cfg.context_max_age_seconds)}s",
+                   {"context_age_seconds": None if math.isinf(worst_age) else round(worst_age, 1), "max_age_seconds": cfg.context_max_age_seconds})
         elif veto_hits:
             record("NEWS_CATALYST_VETO", False, "CATALYST_VETO_ACTIVE", veto_hits[0],
                    {"headlines": veto_hits[:2]})

@@ -730,7 +730,7 @@ class TestPreTradeRiskGateCore(unittest.TestCase):
         with tempfile.TemporaryDirectory() as td:
             gate = PreTradeRiskGate(data_dir=td, config=GateConfig.standalone_rules_only())
             self.assertEqual(gate.health_snapshot()["version"], __version__)
-            self.assertEqual(__version__, "1.6.0")
+            self.assertEqual(__version__, "1.6.1")
             r = gate.evaluate({
                 "symbol": "BTC", "side": "LONG", "entry_price": 100.0, "stop_price": 98.0,
                 "notional_usdt": 100.0, "equity_usdt": 1000.0, "open_positions": [],
@@ -751,6 +751,191 @@ class TestPreTradeRiskGateCore(unittest.TestCase):
                 GateConfig(max_other_sector_positions=0).validate()
             with self.assertRaises(ValueError):
                 GateConfig(symbol_exchange_filters={"BTC": {"min_notional": -10}}).validate()
+
+    def test_29_caller_step_size_cannot_weaken_configured_exchange_filter(self):
+        with tempfile.TemporaryDirectory() as td:
+            gate = PreTradeRiskGate(
+                data_dir=td,
+                config=GateConfig.standalone_rules_only(
+                    mode="enforce",
+                    max_loss_per_trade_pct=1.0,
+                    symbol_exchange_filters={"BTC": {"step_size": 10.0}},
+                ),
+            )
+            # Without request step_size: 10050 / 100 = 100.5 -> rounded up to 110 qty ($11000) -> 1.09% > 1.00% DENY
+            r_cfg = gate.evaluate({
+                "symbol": "BTC", "side": "LONG",
+                "entry_price": 100.0, "stop_price": 99.0,  # 1.0% stop
+                "notional_usdt": 10050.0, "equity_usdt": 10100.0,
+                "open_positions": [],
+            })
+            self.assertFalse(r_cfg["allow"])
+            self.assertIn("TRADE_RISK_EXCEEDS_LIMIT", r_cfg["blocked_by"])
+
+            # Caller attempts to weaken configured step_size=10.0 by passing step_size=0.5 -> MUST STILL DENY!
+            r_bypass = gate.evaluate({
+                "symbol": "BTC", "side": "LONG",
+                "entry_price": 100.0, "stop_price": 99.0,
+                "notional_usdt": 10050.0, "equity_usdt": 10100.0,
+                "step_size": 0.5,
+                "open_positions": [],
+            })
+            self.assertFalse(r_bypass["allow"], r_bypass)
+            self.assertIn("TRADE_RISK_EXCEEDS_LIMIT", r_bypass["blocked_by"])
+            v = [x for x in r_bypass["violations"] if x["code"] == "TRADE_RISK_EXCEEDS_LIMIT"][0]
+            self.assertAlmostEqual(v["details"]["effective_notional"], 11000.0, places=2)
+
+            # Non-numeric malformed step_size/min_notional fails closed as INVALID_EXCHANGE_FILTER
+            r_mal = gate.evaluate({
+                "symbol": "BTC", "side": "LONG",
+                "entry_price": 100.0, "stop_price": 99.0,
+                "notional_usdt": 100.0, "equity_usdt": 10100.0,
+                "step_size": "not-a-number",
+                "open_positions": [],
+            })
+            self.assertFalse(r_mal["allow"])
+            self.assertIn("INVALID_EXCHANGE_FILTER", r_mal["blocked_by"])
+
+    def test_30_context_without_timestamps_fails_closed(self):
+        # Structurally complete status & news WITHOUT captured_at/checked_at -> MUST FAIL CLOSED!
+        undated_provider = lambda: (
+            {
+                "operator_summary": {
+                    "position_exposure": {"rows": []},
+                    "account_balance": {"equity": 1000.0},
+                },
+                "catalyst_veto": {"active": {}},
+            },
+            {"calendar": [], "events": []},
+        )
+        with tempfile.TemporaryDirectory() as td:
+            gate = PreTradeRiskGate(
+                data_dir=td,
+                config=GateConfig(mode="enforce"),
+                context_provider=undated_provider,
+            )
+            res = gate.evaluate({
+                "symbol": "BTC/USDT:USDT", "side": "LONG",
+                "entry_price": 100.0, "stop_price": 98.0, "notional_usdt": 100.0,
+            })
+            self.assertFalse(res["allow"], res)
+            self.assertIn("ACCOUNT_CONTEXT_TIMESTAMP_MISSING_FAIL_CLOSED", res["blocked_by"])
+            self.assertIn("MACRO_CONTEXT_TIMESTAMP_MISSING_FAIL_CLOSED", res["blocked_by"])
+            self.assertIn("EARNINGS_CONTEXT_TIMESTAMP_MISSING_FAIL_CLOSED", res["blocked_by"])
+            self.assertIn("NEWS_CONTEXT_TIMESTAMP_MISSING_FAIL_CLOSED", res["blocked_by"])
+
+            # Pre-flight canary must also fail on undated context feeds
+            can = run_preflight_canary(gate)
+            self.assertEqual(can["status"], "FAIL")
+            self.assertIn("ACCOUNT_CONTEXT_TIMESTAMP_MISSING", can["failures"])
+            self.assertIn("NEWS_CONTEXT_TIMESTAMP_MISSING", can["failures"])
+
+    def test_31_fresh_news_cannot_mask_stale_account_status_and_future_skew_rejected(self):
+        now = datetime.now(timezone.utc)
+        # Fresh news (now) + 1-day-old account status -> MUST DENY on stale status!
+        mixed_provider = lambda: (
+            {
+                "captured_at": (now - timedelta(days=1)).isoformat(),
+                "operator_summary": {
+                    "position_exposure": {"rows": []},
+                    "account_balance": {"equity": 1000.0},
+                },
+                "catalyst_veto": {"active": {}},
+            },
+            {"checked_at": now.isoformat(), "calendar": [], "events": []},
+        )
+        with tempfile.TemporaryDirectory() as td:
+            gate = PreTradeRiskGate(data_dir=td, config=GateConfig(mode="enforce"), context_provider=mixed_provider)
+            res = gate.evaluate({
+                "symbol": "BTC/USDT:USDT", "side": "LONG",
+                "entry_price": 100.0, "stop_price": 98.0, "notional_usdt": 100.0,
+            })
+            self.assertFalse(res["allow"], res)
+            self.assertIn("ACCOUNT_CONTEXT_STALE_FAIL_CLOSED", res["blocked_by"])
+            self.assertIn("NEWS_CONTEXT_STALE_FAIL_CLOSED", res["blocked_by"])
+
+            # Future-dated timestamps (> 60s clock skew spoof) MUST ALSO FAIL CLOSED!
+            future_provider = lambda: (
+                {
+                    "captured_at": (now + timedelta(days=365)).isoformat(),
+                    "operator_summary": {
+                        "position_exposure": {"rows": []},
+                        "account_balance": {"equity": 1000.0},
+                    },
+                    "catalyst_veto": {"active": {}},
+                },
+                {"checked_at": (now + timedelta(days=365)).isoformat(), "calendar": [], "events": []},
+            )
+            gate_fut = PreTradeRiskGate(data_dir=td, config=GateConfig(mode="enforce"), context_provider=future_provider)
+            res_fut = gate_fut.evaluate({
+                "symbol": "BTC/USDT:USDT", "side": "LONG",
+                "entry_price": 100.0, "stop_price": 98.0, "notional_usdt": 100.0,
+            })
+            self.assertFalse(res_fut["allow"], res_fut)
+            self.assertIn("ACCOUNT_CONTEXT_STALE_FAIL_CLOSED", res_fut["blocked_by"])
+            self.assertIn("MACRO_CONTEXT_STALE_FAIL_CLOSED", res_fut["blocked_by"])
+
+    def test_32_negative_zero_and_inverted_existing_stop_prices_fail_closed(self):
+        with tempfile.TemporaryDirectory() as td:
+            gate = PreTradeRiskGate(data_dir=td, config=GateConfig.standalone_rules_only(mode="enforce"))
+            for bad_pos in (
+                {"pair": "XAU/USDT:USDT", "direction": "LONG", "mark_price": "2700", "net_notional": "100", "exchange_stop_price": "-1"},
+                {"pair": "XAU/USDT:USDT", "direction": "LONG", "mark_price": "2700", "net_notional": "100", "exchange_stop_price": "0"},
+                {"pair": "XAU/USDT:USDT", "direction": "LONG", "mark_price": "2700", "net_notional": "100", "exchange_stop_price": "2750"},
+                {"pair": "AMZN/USDT:USDT", "direction": "SHORT", "mark_price": "225", "net_notional": "100", "exchange_stop_price": "220"},
+            ):
+                res = gate.evaluate({
+                    "symbol": "BTC/USDT:USDT", "side": "LONG",
+                    "entry_price": 100.0, "stop_price": 98.0,
+                    "notional_usdt": 100.0, "equity_usdt": 1000.0,
+                    "open_positions": [bad_pos],
+                })
+                self.assertFalse(res["allow"], f"Expected DENY for bad open stop {bad_pos}")
+                self.assertIn("EXISTING_POSITION_UNPROTECTED", res["blocked_by"])
+
+    def test_33_audit_report_html_escapes_malicious_fields(self):
+        with tempfile.TemporaryDirectory() as td:
+            p = pathlib.Path(td) / "pre_trade_audit.jsonl"
+            fake_rec = {
+                "checked_at": datetime.now(timezone.utc).isoformat(),
+                "decision": "DENY",
+                "outcome_type": "BUSINESS_REJECT",
+                "would_block": True,
+                "symbol": "<script>alert(1)</script>",
+                "side": "LONG",
+                "violations": [{
+                    "policy": "MAX_STOP_DISTANCE",
+                    "code": "FINAL_STOP_DISTANCE_INVALID",
+                    "details": {"stop_pct": 9.5, "max_stop_pct": 6.0},
+                }],
+                "audit": {"seq": "<img src=x onerror=alert(2)>", "prev_sha256": "0" * 64, "entry_sha256": "a" * 64},
+            }
+            p.write_text(json.dumps(fake_rec) + "\n", encoding="utf-8")
+            rep = build_audit_report(p)
+            html_out = render_html_report(rep)
+            self.assertNotIn("<script>alert(1)</script>", html_out)
+            self.assertNotIn("<img src=x onerror=alert(2)>", html_out)
+            self.assertIn("&lt;script&gt;alert(1)&lt;/script&gt;", html_out)
+
+    def test_34_hmac_verify_exposes_head_anchor_for_tail_truncation_auditing(self):
+        with tempfile.TemporaryDirectory() as td:
+            key = "anchor-hmac-secret"
+            gate = PreTradeRiskGate(data_dir=td, config=GateConfig.standalone_rules_only(), hmac_key=key)
+            for _ in range(3):
+                gate.evaluate({
+                    "symbol": "BTC", "side": "LONG", "entry_price": 100.0, "stop_price": 98.0,
+                    "notional_usdt": 100.0, "equity_usdt": 1000.0, "open_positions": [],
+                })
+            full = verify_audit_chain(gate.audit_path, hmac_key=key)
+            self.assertTrue(full["ok"])
+            self.assertEqual(full["last_seq"], 3)
+            self.assertEqual(len(full["head_sha256"]), 64)
+            # If last record is dropped (tail truncation), local last_seq & head_sha256 diverge from external anchor!
+            lines = [ln for ln in gate.audit_path.read_text(encoding="utf-8").splitlines() if ln.strip()]
+            gate.audit_path.write_text("\n".join(lines[:2]) + "\n", encoding="utf-8")
+            after_tail_drop = verify_audit_chain(gate.audit_path, hmac_key=key)
+            self.assertNotEqual(after_tail_drop["head_sha256"], full["head_sha256"])
+            self.assertEqual(after_tail_drop["last_seq"], 2)
 
 
 class TestProductionServerSecurity(unittest.TestCase):

@@ -1,4 +1,4 @@
-# Atlas Risk Cockpit v1.6.0 (V5.2) — AI Agent Auto-Deploy & Reference Spec
+# Atlas Risk Cockpit v1.6.1 (V5.2) — AI Agent Auto-Deploy & Reference Spec
 
 > Local 8-Layer Strict Fail-Closed Pre-Trade Risk Firewall SDK (`pip install atlas-risk-guard`, Python 3.10+ stdlib only, `dependencies = []`, MIT) + clean authenticated production gateway (`atlas-gate-server`).
 > Broker-agnostic & currency-agnostic (no Binance required): works with Hyperliquid, Interactive Brokers (IBKR), MetaTrader 5 (Forex/Prop Firm), Alpaca, VnPy (CTP futures), Freqtrade, CCXT, and AI/ML models such as shiyu-coder/Kronos or LLM trading agents.
@@ -82,6 +82,10 @@ Check the user's current workspace for an existing trading bot (Freqtrade, CCXT,
       atlas_guard_api_token = os.environ.get("ATLAS_API_TOKEN")
       atlas_guard_account_id = "main-usdm"
       atlas_guard_timeout = 1.0       # fail-closed on timeout or missing equity
+
+      # Required ONLY when calling --standalone-rules-only (no --context-file on server):
+      def atlas_resolve_open_positions(self):
+          return []  # map open trades with pair, net_notional, positive exchange_stop_price
   ```
 
 - **Case B — CCXT or custom Python order function detected (`create_order` / `place_order`)**:
@@ -119,7 +123,7 @@ atlas-verify-audit data/pre_trade_audit.jsonl
 curl -fsS -H "Authorization: Bearer $ATLAS_API_TOKEN" http://127.0.0.1:8899/metrics | head -n 20
 ```
 Expected verification criteria:
-- `/health` returns `"ok": true`, `"version": "1.6.0"`, `"deployment_role": "production_gate"`, and `"demo_synthetic_context": false`
+- `/health` returns `"ok": true`, `"version": "1.6.1"`, `"deployment_role": "production_gate"`, and `"demo_synthetic_context": false`
 - `/api/v1/preflight-canary?refresh=1` returns `"status": "PASS"` (zero orders placed, zero audit-log mutation)
 - `atlas-verify-audit` confirms intact genesis-to-tip SHA-256 chain (and HMAC if `ATLAS_AUDIT_HMAC_KEY` is configured)
 - `/metrics` exposes `atlas_entry_pause_active` and `atlas_preflight_canary_ok`
@@ -134,4 +138,4 @@ Tell the user:
 4. How to switch to production blocking: restart server with `ATLAS_GATE_MODE=enforce` (and optionally set `ATLAS_AUDIT_HMAC_KEY` for HMAC-authenticated audit logs).
 
 ## License & Open-Source Boundary
-- Everything in the repository (`atlas-risk-guard` SDK `v1.6.0`, authenticated `atlas-gate-server`, all 8 pre-trade risk rules, cross-market adapters, audit & canary CLIs, Prometheus/Grafana templates, V5.2 Demo UI, and native Android client) is **100% MIT-licensed (permissive, non-copyleft, not AGPL)**.
+- Everything in the repository (`atlas-risk-guard` SDK `v1.6.1`, authenticated `atlas-gate-server`, all 8 pre-trade risk rules, cross-market adapters, audit & canary CLIs, Prometheus/Grafana templates, V5.2 Demo UI, and native Android client) is **100% MIT-licensed (permissive, non-copyleft, not AGPL)**.

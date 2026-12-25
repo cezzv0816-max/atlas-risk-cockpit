@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "atlas-risk-guard"
-version = "1.6.0"
+version = "1.6.1"
 description = "Broker-agnostic Fail-Closed local 8-layer Pre-Trade Risk Firewall for Python trading bots & AI agents (Hyperliquid, IBKR, MT5, Alpaca, Freqtrade, CCXT, VnPy, Kronos — zero dependencies)"
 readme = "README.md"
 license = {text = "MIT"}

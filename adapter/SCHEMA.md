@@ -1,4 +1,4 @@
-# Atlas Adapter Schema v1 & Pre-Trade Risk Gate API Contract (v1.6.0)
+# Atlas Adapter Schema v1 & Pre-Trade Risk Gate API Contract (v1.6.1)
 
 Any Hyperliquid, IBKR, MT5, Alpaca, VnPy, Freqtrade, CCXT, or AI-generated Python strategy can integrate locally over loopback HTTP+JSON (`127.0.0.1:8899`) against **`atlas-gate-server`** (`python -m atlas_risk_guard.server`) with zero external runtime dependencies.
 
@@ -12,7 +12,7 @@ Any Hyperliquid, IBKR, MT5, Alpaca, VnPy, Freqtrade, CCXT, or AI-generated Pytho
 
 | Endpoint | Purpose | Contract |
 |---|---|---|
-| `GET /health` / `GET /status` | Startup readiness probe | HTTP `200` when healthy (`503` when `DEGRADED_FAIL_CLOSED`): `{"ok": true, "status": "READY", "version": "1.6.0", "rule_version": "atlas-pretrade-v1.6", "deployment_role": "production_gate", "demo_synthetic_context": false, "config_sha256": "..."}` *(returns minimal liveness when `ATLAS_API_TOKEN` is set and request is unauthenticated)* |
+| `GET /health` / `GET /status` | Startup readiness probe | HTTP `200` when healthy (`503` when `DEGRADED_FAIL_CLOSED`): `{"ok": true, "status": "READY", "version": "1.6.1", "rule_version": "atlas-pretrade-v1.6", "deployment_role": "production_gate", "demo_synthetic_context": false, "config_sha256": "..."}` *(returns minimal liveness when `ATLAS_API_TOKEN` is set and request is unauthenticated)* |
 | `GET /metrics` | Prometheus metrics exposition | In-process counters & latency histogram (`atlas_pre_trade_check_requests_total`, `rejects_total`, `errors_total`, `latency_seconds`, `atlas_gate_config_healthy`, `atlas_entry_pause_active`, `atlas_preflight_canary_ok`; resets on process restart) |
 | `GET /api/v1/pre-trade-check/history` | Tenant-filtered audit log | Query params: `?limit=50&account_id=main&strategy_id=donchian` |
 | `GET /api/v1/pre-trade-check/verify` | Genesis-to-tip SHA-256 / HMAC audit verification | HTTP `200` (`ok: true`, includes `trust_model` and `head_sha256`) or `409` if tampered, head-truncated, or HMAC invalid |
@@ -39,7 +39,7 @@ Any Hyperliquid, IBKR, MT5, Alpaca, VnPy, Freqtrade, CCXT, or AI-generated Pytho
 }
 ```
 - `notional_usdt` (or `quantity`) & `equity_usdt`: **Required** under strict `require_risk_inputs=True` (default). Missing/non-positive values fail closed (`RISK_INPUT_MISSING_FAIL_CLOSED`, `LEVERAGE_INPUT_MISSING_FAIL_CLOSED`). When `--context-file` / `context_provider` is attached, server-authoritative equity is used by default (`trust_request_equity=False`).
-- `min_notional` / `step_size` (optional): Exchange round-up filters (merged strictly with `GateConfig.symbol_exchange_filters`) used to recompute post-rounding `effective_notional` for single-trade risk % and gross leverage.
+- `min_notional` / `step_size` (optional): Exchange round-up filters (strictly merged with `GateConfig.symbol_exchange_filters` by taking the larger post-rounding `effective_notional` so callers can never weaken configured filters).
 - `open_positions`: Ignored when a server `context_provider` / `--context-file` is attached (`trust_request_positions=False`); **required** (pass `[]` if flat) in standalone mode without a `context_provider`.
 - `mode` (optional): **Ignored by default** (`allow_request_mode_override=False`) so callers cannot downgrade an `enforce` server to `shadow`.
 
@@ -84,11 +84,11 @@ Any Hyperliquid, IBKR, MT5, Alpaca, VnPy, Freqtrade, CCXT, or AI-generated Pytho
 }
 ```
 
-### Stable Reason & Error Enums (`v1.6.0`)
+### Stable Reason & Error Enums (`v1.6.1`)
 - **Business Rejections (`outcome_type: "BUSINESS_REJECT"`)**:
   - Input & Stop: `INVALID_SYMBOL_OR_SIDE`, `INVALID_EXCHANGE_FILTER`, `STOP_PRICE_MISSING`, `STOP_DIRECTION_INVALID`, `FINAL_STOP_DISTANCE_INVALID`
-  - Sizing & Exposure: `TRADE_RISK_EXCEEDS_LIMIT`, `RISK_INPUT_MISSING_FAIL_CLOSED`, `RISK_UNCOMPUTABLE_INVALID_STOP`, `POSITION_STATE_MISSING_FAIL_CLOSED`, `EXISTING_POSITION_UNPROTECTED`, `POSITION_SLOT_FULL`, `SECTOR_CORRELATION_CAP`, `POSITION_NOTIONAL_MISSING_FAIL_CLOSED`, `LEVERAGE_EXCEEDS_LIMIT`, `LEVERAGE_INPUT_MISSING_FAIL_CLOSED`
-  - Macro, Earnings, News & Pause: `FOMC_MACRO_BLACKOUT_ACTIVE`, `MACRO_CONTEXT_UNAVAILABLE_FAIL_CLOSED`, `MACRO_CONTEXT_STALE_FAIL_CLOSED`, `EARNINGS_WINDOW_24H_PROTECTION`, `EARNINGS_CONTEXT_UNAVAILABLE_FAIL_CLOSED`, `EARNINGS_CONTEXT_STALE_FAIL_CLOSED`, `CATALYST_VETO_ACTIVE`, `NEWS_CONTEXT_UNAVAILABLE_FAIL_CLOSED`, `NEWS_CONTEXT_STALE_FAIL_CLOSED`, `ENTRY_PAUSE_ACTIVE`
+  - Sizing, Account Freshness & Exposure: `TRADE_RISK_EXCEEDS_LIMIT`, `RISK_INPUT_MISSING_FAIL_CLOSED`, `RISK_UNCOMPUTABLE_INVALID_STOP`, `ACCOUNT_CONTEXT_TIMESTAMP_MISSING_FAIL_CLOSED`, `ACCOUNT_CONTEXT_STALE_FAIL_CLOSED`, `POSITION_STATE_MISSING_FAIL_CLOSED`, `EXISTING_POSITION_UNPROTECTED`, `POSITION_SLOT_FULL`, `SECTOR_CORRELATION_CAP`, `POSITION_NOTIONAL_MISSING_FAIL_CLOSED`, `LEVERAGE_EXCEEDS_LIMIT`, `LEVERAGE_INPUT_MISSING_FAIL_CLOSED`
+  - Macro, Earnings, News & Pause: `FOMC_MACRO_BLACKOUT_ACTIVE`, `MACRO_CONTEXT_UNAVAILABLE_FAIL_CLOSED`, `MACRO_CONTEXT_TIMESTAMP_MISSING_FAIL_CLOSED`, `MACRO_CONTEXT_STALE_FAIL_CLOSED`, `EARNINGS_WINDOW_24H_PROTECTION`, `EARNINGS_CONTEXT_UNAVAILABLE_FAIL_CLOSED`, `EARNINGS_CONTEXT_TIMESTAMP_MISSING_FAIL_CLOSED`, `EARNINGS_CONTEXT_STALE_FAIL_CLOSED`, `CATALYST_VETO_ACTIVE`, `NEWS_CONTEXT_UNAVAILABLE_FAIL_CLOSED`, `NEWS_CONTEXT_TIMESTAMP_MISSING_FAIL_CLOSED`, `NEWS_CONTEXT_STALE_FAIL_CLOSED`, `ENTRY_PAUSE_ACTIVE`
 - **System Errors (`outcome_type: "SYSTEM_ERROR"`, HTTP `503`, always Fail-Closed)**:
   - `CONFIG_INVALID_FAIL_CLOSED`, `ENTRY_PAUSE_FILE_INVALID`, `CONTEXT_PROVIDER_ERROR_FAIL_CLOSED`, `AUDIT_WRITE_FAILED_FAIL_CLOSED`, `GATE_UNREACHABLE_FAIL_CLOSED` (client timeout/auth/transport failure; default `timeout=1.0s`, `fail_closed=True`).
 

@@ -2,6 +2,21 @@
 
 All notable changes to **Atlas Risk Cockpit** are documented here.
 
+## [1.6.1] - 2026-12-25
+
+### Second-Round Adversarial Audit Hardening (Closing Final P1/P3 Edge Cases)
+- **Non-Weakening `step_size` Filter Merge (`atlas_risk_guard/gate.py`)**: Replaced request-first `step_size` precedence with strict worst-case rounding comparison (`max(effective_notional_cfg, effective_notional_req)`) so a caller passing a smaller `step_size` (e.g. `0.5`) can never weaken a stricter configured `symbol_exchange_filters` rule (e.g. `10.0`). Non-numeric/malformed `min_notional`/`step_size` inputs now fail closed as `INVALID_EXCHANGE_FILTER`.
+- **Independent Account (`status`) vs. News (`news`) Freshness + Missing/Future Timestamp Fail-Closed**:
+  - Split `_context_age_seconds` into independent `_status_age_seconds` and `_news_age_seconds` so fresh news timestamps can never mask stale account equity or open positions (`ACCOUNT_CONTEXT_STALE_FAIL_CLOSED`).
+  - Missing/unparseable `captured_at`/`checked_at` timestamps now fail closed (`ACCOUNT_CONTEXT_TIMESTAMP_MISSING_FAIL_CLOSED`, `MACRO/EARNINGS/NEWS_CONTEXT_TIMESTAMP_MISSING_FAIL_CLOSED`) instead of never expiring; future-dated timestamps (`> 60s` clock skew) are rejected as stale.
+  - Updated `preflight_canary.py` to verify both `status` and `news` freshness independently.
+- **Strict Live Open-Position Stop Validation**: Replaced truthy `_num(exchange_stop_price)` with `_check_open_position_stop()` requiring strictly positive stops (`> 0`) and directional validity against `mark_price` (`LONG < mark_price`, `SHORT > mark_price`) so `-1`, `0`, or inverted stops trigger `EXISTING_POSITION_UNPROTECTED`.
+- **Deployment, XSS & Documentation Hardening**:
+  - Removed predictable default token fallback in `docker-compose.yml` (`${ATLAS_API_TOKEN:?...}` now required to boot) and explicitly documented `ATLAS_STANDALONE_RULES_ONLY=1` scope and TLS requirement off loopback.
+  - Hardened `audit_report.py` HTML escaping on `audit.seq` to prevent XSS from tampered JSONL files.
+  - Added an explicit 3-column Security & Boundary Truth Table in `README.md` / `README_ZH.md`, documented HMAC tail-truncation limits (requiring off-host log shipping / external anchoring) in `SECURITY.md`, and added `atlas_resolve_open_positions()` guidance to Freqtrade `AtlasGuardMixin` examples.
+  - Expanded stdlib test suite from **30 → 36 adversarial tests** and finalized Day-1 (`0 / 50` trades) `verify/ledger.json` canonical ruleset lock (`1b63bf01...7c96`).
+
 ## [1.6.0] - 2026-12-25
 
 ### Security Hardening & Truth-Alignment (Adversarial Source Audit Remediation)

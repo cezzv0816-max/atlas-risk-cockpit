@@ -36,7 +36,7 @@
   <a href="https://atlasrisk.top/"><strong>Project Website</strong></a>
 </p>
 
-> **What it is (`v1.6.0`)**: A **broker-agnostic, currency-agnostic, strict Fail-Closed pre-trade risk firewall** running locally in-process or via the clean authenticated `atlas-gate-server` on `127.0.0.1:8899` (**not** a black-box strategy and **not** an AI signal generator). Whether your bot trades **on-chain perps (Hyperliquid), EU/US regulated equities &amp; CME futures (Interactive Brokers / Alpaca), Forex &amp; Prop-Firm accounts (MetaTrader 5 / FTMO / Topstep), China CTP futures (VnPy), or AI foundation models (`shiyu-coder/Kronos`, LLM agents)** — **no Binance account is required**. Pure Python 3.10+ stdlib (`dependencies = []`), zero custody of trade keys, sub-millisecond rule evaluation (`~1.5–3ms` end-to-end with `fsync` audit append &amp; loopback HTTP), cross-process locked append-only SHA-256 / optional HMAC-SHA256 audit log, and Prometheus `/metrics`.
+> **What it is (`v1.6.1`)**: A **broker-agnostic, currency-agnostic, strict Fail-Closed pre-trade risk firewall** running locally in-process or via the clean authenticated `atlas-gate-server` on `127.0.0.1:8899` (**not** a black-box strategy and **not** an AI signal generator). Hardened through multi-round adversarial source audits (`36/36` stdlib tests, zero third-party runtime dependencies `dependencies = []`, zero custody of trade keys): works with **Hyperliquid, Interactive Brokers (IBKR), MetaTrader 5 (FTMO / Topstep), Alpaca, VnPy, Freqtrade, CCXT, and AI bots (`shiyu-coder/Kronos`, LLMs)** — **no Binance account required**. Sub-millisecond rule evaluation (`~1.5–4ms` end-to-end with `fsync` audit append &amp; loopback HTTP), cross-process locked append-only SHA-256 / optional HMAC-SHA256 audit log, and Prometheus `/metrics`.
 
 ### Works With Any Broker, Market, Currency &amp; AI Model (No Binance Required)
 
@@ -85,7 +85,7 @@ atlas-verify-audit data/pre_trade_audit.jsonl                             # veri
 atlas-audit-report data/pre_trade_audit.jsonl --format html --out shadow-report.html
 ```
 
-Docker Compose (`docker compose up -d`) runs the clean production `atlas-risk-gate` service on host loopback `127.0.0.1:8899` (with optional `docker compose --profile demo up` for the isolated UI demo on port `8898`).
+Docker Compose (`ATLAS_API_TOKEN="<random-secret>" docker compose up -d`) requires an explicit `ATLAS_API_TOKEN` (no predictable default) and runs the clean production `atlas-risk-gate` service on host loopback `127.0.0.1:8899`. **Note**: Compose ships with `ATLAS_STANDALONE_RULES_ONLY=1` out-of-the-box (Layers 1–4 &amp; 8 enforced; Layers 5–6 explicitly `DISABLED_BY_CONFIG`) — mount your live broker/news snapshot and set `ATLAS_CONTEXT_FILE` to activate full 8-layer protection. For remote access off loopback, place TLS (Caddy/Nginx/Tailscale) in front of `127.0.0.1:8899` since `atlas-gate-server` speaks plain HTTP. *(Optional isolated UI preview: `docker compose --profile demo up` on port `8898`.)*
 
 ### Option A — Freqtrade `AtlasGuardMixin` (Prevents Missing `super()` Bypass)
 Start the server in **`shadow`** mode (callers cannot downgrade an `enforce` server to `shadow` unless the operator explicitly enables `allow_request_mode_override=True` in server config):
@@ -102,11 +102,16 @@ class MyStrategy(AtlasGuardMixin, IStrategy):
     atlas_guard_timeout = 1.0         # explicit 1.0s timeout, fail_closed=True by default
     stoploss = -0.04
 
+    # Required ONLY when calling a --standalone-rules-only server without --context-file
+    # (otherwise omit: the server uses authoritative open_positions from --context-file).
+    def atlas_resolve_open_positions(self):
+        return []  # or map Trade.get_open_trades() -> [{"pair": ..., "net_notional": ..., "exchange_stop_price": ...}]
+
     def confirm_trade_entry(self, pair, order_type, amount, rate, time_in_force,
                             current_time, entry_tag, side, **kwargs) -> bool:
         return True  # AtlasGuardMixin enforces the gate before this body executes
 ```
-> If `wallets` equity is unavailable and the server has no authoritative `--context-file` balance, `v1.6.0` **fails closed** (`RISK_INPUT_MISSING_FAIL_CLOSED`) instead of silently skipping the risk check.
+> If `wallets` equity or `open_positions` is unavailable and the server has no authoritative `--context-file` snapshot, `v1.6.1` **fails closed** (`RISK_INPUT_MISSING_FAIL_CLOSED` / `POSITION_STATE_MISSING_FAIL_CLOSED`) instead of silently skipping.
 
 ### Option B — One-Line `@atlas_guard` Decorator for CCXT / Custom Python Bots
 ```python
@@ -168,28 +173,32 @@ Tighten limits per account, strategy, or symbol (`base < accounts < strategies <
 
 ---
 
-## 2. Eight Strict Fail-Closed Pre-Trade Rules (`v1.6.0` MIT)
+## 2. Eight Strict Fail-Closed Pre-Trade Rules (`v1.6.1` MIT)
 
 Every check writes a tenant-tagged (`account_id`, `strategy_id`), `config_sha256`-stamped receipt to `data/pre_trade_audit.jsonl` via **cross-process locked `O_APPEND` + `os.fsync()`** (with optional `ATLAS_AUDIT_HMAC_KEY` authentication), returns structured `violations: [{policy, code, reason, details}]`, and strictly separates **`BUSINESS_REJECT`** from **`SYSTEM_ERROR`**:
 
-1. **Input & Stop Direction Sanity** (`STOP_PRICE_MISSING`, `STOP_DIRECTION_INVALID`, `INVALID_EXCHANGE_FILTER`): Rejects missing stops, inverted stops (`LONG` stop `>= entry` / `SHORT` stop `<= entry`), or negative exchange filter inputs.
+1. **Input & Stop Direction Sanity** (`STOP_PRICE_MISSING`, `STOP_DIRECTION_INVALID`, `INVALID_EXCHANGE_FILTER`): Rejects missing stops, inverted stops (`LONG` stop `>= entry` / `SHORT` stop `<= entry`), or negative/malformed exchange filter inputs.
 2. **Per-Asset & Per-Symbol Stop-Width Ceiling** (`FINAL_STOP_DISTANCE_INVALID`): Caps structural stop distance (`<= 6.0%` equities / `<= 8.0%` crypto by default, overridable via `params_by`).
-3. **Exact Post-Rounding Single-Trade Risk Budget %** (`TRADE_RISK_EXCEEDS_LIMIT`, `RISK_INPUT_MISSING_FAIL_CLOSED`): Computes `effective_notional` after applying exchange `step_size` and `min_notional` round-up rules (`symbol_exchange_filters` or per-request fields) and enforces exact `effective_notional * stop_pct / equity <= max_loss_per_trade_pct` (zero hidden tolerance; missing `notional_usdt` or `equity_usdt` **denies** by default).
-4. **Live Open-Position Stop Coverage Audit** (`EXISTING_POSITION_UNPROTECTED`, `POSITION_STATE_MISSING_FAIL_CLOSED`): Refuses brand-new entries whenever any open position lacks a verified exchange stop-loss. When a server `context_provider` / `--context-file` is attached, request-body `open_positions` and `equity_usdt` are **ignored by default** (`trust_request_positions=False`, `trust_request_equity=False`) so callers cannot spoof state; in standalone library mode, omitting `open_positions` fails closed.
+3. **Exact Post-Rounding Single-Trade Risk Budget %** (`TRADE_RISK_EXCEEDS_LIMIT`, `RISK_INPUT_MISSING_FAIL_CLOSED`): Computes `effective_notional` after applying exchange `step_size` and `min_notional` round-up rules (taking the **stricter / larger** rounded notional between `symbol_exchange_filters` and caller fields so callers can never weaken configured filters) and enforces exact `effective_notional * stop_pct / equity <= max_loss_per_trade_pct` (zero hidden tolerance; missing `notional_usdt` or `equity_usdt` **denies** by default).
+4. **Live Open-Position Stop Coverage & Account Snapshot Freshness** (`EXISTING_POSITION_UNPROTECTED`, `POSITION_STATE_MISSING_FAIL_CLOSED`, `ACCOUNT_CONTEXT_STALE_FAIL_CLOSED`, `ACCOUNT_CONTEXT_TIMESTAMP_MISSING_FAIL_CLOSED`): Refuses brand-new entries whenever any open position lacks a **positive, directionally valid** exchange stop-loss (`> 0`, `LONG < mark_price`, `SHORT > mark_price`). When a server `context_provider` / `--context-file` is attached, request-body `open_positions` and `equity_usdt` are ignored by default (`trust_request_positions=False`, `trust_request_equity=False`), and `status` timestamp freshness is enforced **independently** of `news` (missing, stale `> 600s`, or future-skewed `> 60s` timestamps fail closed).
 5. **Open Slot, Configurable Sector Bucket & Gross Leverage Caps** (`POSITION_SLOT_FULL`, `SECTOR_CORRELATION_CAP`, `LEVERAGE_EXCEEDS_LIMIT`, `POSITION_NOTIONAL_MISSING_FAIL_CLOSED`): Enforces slot caps (including add-ons to existing symbols by default: `allow_addon_bypass_caps=False`), static default sector buckets + user-configurable `custom_sectors` + `max_other_sector_positions` cap (not a live rolling correlation matrix), and post-rounding gross leverage (computing existing position notionals from `net_notional`, `notional_usdt`, or `abs(qty) * mark_price`, failing closed if uncomputable).
-6. **Macro & Earnings Blackout Windows** (`FOMC_MACRO_BLACKOUT_ACTIVE`, `EARNINGS_WINDOW_24H_PROTECTION`, `*_CONTEXT_UNAVAILABLE_FAIL_CLOSED`, `*_CONTEXT_STALE_FAIL_CLOSED`): Blocks entries during configured FOMC windows and within ±24h of earnings. **Fails closed if calendar context is missing or stale (`> context_max_age_seconds`, default `600s`)** — unless explicitly disabled (`GateConfig.standalone_rules_only()`).
-7. **24h-Freshness News Catalyst VETO** (`CATALYST_VETO_ACTIVE`, `NEWS_CONTEXT_UNAVAILABLE_FAIL_CLOSED`, `NEWS_CONTEXT_STALE_FAIL_CLOSED`): Blocks counter-news entries when active catalyst flags are supplied, drops stale `>24h` re-ingested headlines, and fails closed if news context is enabled but missing/stale.
+6. **Macro & Earnings Blackout Windows** (`FOMC_MACRO_BLACKOUT_ACTIVE`, `EARNINGS_WINDOW_24H_PROTECTION`, `*_CONTEXT_UNAVAILABLE_FAIL_CLOSED`, `*_TIMESTAMP_MISSING_FAIL_CLOSED`, `*_CONTEXT_STALE_FAIL_CLOSED`): Blocks entries during configured FOMC windows and within ±24h of earnings. **Fails closed if `news` calendar context is missing, undated, future-skewed, or stale (`> context_max_age_seconds`)** — unless explicitly disabled (`GateConfig.standalone_rules_only()`).
+7. **24h-Freshness News Catalyst VETO** (`CATALYST_VETO_ACTIVE`, `NEWS_CONTEXT_UNAVAILABLE_FAIL_CLOSED`, `NEWS_CONTEXT_TIMESTAMP_MISSING_FAIL_CLOSED`, `NEWS_CONTEXT_STALE_FAIL_CLOSED`): Blocks counter-news entries when active catalyst flags are supplied, drops stale `>24h` re-ingested headlines, and enforces independent freshness on both `status.catalyst_veto` and `news.events`.
 8. **Holiday / Thin-Market One-Click Entry Pause (`entry_pause`)** (`ENTRY_PAUSE_ACTIVE`, `ENTRY_PAUSE_FILE_INVALID`): Atomic `tempfile + fsync + os.replace` file-backed switch (`atlas-entry-pause on --hours 24`) that halts brand-new entries only while keeping exits, active exchange stops, and monitoring 100% online. Read-only over HTTP on production `atlas-gate-server` by default; corrupted pause files fail closed as `SYSTEM_ERROR`.
 
-### Honest Audit Chain Threat Model
-- **Default (`LOCAL_HASH_CHAIN_ONLY`)**: Monotonic `seq`, strict genesis head verification (`first_seq == 1` required unless `--allow-truncated-head` is explicitly passed for rotated segments), `prev_sha256` / `entry_sha256`, and `config_sha256` per line. Detects accidental edits, partial writes, and head truncation — **does NOT stop a privileged local attacker with write access from recomputing the entire file**.
-- **Authenticated (`HMAC_SHA256_AUTHENTICATED`)**: Set `ATLAS_AUDIT_HMAC_KEY` (stored out-of-band) to attach `audit.hmac_sha256` to every record verified by `atlas-verify-audit --hmac-key`, and ship/anchor logs off-host for tamper-resistance against local root compromise.
+### Engineering Security & Boundary Matrix (Exact Scope)
+
+| What Atlas Guarantees in Code | What Operator Must Supply | What Atlas Explicitly Does NOT Claim |
+|---|---|---|
+| Strict Fail-Closed defaults across Layers 1–8 (`36/36` adversarial CI tests); zero silent skips on missing inputs, missing/stale/future-skewed timestamps, or negative/inverted live stops | Live `--context-file` (broker + calendar/news snapshot) for full 8-layer protection — or explicit `--standalone-rules-only` (Layers 1–4 &amp; 8 only) | **Not** a trading strategy, signal generator, or profitability promise (ablation is a fixed 60-signal synthetic regression harness) |
+| Anti-spoofing defaults (`allow_request_mode_override=False`, `trust_request_positions/equity=False`, `step_size` cannot weaken config) + Bearer/CSRF/Origin/Host HTTP boundary | Strong `ATLAS_API_TOKEN` + TLS termination (Caddy/Nginx/Tailscale) if ever accessed off loopback (`atlas-gate-server` speaks plain HTTP) | **Not** a live rolling correlation matrix (uses static default sector groups + user-configurable `custom_sectors`) |
+| Cross-process locked `O_APPEND + fsync` SHA-256 chain with `config_sha256`, genesis head check (`first_seq == 1`), and optional `ATLAS_AUDIT_HMAC_KEY` | Out-of-band `ATLAS_AUDIT_HMAC_KEY` **plus** off-host log shipping / anchoring of `last_seq` + `head_sha256` to detect tail truncation (deleting the last N lines) or local root compromise | **No** external 3rd-party production track record yet (90-day forward ledger is currently Day 1 / `0 / 50` closed trades) |
 
 ---
 
 ## 3. Project Origin, Timeline & Reproducible Benchmarks
 
-**Timeline Transparency**: The public repository was created in **December 2026** (`v1.0.0 → v1.6.0`) by extracting and decoupling the strategy-agnostic pre-trade risk layer from a private 7×24 multi-asset trading engine. Rather than relying on unverifiable private history, a separate pre-registered **90-day forward audit ledger** starts from **Trade #0** on [`/verify/`](https://atlasrisk.top/verify/) with locked canonical ruleset SHA-256 hashes and zero dollar balances disclosed. *(On Day 1 at `0 / 50` closed trades, we transparently re-registered the ruleset hash from `v1.5` to `v1.6.0` after an adversarial source-code audit identified Fail-Open edge cases and a hidden 5% risk tolerance — see `verify/ledger.json` report `#00-R1`.)*
+**Timeline Transparency**: The public repository was created in **December 2026** (`v1.0.0 → v1.6.1`) by extracting and decoupling the strategy-agnostic pre-trade risk layer from a private 7×24 multi-asset trading engine. Rather than relying on unverifiable private history, a separate pre-registered **90-day forward audit ledger** starts from **Trade #0** on [`/verify/`](https://atlasrisk.top/verify/) with locked canonical ruleset SHA-256 hashes and zero dollar balances disclosed. *(On Day 1 at `0 / 50` closed trades, we ran two rounds of adversarial source-code audits and re-registered the ruleset hash from `v1.5 → v1.6.0 → v1.6.1` before Trade #1 — see `verify/ledger.json` reports `#00-R1` &amp; `#00-R2`.)*
 
 ### Deterministic Synthetic Regression Harness (Zero Deps, 3 Seconds)
 ```bash
@@ -261,13 +270,13 @@ Try the visual dashboard zero-install in your browser at [`/demo/`](https://atla
 <p align="center"><sub><i>Real-device Galaxy S25 Ultra screenshots of the bilingual ZH/EN Android v1.5.3 client connected to the public Live Demo (masked <code>DEMO</code> equity, zero cherry-picked PnL).</i></sub></p>
 
 ### Repository Map & Adversarial Tests
-- [`atlas_risk_guard/`](https://github.com/cezzv0816-max/atlas-risk-cockpit/tree/main/atlas_risk_guard) — Core zero-dep `PreTradeRiskGate` (`v1.6.0`), clean authenticated `server.py` (`atlas-gate-server`), `entry_pause`, `preflight_canary`, `AtlasGuardClient`, `AtlasGuardMixin`, `@atlas_guard`, Prometheus `/metrics`, `verify_audit`, `audit_report`, and PEP 561 `py.typed`.
+- [`atlas_risk_guard/`](https://github.com/cezzv0816-max/atlas-risk-cockpit/tree/main/atlas_risk_guard) — Core zero-dep `PreTradeRiskGate` (`v1.6.1`), clean authenticated `server.py` (`atlas-gate-server`), `entry_pause`, `preflight_canary`, `AtlasGuardClient`, `AtlasGuardMixin`, `@atlas_guard`, Prometheus `/metrics`, `verify_audit`, `audit_report`, and PEP 561 `py.typed`.
 - [`adapter/demo_server.py`](https://github.com/cezzv0816-max/atlas-risk-cockpit/blob/main/adapter/demo_server.py) — **Interactive Web UI Demo Server ONLY** (synthetic account data for local UI preview; never attach live bots).
 - [`web/`](https://github.com/cezzv0816-max/atlas-risk-cockpit/tree/main/web) & [`demo/`](https://github.com/cezzv0816-max/atlas-risk-cockpit/tree/main/demo) — Spatial Portal, V5.2 TradingView Console, strict ZH/EN i18n, PWA manifest, and static live-Binance Demo shim.
 - [`mobile-android/`](https://github.com/cezzv0816-max/atlas-risk-cockpit/tree/main/mobile-android) — Zero-dependency native Android `v1.5.3` client.
 - [`verify/`](https://github.com/cezzv0816-max/atlas-risk-cockpit/tree/main/verify) — Physically isolated 90-day pre-registered Forward Verification Ledger (`ledger.json` + ruleset SHA-256 manifest).
 - [`examples/`](https://github.com/cezzv0816-max/atlas-risk-cockpit/tree/main/examples) — Cross-market bridges (`kronos_guard_bridge.py`, `hyperliquid_guard_bridge.py`, `mt5_forex_prop_guard.py`, `ibkr_futures_guard.py`, `vnpy_cta_guard.py`, `freqtrade_bridge.py`, `freqtrade_mixin_strategy.py`), `gate_config_params_by.json`, `ablation_stop_ceiling.py`, and `benchmark_gate.py`.
-- [`tests/test_atlas_risk_guard.py`](https://github.com/cezzv0816-max/atlas-risk-cockpit/blob/main/tests/test_atlas_risk_guard.py) — **30 adversarial stdlib `unittest` cases** covering Fail-Closed missing inputs/context, `min_notional`/`step_size` round-up, anti-spoofing, multi-process concurrent audit appends, HMAC & head-truncation checks, Bearer auth, CSRF `415`, cross-origin `403`, and wallpaper magic-byte validation across Python `3.10–3.13` (Linux & Windows).
+- [`tests/test_atlas_risk_guard.py`](https://github.com/cezzv0816-max/atlas-risk-cockpit/blob/main/tests/test_atlas_risk_guard.py) — **36 adversarial stdlib `unittest` cases** covering Fail-Closed missing inputs/context/timestamps, split status-vs-news freshness, future clock-skew rejection, negative/inverted live stops, `min_notional`/`step_size` non-weakening round-up, anti-spoofing, multi-process concurrent audit appends, HMAC & head-truncation checks, HTML report XSS escaping, Bearer auth, CSRF `415`, cross-origin `403`, and wallpaper magic-byte validation across Python `3.10–3.13` (Linux & Windows).
 
 ---
 
@@ -280,5 +289,5 @@ If you use Claude Code, Cursor, Codex, or Windsurf to help wire `atlas-risk-guar
 ## 6. Security, Supply-Chain Provenance & License
 
 - **Auditable Supply Chain**: Zero third-party runtime dependencies (`dependencies = []`), pure Python stdlib source, GitHub Actions OIDC Trusted Publishing with **PEP 740 provenance attestations** on PyPI, CodeQL SAST, and OpenSSF Scorecard monitoring. Read [`SECURITY.md`](https://github.com/cezzv0816-max/atlas-risk-cockpit/blob/main/SECURITY.md) for full threat boundaries and private vulnerability reporting.
-- **Open-Source Boundary (100% Permissive MIT — Not AGPL)**: Everything in this repository — the `v1.6.0` SDK, authenticated `atlas-gate-server`, Freqtrade/CCXT/cross-market adapters, audit & canary CLIs, Prometheus/Grafana templates, V5.2 Console UI, and native Android client — is released under the permissive **MIT License** ([`LICENSE`](https://github.com/cezzv0816-max/atlas-risk-cockpit/blob/main/LICENSE), **non-copyleft**, zero source-disclosure obligations). Optional pre-packaged self-hosted desktop/ops deployment details are maintained separately on the [project website](https://atlasrisk.top/).
+- **Open-Source Boundary (100% Permissive MIT — Not AGPL)**: Everything in this repository — the `v1.6.1` SDK, authenticated `atlas-gate-server`, Freqtrade/CCXT/cross-market adapters, audit & canary CLIs, Prometheus/Grafana templates, V5.2 Console UI, and native Android client — is released under the permissive **MIT License** ([`LICENSE`](https://github.com/cezzv0816-max/atlas-risk-cockpit/blob/main/LICENSE), **non-copyleft**, zero source-disclosure obligations). Optional pre-packaged self-hosted desktop/ops deployment details are maintained separately on the [project website](https://atlasrisk.top/).
 - **Disclaimer**: Provided strictly for local pre-trade risk validation, audit logging, and read-only visualization. Not financial advice; makes no profitability guarantees.

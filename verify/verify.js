@@ -114,7 +114,7 @@
     var dtEl = document.getElementById('meta-dates');
     if (dtEl) dtEl.textContent = (tr.start_date_utc || '') + ' · Next ' + (tr.next_scheduled_update_utc || '');
     var provEl = document.getElementById('meta-prov');
-    if (provEl) provEl.textContent = 'PyPI ' + (tr.sdk_version || '1.6.0') + ' · PEP 740 OIDC';
+    if (provEl) provEl.textContent = 'PyPI ' + (tr.sdk_version || '1.6.1') + ' · PEP 740 OIDC';
 
     var cDone = Number(tr.closed_trades_completed || 0);
     var cTgt = Math.max(1, Number(tr.closed_trades_target || 50));

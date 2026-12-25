@@ -5,25 +5,25 @@
     "status": "FREEZE_ACTIVE",
     "start_date_utc": "2026-12-24",
     "target_end_date_utc": "2027-03-24",
-    "last_updated_utc": "2026-12-25T13:30:00Z",
+    "last_updated_utc": "2026-12-25T13:55:00Z",
     "next_scheduled_update_utc": "2027-01-07",
     "freeze_days_elapsed": 1,
     "freeze_days_target": 90,
     "closed_trades_completed": 0,
     "closed_trades_target": 50,
     "rule_version": "atlas-pretrade-v1.6",
-    "sdk_version": "1.6.0",
+    "sdk_version": "1.6.1",
     "pypi_provenance": "PEP 740 · GitHub Actions OIDC (publish-pypi.yml)",
-    "ruleset_sha256": "74a0e1a46b1edfa81e30fc9a4d5dfb3dfef1dab4692520e301dc888e25cb1a2c",
+    "ruleset_sha256": "1b63bf0175a47197bf6e6da96a51f7969d7117f7afe5a41408a08b917a137c96",
     "ablation_result_sha256": "5a2601586f419f07123f90c5869a73825cdb6623788dd1330c4e67bebe6ecec0",
-    "re_registration_note": "Day-1 (0/50 closed trades) security audit remediation upgrade from v1.5 (11fc7d7b...87f3) to v1.6.0 (74a0e1a4...1a2c): closed Fail-Open missing-input/context paths, removed hidden 5% risk-cap tolerance, added real min_notional/step_size rounding, anti-spoofing defaults, and cross-process fsynced append-only audit chain before Trade #1."
+    "re_registration_note": "Day-1 (0/50 closed trades) two-round adversarial security audit lock: v1.5 (11fc7d7b...87f3) -> v1.6.0 (74a0e1a4...1a2c) -> v1.6.1 (1b63bf01...7c96). Finalized prior to Trade #1 after closing step_size override weakening, undated/future-skewed context timestamps, split account-vs-news freshness, and negative/inverted live stop checks (36/36 adversarial CI tests)."
   },
   "ruleset_manifest": [
     {
       "path": "atlas_risk_guard/gate.py",
-      "sha256": "b964ccda217cfc71b99466556353300a50c613d5d6da203d26af02d25d33dda3",
-      "role_zh": "v1.6 严格 8 层 Fail-Closed 规则、精确 1.00% 红线、min_notional/step_size 凑整复算、反伪造默认项与跨进程 fsync 哈希/HMAC 审计链",
-      "role_en": "v1.6 strict 8-layer Fail-Closed rules, exact 1.00% risk cap, min_notional/step_size rounding, anti-spoofing defaults & cross-process fsynced SHA-256/HMAC chain"
+      "sha256": "fe325d9d64ea5a7c91809836de4632c3ca313bb9f0f8cbb1f84bcb0db54dba23",
+      "role_zh": "v1.6.1 严格 8 层 Fail-Closed 规则、非削弱 min_notional/step_size 凑整、账户与新闻独立新鲜度、正数方向在仓止损与跨进程 fsync 哈希/HMAC 审计链",
+      "role_en": "v1.6.1 strict 8-layer Fail-Closed rules, non-weakening min_notional/step_size rounding, split account-vs-news freshness, positive/directional live stop checks & cross-process fsynced SHA-256/HMAC chain"
     },
     {
       "path": "atlas_risk_guard/entry_pause.py",
@@ -33,9 +33,9 @@
     },
     {
       "path": "atlas_risk_guard/preflight_canary.py",
-      "sha256": "514111e0e57cba917fd070f1934448bc82c1060ab0eed4925ec91be204df6e04",
-      "role_zh": "开盘前纯只读三轨自检哨兵（校验缺失上下文与 HMAC 审计链，零下单、不污染审计日志）",
-      "role_en": "Read-only pre-session 3-track canary probe (checks missing context & HMAC audit chain; zero orders, zero audit mutation)"
+      "sha256": "22b238ae0c41d611ec92bc4bc0a06628d4eba410c1a4824106921ff4fe41deeb",
+      "role_zh": "开盘前纯只读三轨自检哨兵（独立校验账户与新闻时间戳 + HMAC 审计链，零下单、不污染审计日志）",
+      "role_en": "Read-only pre-session 3-track canary probe (independently verifies account & news timestamps + HMAC audit chain; zero orders, zero audit mutation)"
     },
     {
       "path": "examples/ablation_snapshot_v1.json",
@@ -51,7 +51,7 @@
     "unprotected_entries_allowed": 0,
     "audit_chain_status": "VERIFIED",
     "tampered_entries_detected": 0,
-    "ci_tests_status": "30/30 PASS",
+    "ci_tests_status": "36/36 PASS",
     "replay_match_rate_pct": null,
     "cumulative_return_pct": 0.0,
     "max_drawdown_pct": 0.0,
@@ -75,6 +75,27 @@
     "max_dd_reduction_pct": -71.5
   },
   "biweekly_reports": [
+    {
+      "issue": "#00-R2",
+      "date_utc": "2026-12-25",
+      "tag": "DAY-1 SECOND-ROUND AUDIT LOCK (v1.6.1)",
+      "title_zh": "冻结期第 0 笔二次复审收口与最终锁定（v1.6.0 → v1.6.1）",
+      "title_en": "Day-1 (0-Trade) Second-Round Adversarial Audit Lock (v1.6.0 → v1.6.1)",
+      "summary_zh": "在首笔前向成交发生前的二次复审中，我们继续关闭了 3 项 P1 与 1 项 P3 细粒度边界：调用方 step_size 改为与配置分别凑整并严格取大（绝不可削弱配置过滤器）；彻底拆分 status 账户快照与 news 新闻快照的独立新鲜度校验，缺时间戳或未来偏移 >60s 一律 Fail-Closed；在仓止损要求严格 >0 且方向合法；docker-compose 移除默认弱口令并补充 HMAC 删尾边界披露。对抗性单测扩充至 36/36 全通过，规则集哈希最终锁定为 1b63bf01...7c96。",
+      "summary_en": "Prior to Trade #1, a second-round adversarial audit caught 3 remaining P1 edge cases and 1 P3 bug: caller `step_size` now computes rounding independently against configured filters and strictly takes the larger `effective_notional`; account `status` and `news` timestamps are validated independently with Fail-Closed on missing or future-skewed (>60s) timestamps; live open stops require strictly positive values (`> 0`) and valid direction vs `mark_price`; `docker-compose.yml` dropped predictable default tokens; and HTML audit reports escape `seq`. Expanded CI suite to 36/36 passing tests and locked final ruleset SHA-256 at `1b63bf01...7c96`.",
+      "metrics_zh": [
+        "冻结窗口：0 / 50 笔 · Day 1 / 90（首笔前二次复审最终锁定）",
+        "规则集哈希：74a0e1a4...1a2c → 1b63bf01...7c96 (v1.6.1)",
+        "对抗性 CI 单测：30/30 → 36/36 PASS（Linux + Windows）",
+        "消融基线保持一致：拦截 20 笔 · 单笔最差 -2.59% → -0.98%"
+      ],
+      "metrics_en": [
+        "Freeze Progress: 0 / 50 trades · Day 1 / 90 (final pre-Trade-#1 lock)",
+        "Ruleset SHA-256: 74a0e1a4...1a2c → 1b63bf01...7c96 (v1.6.1)",
+        "Adversarial CI Tests: 30/30 → 36/36 PASS (Linux + Windows)",
+        "Ablation Baseline Unchanged: 20 blocked · Worst single -2.59% → -0.98%"
+      ]
+    },
     {
       "issue": "#00-R1",
       "date_utc": "2026-12-25",

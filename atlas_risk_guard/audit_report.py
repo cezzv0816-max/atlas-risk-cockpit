@@ -319,7 +319,7 @@ def render_html_report(report: dict[str, Any]) -> str:
     ) or "<tr><td colspan='5' class='muted'>No records found.</td></tr>"
 
     ws_rows = "".join(
-        f"<tr><td class='num'>#{w['seq']}</td><td><code>{html.escape(str(w['symbol']))}</code></td>"
+        f"<tr><td class='num'>#{html.escape(str(w.get('seq')))}</td><td><code>{html.escape(str(w['symbol']))}</code></td>"
         f"<td>{html.escape(str(w['side']))}</td><td class='num hot'>{w['stop_pct']}%</td>"
         f"<td class='num'>{w['max_stop_pct']}%</td><td><code>{html.escape(str(w['decision']))}</code></td></tr>"
         for w in report["top_wide_stops"]

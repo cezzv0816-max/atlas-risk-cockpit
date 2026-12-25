@@ -18,6 +18,7 @@ from __future__ import annotations
 import argparse
 from datetime import datetime, timezone
 import json
+import math
 import os
 import pathlib
 import sys
@@ -101,11 +102,23 @@ def run_preflight_canary(
         try:
             st, nw = gate._extract_live_context()
             max_age = cfg.context_max_age_seconds if (cfg_ok and cfg.context_max_age_seconds > 0) else 600.0
-            age_s = gate._context_age_seconds(st, nw, now_dt)
-            if age_s is not None and age_s > max_age:
+            enforce_ts = cfg_ok and cfg.require_live_context and cfg.context_max_age_seconds > 0
+            st_age = gate._status_age_seconds(st, now_dt)
+            nw_age = gate._news_age_seconds(nw, now_dt)
+            issues: list[str] = []
+            if enforce_ts and st_age is None:
+                issues.append("ACCOUNT_CONTEXT_TIMESTAMP_MISSING")
+            elif st_age is not None and st_age > max_age:
+                issues.append(f"ACCOUNT_CONTEXT_STALE:age={'skew' if math.isinf(st_age) else int(st_age)}s")
+            if needs_live_ctx:
+                if enforce_ts and nw_age is None:
+                    issues.append("NEWS_CONTEXT_TIMESTAMP_MISSING")
+                elif nw_age is not None and nw_age > max_age:
+                    issues.append(f"NEWS_CONTEXT_STALE:age={'skew' if math.isinf(nw_age) else int(nw_age)}s")
+            if issues:
                 ctx_ok = False
-                ctx_detail = f"stale_context_age_{int(age_s)}s"
-                failures.append(f"MARKET_CONTEXT_STALE:age={int(age_s)}s")
+                ctx_detail = "; ".join(issues)
+                failures.extend(issues)
         except Exception as exc:
             ctx_ok = False
             ctx_detail = f"{type(exc).__name__}: {exc}"
