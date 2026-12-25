@@ -569,7 +569,7 @@
       var last = pts[pts.length - 1];
       return { latest_point: { close: last[4], ts: last[0] }, points: pts };
     }
-    return { '5m': mk(300000, 48), '15m': mk(900000, 48), '1h': mk(3600000, 48), '4h': mk(14400000, 48) };
+    return { '5m': mk(300000, 200), '15m': mk(900000, 200), '1h': mk(3600000, 200), '4h': mk(14400000, 200) };
   }
 
   function injectCustomWatchlistIntoStatus(data) {

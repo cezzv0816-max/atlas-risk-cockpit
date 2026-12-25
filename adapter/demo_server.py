@@ -384,10 +384,10 @@ def _build_status(pair_filter: str | None = None, custom_watchlist: list[dict] |
         cema = round(cpx * 0.986, 6)
         all_specs.append((cpair, cpx, cema, 'WATCH_LONG', True))
     for idx, (pair, px, ema200, stg, is_custom) in enumerate(all_specs):
-        bars5m = _make_bars(px, 96, 5, seed=50 + idx)
-        bars15 = _make_bars(px, 96, 15, seed=100 + idx)
-        bars1h = _make_bars(px, 96, 60, seed=150 + idx)
-        bars4h = _make_bars(px, 80, 240, seed=200 + idx)
+        bars5m = _make_bars(px, 220, 5, seed=50 + idx)
+        bars15 = _make_bars(px, 220, 15, seed=100 + idx)
+        bars1h = _make_bars(px, 220, 60, seed=150 + idx)
+        bars4h = _make_bars(px, 220, 240, seed=200 + idx)
         atr = round(px * 0.014, 4)
         gap_pct = [0.0032, 0.0068, 0.029, 0.012, 0.036, 0.014, 0.022, 0.044, 0.0046, 0.031, 0.0085, 0.025, 0.0115, 0.039, 0.016, 0.0054, 0.027, 0.019, 0.0028, 0.0092, 0.0138, 0.033, 0.041, 0.048, 0.021, 0.018][idx % 26]
         trig_l = round(px * (1.0 + gap_pct), 4)
