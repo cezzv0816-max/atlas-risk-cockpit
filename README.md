@@ -149,6 +149,12 @@ Replays a fixed, immutable **60-signal synthetic test snapshot** ([`examples/abl
 | Worst Single-Signal Loss (%) | `-2.59%` | **`-1.12%`** | **-56.8%** tail-loss reduction |
 | Synthetic Max Drawdown (%) | `-13.39%` | **`-3.80%`** | **-71.6%** drawdown reduction |
 
+### Reproducible Latency, Throughput & Concurrency Benchmark (Zero Deps)
+```bash
+python examples/benchmark_gate.py
+```
+Runs three independent suites against isolated temp directories (also exercised in CI across Linux & Windows): in-process 8-layer rule evaluation + disk SHA-256 audit append, single-client loopback `POST /api/v1/pre-trade-check`, and 4-thread concurrent loopback stress testing — reporting real `P50 / P95 / P99 / Max` latency, throughput (`ops/s`), peak heap, and full monotonic SHA-256 hash-chain verification (`--json` supported).
+
 ---
 
 ## 4. Observability, V5.2 Multi-Asset Console, Custom Watchlist & Native Android App (`v1.5.3`)
@@ -202,7 +208,7 @@ Try every view zero-install in your browser at [`/demo/`](https://atlasrisk.top/
 - [`web/`](https://github.com/cezzv0816-max/atlas-risk-cockpit/tree/main/web) & [`demo/`](https://github.com/cezzv0816-max/atlas-risk-cockpit/tree/main/demo) — Spatial Portal, V5.2 TradingView Console, strict ZH/EN i18n, custom watchlist & wallpaper UI, PWA manifest, and static live-Binance Demo shim.
 - [`mobile-android/`](https://github.com/cezzv0816-max/atlas-risk-cockpit/tree/main/mobile-android) — Zero-dependency native Android `v1.5.3` Obsidian Hub, crowding radar bottom sheets, and glass home-screen HUD widget.
 - [`verify/`](https://github.com/cezzv0816-max/atlas-risk-cockpit/tree/main/verify) — Physically isolated 90-day pre-registered Forward Verification Ledger (`ledger.json` + ruleset SHA-256 manifest).
-- [`examples/`](https://github.com/cezzv0816-max/atlas-risk-cockpit/tree/main/examples) — `freqtrade_mixin_strategy.py`, `freqtrade_bridge.py`, `binance_public_feed.py`, `pre_trade_check_client.py`, `gate_config_params_by.json`, and `ablation_stop_ceiling.py`.
+- [`examples/`](https://github.com/cezzv0816-max/atlas-risk-cockpit/tree/main/examples) — `freqtrade_mixin_strategy.py`, `freqtrade_bridge.py`, `binance_public_feed.py`, `pre_trade_check_client.py`, `gate_config_params_by.json`, `ablation_stop_ceiling.py`, and `benchmark_gate.py`.
 - [`tests/test_atlas_risk_guard.py`](https://github.com/cezzv0816-max/atlas-risk-cockpit/blob/main/tests/test_atlas_risk_guard.py) — Stdlib `unittest` suite (`python -m unittest discover -s tests -v`), tested in CI across Python `3.10–3.13` (Linux) and `3.12` (Windows).
 
 ---

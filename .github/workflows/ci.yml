@@ -51,10 +51,11 @@ jobs:
       - name: Run unit & HTTP integration tests
         run: python -m unittest discover -s tests -v
 
-      - name: Run deterministic ablation study & verify SHA-256
+      - name: Run deterministic ablation study & reproducible latency benchmark
         run: |
           python examples/ablation_stop_ceiling.py
           python -c "import json, subprocess; d=json.loads(subprocess.check_output(['python','examples/ablation_stop_ceiling.py','--json'], text=True)); assert d['result_sha256']=='a61cde908e87b4e978053bb05d0f36ae675df57332e45c8e36ad32671e4b356b'; print('ABLATION_HASH_OK')"
+          python examples/benchmark_gate.py --inproc 300 --http 100 --concurrent 100 --workers 4
 
   verify:
     name: Full HTTP Smoke & JS Syntax Check

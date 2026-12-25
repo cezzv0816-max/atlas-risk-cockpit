@@ -16,6 +16,8 @@ import os
 import pathlib
 import random
 import sys
+import threading
+import time
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
@@ -961,11 +963,29 @@ def create_server(
         env_mode = os.environ.get('ATLAS_GATE_MODE', 'enforce').strip().lower()
         eff_cfg = GateConfig(mode=env_mode if env_mode in ('enforce', 'shadow') else 'enforce')
 
+    ctx_lock = threading.Lock()
+    ctx_cache: dict[str, object] = {'ts': 0.0, 'val': None}
+
+    def _cached_gate_context():
+        now_m = time.monotonic()
+        cached = ctx_cache['val']
+        if cached is not None and (now_m - float(ctx_cache['ts'])) < 2.0:
+            return cached
+        with ctx_lock:
+            now_m = time.monotonic()
+            cached = ctx_cache['val']
+            if cached is not None and (now_m - float(ctx_cache['ts'])) < 2.0:
+                return cached
+            val = (_build_status(), _build_news())
+            ctx_cache['ts'] = now_m
+            ctx_cache['val'] = val
+            return val
+
     gate = PreTradeRiskGate(
         data_dir=eff_data,
         config=eff_cfg,
         config_path=eff_cfg_path,
-        context_provider=lambda: (_build_status(), _build_news()),
+        context_provider=_cached_gate_context,
     )
 
     class _BoundHandler(DemoHandler):
