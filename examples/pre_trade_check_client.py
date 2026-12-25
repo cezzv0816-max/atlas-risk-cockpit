@@ -7,6 +7,7 @@ Demonstrates:
   2. Explicit 1.0s timeout + Fail-Closed degradation contract.
   3. Tenant/strategy tagging (`account_id`, `strategy_id`).
   4. `enforce` vs `shadow` (advisory) mode comparison.
+  5. Broker- and currency-agnostic order checks (see `kronos_guard_bridge.py`, `hyperliquid_guard_bridge.py`, `mt5_forex_prop_guard.py`, `ibkr_futures_guard.py`, `vnpy_cta_guard.py`).
 """
 import json
 import os

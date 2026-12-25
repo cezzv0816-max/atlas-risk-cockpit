@@ -4,7 +4,9 @@ demo/** linguist-generated=true
 edge-functions/** linguist-detectable=false
 functions/** linguist-detectable=false
 landing/** linguist-detectable=false
+mobile-android/** linguist-vendored
 mobile-android/** linguist-detectable=false
+*.java linguist-detectable=false
 verify/** linguist-detectable=false
 web/** linguist-detectable=false
 index.html linguist-detectable=false
