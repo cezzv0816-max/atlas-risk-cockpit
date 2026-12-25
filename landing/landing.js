@@ -229,7 +229,7 @@
         return new URL('./llms.txt', window.location.href).href;
       }
     } catch (e) {}
-    return 'https://cezzv0816-max.github.io/atlas-risk-cockpit/llms.txt';
+    return 'https://atlasrisk.top/llms.txt';
   })();
 
   var DICT = {
@@ -376,7 +376,7 @@
       ck_creem_tg: 'Telegram 咨询法币 / 极速核验 (@AtlasRISK) ↗',
       ck_creem_mail: '邮件申请法币 / 对公发票',
       disclaimer: '<strong>免责声明：</strong>本软件仅用于本地交易前风控参数校验、行情可视化与只读运维观测，不构成任何投资、财务或交易建议，亦不保证任何策略盈利。所有实盘操作均由用户自有账户与自有代码独立执行，风险自担。',
-      official_notice: '<strong>官方唯一声明：</strong>本项目官方唯一地址为 <code>github.com/cezzv0816-max/atlas-risk-cockpit</code>、<code>pypi.org/project/atlas-risk-guard</code>、<code>cezzv0816-max.github.io/atlas-risk-cockpit</code> 与唯一官方 Telegram <code>t.me/AtlasRISK</code>（绝不主动私聊，绝不索要 API Secret 或助记词），与任何第三方喊单或代操网站无关。'
+      official_notice: '<strong>官方唯一声明：</strong>本项目官方唯一地址为 <code>atlasrisk.top</code>、<code>github.com/cezzv0816-max/atlas-risk-cockpit</code>、<code>pypi.org/project/atlas-risk-guard</code>、<code>cezzv0816-max.github.io/atlas-risk-cockpit</code>（GitHub 镜像）与唯一官方 Telegram <code>t.me/AtlasRISK</code>（绝不主动私聊，绝不索要 API Secret 或助记词），与任何第三方喊单或代操网站无关。'
     },
     en: {
       title: 'Atlas Risk Cockpit v1.5 — Local 8-Layer Risk Firewall SDK & V5.1 Multi-Asset Terminal',
@@ -521,7 +521,7 @@
       ck_creem_tg: 'Chat on Telegram for Fiat / Setup (@AtlasRISK) ↗',
       ck_creem_mail: 'Email for Fiat / Manual Invoice',
       disclaimer: '<strong>Disclaimer:</strong> This software is strictly for local pre-trade risk validation, market visualization, and read-only operational monitoring. It does not constitute financial or investment advice and makes no profitability guarantees. All trades are executed independently by the user at their own risk.',
-      official_notice: '<strong>Official Channels Notice:</strong> The only official channels are <code>github.com/cezzv0816-max/atlas-risk-cockpit</code>, <code>pypi.org/project/atlas-risk-guard</code>, <code>cezzv0816-max.github.io/atlas-risk-cockpit</code>, and official Telegram <code>t.me/AtlasRISK</code> (never DMs first; never asks for API secrets or seed phrases). Not affiliated with any third-party advisory or copy-trading website.'
+      official_notice: '<strong>Official Channels Notice:</strong> The only official channels are <code>atlasrisk.top</code>, <code>github.com/cezzv0816-max/atlas-risk-cockpit</code>, <code>pypi.org/project/atlas-risk-guard</code>, <code>cezzv0816-max.github.io/atlas-risk-cockpit</code> (GitHub mirror), and official Telegram <code>t.me/AtlasRISK</code> (never DMs first; never asks for API secrets or seed phrases). Not affiliated with any third-party advisory or copy-trading website.'
     }
   };
 

@@ -18,22 +18,22 @@
   <a href="https://pypi.org/project/atlas-risk-guard/"><img src="https://img.shields.io/pypi/v/atlas-risk-guard?style=flat-square&amp;color=6ce0c2&amp;label=PyPI" alt="PyPI Version" /></a>
   <a href="https://deepwiki.com/cezzv0816-max/atlas-risk-cockpit"><img src="https://img.shields.io/badge/DeepWiki-Ask%20AI-4c9aff?style=flat-square" alt="Ask DeepWiki" /></a>
   <br />
-  <a href="https://cezzv0816-max.github.io/atlas-risk-cockpit/demo/"><img src="https://img.shields.io/badge/在线体验-V5.2%20Demo-ebd197?style=flat-square" alt="Interactive Demo" /></a>
-  <a href="https://cezzv0816-max.github.io/atlas-risk-cockpit/verify/"><img src="https://img.shields.io/badge/验证账本-Day--0-7ec2b1?style=flat-square" alt="Forward Audit Ledger" /></a>
+  <a href="https://atlasrisk.top/demo/"><img src="https://img.shields.io/badge/在线体验-V5.2%20Demo-ebd197?style=flat-square" alt="Interactive Demo" /></a>
+  <a href="https://atlasrisk.top/verify/"><img src="https://img.shields.io/badge/验证账本-Day--0-7ec2b1?style=flat-square" alt="Forward Audit Ledger" /></a>
   <a href="https://github.com/cezzv0816-max/atlas-risk-cockpit/blob/main/LICENSE"><img src="https://img.shields.io/badge/License-MIT-9ad0dc?style=flat-square" alt="MIT License" /></a>
   <img src="https://img.shields.io/badge/Python-3.10%2B%20零依赖-a78bfa?style=flat-square" alt="Python 3.10+ Zero Deps" />
 </p>
 
 <p align="center">
-  <a href="https://cezzv0816-max.github.io/atlas-risk-cockpit/demo/"><strong>免登录在线 Demo</strong></a>
+  <a href="https://atlasrisk.top/demo/"><strong>免登录在线 Demo</strong></a>
   &nbsp;·&nbsp;
-  <a href="https://cezzv0816-max.github.io/atlas-risk-cockpit/verify/"><strong>90 天公开验证账本</strong></a>
+  <a href="https://atlasrisk.top/verify/"><strong>90 天公开验证账本</strong></a>
   &nbsp;·&nbsp;
   <a href="https://pypi.org/project/atlas-risk-guard/"><strong>PyPI (<code>pip install atlas-risk-guard</code>)</strong></a>
   &nbsp;·&nbsp;
   <a href="https://deepwiki.com/cezzv0816-max/atlas-risk-cockpit"><strong>AI 架构文档</strong></a>
   &nbsp;·&nbsp;
-  <a href="https://cezzv0816-max.github.io/atlas-risk-cockpit/"><strong>项目官网</strong></a>
+  <a href="https://atlasrisk.top/"><strong>项目官网</strong></a>
 </p>
 
 > **项目定位**：一套只运行在本地环回口 `127.0.0.1:8899` 的**确定性纯规则下单前风控防火墙**（**不是**黑盒交易策略，也**不是** AI 信号生成器）。全套核心代码采用 Python 3.10+ 标准库编写（`dependencies = []` 零第三方依赖），绝不触碰交易所下单密钥，发单前 `< 1ms` 完成 **8 层 Fail-Closed 校验**，输出结构化 `ALLOW / DENY / SHADOW_ALLOW` 裁决、SHA-256 防篡改审计链与 Prometheus `/metrics`，并自带 V5.2 本地多资产作战台与原生 Android 伴侣端。
@@ -117,7 +117,7 @@ def place_order(symbol, side, entry_price, stop_price, notional_usdt, equity_usd
 
 ## 3. 项目由来、时间线说明与确定性回归测试
 
-**时间线透明披露**：本开源仓库创建于 **2026 年 12 月**（`v1.0.0 → v1.5.1`），是从一套私有 7×24 多资产交易引擎（200+ 内部迭代）中抽离解耦出的策略无关风控层。为了不依赖无法核验的私有历史，项目另设了与实盘主机 100% 物理隔离的 **90 天公开前向验证账本**（[`/verify/`](https://cezzv0816-max.github.io/atlas-risk-cockpit/verify/)），从独立后的 **Trade #0** 起预注册核心规则 SHA-256 并按双周披露纯百分比指标（零资金披露）。
+**时间线透明披露**：本开源仓库创建于 **2026 年 12 月**（`v1.0.0 → v1.5.1`），是从一套私有 7×24 多资产交易引擎（200+ 内部迭代）中抽离解耦出的策略无关风控层。为了不依赖无法核验的私有历史，项目另设了与实盘主机 100% 物理隔离的 **90 天公开前向验证账本**（[`/verify/`](https://atlasrisk.top/verify/)），从独立后的 **Trade #0** 起预注册核心规则 SHA-256 并按双周披露纯百分比指标（零资金披露）。
 
 ### 3 秒可复现 CI 确定性消融测试（零依赖）
 ```bash
@@ -136,7 +136,7 @@ python examples/ablation_stop_ceiling.py
 ## 4. V5.2 多资产作战台、自选观察合约与原生 Android 端（`v1.5.3`）
 
 ### Web V5.2 作战台 & 星穹引导页（`http://127.0.0.1:8899/`）
-全部界面均可在 [`/demo/`](https://cezzv0816-max.github.io/atlas-risk-cockpit/demo/) 免登录直接体验（直连币安公开永续行情）：
+全部界面均可在 [`/demo/`](https://atlasrisk.top/demo/) 免登录直接体验（直连币安公开永续行情）：
 - **星穹动态引导页 & 独立自定义壁纸**：全息 5 节点水母弧阵引导页（`1–5` 快捷键直达账户、合约星图、4 核运行态、新闻催化、财报日程）；引导页与主控制台支持**各自独立上传本地图片与 MP4 / WebM 动态视频壁纸（≤ 64 MB）**，按 **`M`** 键一键切换高对比度**机构纯黑（Obsidian）模式**。
 - **多资产控制页 + `+ 自选` 自定义币安永续观察列表**：内置 31 个跨资产合约（加密 / 贵金属 / 能源 / 美港韩股永续），点击左侧 **`+ 自选`** 或搜索未命中时一键直添任意币安 USDT 永续（如 `DOGE`、`BNB`、`XRP`、`SUI`、`1000PEPE`），实时核验并拉取 `5m / 15m / 1h / 4h` K 线、4h EMA200、唐奇安通道、8h 资金费率与大户多空比，支持随时一键移除。
 - **组合风控治理、情报复盘 & 门禁压测器**：31 合约衍生品拥挤度脉冲条、2×4 跨资产风险簇矩阵、`哨兵 PASS` & 节假日一键禁新开控制卡、15m 异动新闻归因、4 核 CPU/内存与扫描耗时遥测、交互式 8 层门禁压测器（白话中文拦单解读 + 原始 JSON 回执）、严格 0 泄漏 **`中 / EN`** 切换、全键盘流快捷键（`/`、`↑↓`、`1–4`、`Tab`、`M`）与 12 步交互引导。
@@ -184,5 +184,5 @@ python examples/ablation_stop_ceiling.py
 ## 6. 安全边界、供应链溯源与开源协议
 
 - **可审计供应链**：零第三方运行时依赖（`dependencies = []`）、PyPI OIDC + PEP 740 来源证明、GitHub CodeQL SAST 扫描与 OpenSSF Scorecard 持续监控。安全边界与漏洞上报见 [`SECURITY.md`](https://github.com/cezzv0816-max/atlas-risk-cockpit/blob/main/SECURITY.md)。
-- **开源边界说明**：本仓库内全部内容（8 层风控 SDK、Freqtrade / CCXT 适配器、审计与哨兵 CLI、Prometheus / Grafana 模板、V5.2 作战台前端与原生 Android 客户端）均按 **MIT 协议**开源（[`LICENSE`](https://github.com/cezzv0816-max/atlas-risk-cockpit/blob/main/LICENSE)）。对于希望省去自建实盘采集与无人值守运维环境的用户，可选的自托管打包套件说明单独维护在[项目官网](https://cezzv0816-max.github.io/atlas-risk-cockpit/)。
+- **开源边界说明**：本仓库内全部内容（8 层风控 SDK、Freqtrade / CCXT 适配器、审计与哨兵 CLI、Prometheus / Grafana 模板、V5.2 作战台前端与原生 Android 客户端）均按 **MIT 协议**开源（[`LICENSE`](https://github.com/cezzv0816-max/atlas-risk-cockpit/blob/main/LICENSE)）。对于希望省去自建实盘采集与无人值守运维环境的用户，可选的自托管打包套件说明单独维护在[项目官网](https://atlasrisk.top/)。
 - **免责声明**：本项目仅用于本地下单前风控校验、审计留痕与只读可视化观测，不构成投资建议，不承诺任何策略盈利。

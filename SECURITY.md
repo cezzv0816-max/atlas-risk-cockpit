@@ -23,7 +23,7 @@
 5. **Read-Only API Key Discipline**: Never grant withdrawal or trading permissions to monitoring keys.
 6. **Zero Telemetry & Official Domains Only**: Zero beacons, zero phone-home endpoints. Official domains:
    - GitHub: `https://github.com/cezzv0816-max/atlas-risk-cockpit`
-   - Docs & Demo: `https://cezzv0816-max.github.io/atlas-risk-cockpit/`
+   - Website & Demo: `https://atlasrisk.top/` (GitHub Pages mirror: `https://cezzv0816-max.github.io/atlas-risk-cockpit/`)
 
 ## Reporting a Vulnerability
 

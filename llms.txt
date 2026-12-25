@@ -7,9 +7,9 @@
 - GitHub Repository (MIT): https://github.com/cezzv0816-max/atlas-risk-cockpit
 - PyPI Package (OIDC Trusted Publishing + PEP 740 Provenance): https://pypi.org/project/atlas-risk-guard/
 - Architecture Wiki (DeepWiki): https://deepwiki.com/cezzv0816-max/atlas-risk-cockpit
-- Live Interactive Demo (V5.1, No Install): https://cezzv0816-max.github.io/atlas-risk-cockpit/demo/
-- Public Forward Verification Ledger (Pre-Registered Ruleset SHA-256, Pure-% Only): https://cezzv0816-max.github.io/atlas-risk-cockpit/verify/
-- Project Website: https://cezzv0816-max.github.io/atlas-risk-cockpit/
+- Live Interactive Demo (V5.2, No Install, CN/Global Direct): https://atlasrisk.top/demo/
+- Public Forward Verification Ledger (Pre-Registered Ruleset SHA-256, Pure-% Only): https://atlasrisk.top/verify/
+- Project Website: https://atlasrisk.top/ (GitHub Pages mirror: https://cezzv0816-max.github.io/atlas-risk-cockpit/)
 - Security Policy & Private Advisories: https://github.com/cezzv0816-max/atlas-risk-cockpit/blob/main/SECURITY.md
 
 ---
@@ -134,4 +134,4 @@ Tell the user:
 
 ## License & Open-Source Boundary
 - Everything in the repository (`atlas-risk-guard` SDK, all 8 pre-trade risk rules, Freqtrade/CCXT adapters, audit & canary CLIs, Prometheus/Grafana templates, and the V5.1 Console UI) is **MIT-licensed** and 100% functional locally (pass live `open_positions` in the `POST /api/v1/pre-trade-check` payload for Layer-4 stop coverage).
-- Optional pre-packaged self-hosted desktop/ops deployment details are maintained separately on the [project website](https://cezzv0816-max.github.io/atlas-risk-cockpit/).
+- Optional pre-packaged self-hosted desktop/ops deployment details are maintained separately on the [project website](https://atlasrisk.top/).

@@ -18,22 +18,22 @@
   <a href="https://pypi.org/project/atlas-risk-guard/"><img src="https://img.shields.io/pypi/v/atlas-risk-guard?style=flat-square&amp;color=6ce0c2&amp;label=PyPI" alt="PyPI Version" /></a>
   <a href="https://deepwiki.com/cezzv0816-max/atlas-risk-cockpit"><img src="https://img.shields.io/badge/DeepWiki-Ask%20AI-4c9aff?style=flat-square" alt="Ask DeepWiki" /></a>
   <br />
-  <a href="https://cezzv0816-max.github.io/atlas-risk-cockpit/demo/"><img src="https://img.shields.io/badge/Interactive%20Demo-V5.2-ebd197?style=flat-square" alt="Interactive Demo" /></a>
-  <a href="https://cezzv0816-max.github.io/atlas-risk-cockpit/verify/"><img src="https://img.shields.io/badge/Audit%20Ledger-Day--0-7ec2b1?style=flat-square" alt="Forward Audit Ledger" /></a>
+  <a href="https://atlasrisk.top/demo/"><img src="https://img.shields.io/badge/Interactive%20Demo-V5.2-ebd197?style=flat-square" alt="Interactive Demo" /></a>
+  <a href="https://atlasrisk.top/verify/"><img src="https://img.shields.io/badge/Audit%20Ledger-Day--0-7ec2b1?style=flat-square" alt="Forward Audit Ledger" /></a>
   <a href="https://github.com/cezzv0816-max/atlas-risk-cockpit/blob/main/LICENSE"><img src="https://img.shields.io/badge/License-MIT-9ad0dc?style=flat-square" alt="MIT License" /></a>
   <img src="https://img.shields.io/badge/Python-3.10%2B%20Zero%20Deps-a78bfa?style=flat-square" alt="Python 3.10+ Zero Deps" />
 </p>
 
 <p align="center">
-  <a href="https://cezzv0816-max.github.io/atlas-risk-cockpit/demo/"><strong>Interactive Browser Demo</strong></a>
+  <a href="https://atlasrisk.top/demo/"><strong>Interactive Browser Demo</strong></a>
   &nbsp;·&nbsp;
-  <a href="https://cezzv0816-max.github.io/atlas-risk-cockpit/verify/"><strong>90-Day Forward Audit Ledger</strong></a>
+  <a href="https://atlasrisk.top/verify/"><strong>90-Day Forward Audit Ledger</strong></a>
   &nbsp;·&nbsp;
   <a href="https://pypi.org/project/atlas-risk-guard/"><strong>PyPI (<code>pip install atlas-risk-guard</code>)</strong></a>
   &nbsp;·&nbsp;
   <a href="https://deepwiki.com/cezzv0816-max/atlas-risk-cockpit"><strong>Architecture Wiki</strong></a>
   &nbsp;·&nbsp;
-  <a href="https://cezzv0816-max.github.io/atlas-risk-cockpit/"><strong>Project Website</strong></a>
+  <a href="https://atlasrisk.top/"><strong>Project Website</strong></a>
 </p>
 
 > **What it is**: A deterministic, rule-based pre-trade risk firewall running locally on `127.0.0.1:8899` (**not** a black-box trading strategy and **not** an AI signal generator). It has **zero third-party runtime dependencies** (`dependencies = []`), never touches exchange order-signing keys, and evaluates every proposed trade in `< 1ms` against **8 Fail-Closed rules** — returning structured `ALLOW` / `DENY` / `SHADOW_ALLOW` verdicts with SHA-256 hash-chained audit logs, Prometheus `/metrics`, an optional local V5.2 monitoring console, and a native Android companion app.
@@ -130,7 +130,7 @@ Every check writes a tenant-tagged (`account_id`, `strategy_id`), **SHA-256 hash
 
 ## 3. Project Origin, Timeline & Deterministic Verification
 
-**Timeline Transparency**: The public repository was created in **December 2026** (`v1.0.0 → v1.5.1`) by extracting and decoupling the strategy-agnostic pre-trade risk layer from a private 7×24 multi-asset trading engine (`200+` internal iterations). To keep accountability strictly verifiable going forward rather than relying on private history, a separate pre-registered **90-day forward audit ledger** starts from **Trade #0** on [`/verify/`](https://cezzv0816-max.github.io/atlas-risk-cockpit/verify/) with locked canonical ruleset SHA-256 hashes and zero dollar balances disclosed.
+**Timeline Transparency**: The public repository was created in **December 2026** (`v1.0.0 → v1.5.1`) by extracting and decoupling the strategy-agnostic pre-trade risk layer from a private 7×24 multi-asset trading engine (`200+` internal iterations). To keep accountability strictly verifiable going forward rather than relying on private history, a separate pre-registered **90-day forward audit ledger** starts from **Trade #0** on [`/verify/`](https://atlasrisk.top/verify/) with locked canonical ruleset SHA-256 hashes and zero dollar balances disclosed.
 
 **Failure Modes Extracted to Prevent** *(engineering design rationale from internal pre-extraction incidents — not a live profitability claim)*:
 - **Wide-Stop + `MIN_NOTIONAL` Amplification (`NBIS` 8.22% stop)**: An exchange minimum order size forced a wide chase breakout above the `1.0%` per-trade loss budget (`FINAL_STOP_DISTANCE_INVALID` + `TRADE_RISK_EXCEEDS_LIMIT`).
@@ -163,7 +163,7 @@ atlas-preflight-canary --data-dir data                                    # read
 - **Grafana & Prometheus**: Ready-to-import dashboard in [`deploy/grafana-atlas-gate.json`](https://github.com/cezzv0816-max/atlas-risk-cockpit/blob/main/deploy/grafana-atlas-gate.json) and scrape/alert rules in [`deploy/prometheus-atlas-gate.yml`](https://github.com/cezzv0816-max/atlas-risk-cockpit/blob/main/deploy/prometheus-atlas-gate.yml).
 
 ### V5.2 Web Console & Spatial Command Portal (`http://127.0.0.1:8899/`)
-Try every view zero-install in your browser at [`/demo/`](https://cezzv0816-max.github.io/atlas-risk-cockpit/demo/) (live public Binance Futures K-lines, zero login):
+Try every view zero-install in your browser at [`/demo/`](https://atlasrisk.top/demo/) (live public Binance Futures K-lines, zero login):
 - **Spatial Command Portal & Custom Wallpapers**: Holographic 5-node portal (accounts, 31-pair star map, 4-core runtime, news catalysts, earnings calendar) with **independent Portal & Console wallpaper switchers** supporting built-in themes or local **JPG/PNG/WebP images & MP4/WebM video uploads (≤ 64 MB)**, plus **`M`-key** instant toggle to high-contrast **Obsidian Dark** terminal mode.
 - **Multi-Asset Desk + `+ Watch` Custom Binance Futures Watchlist**: 31 built-in cross-asset perpetuals (Crypto, Metals, Energy, US/HK/KR Equities) plus a **`+ Watch`** sidebar manager — type any Binance USDT-M symbol (e.g., `DOGE`, `BNB`, `XRP`, `SUI`, `1000PEPE`) or click a 1-tap prompt on empty search to validate live against Binance Futures and immediately stream `5m / 15m / 1h / 4h` K-lines, 4h EMA200, Donchian rails, 8h funding, and top-trader ratios.
 - **Risk Governance, Intel & Interactive Gate Tester**: 31-pair derivatives crowding pulse bar, 2×4 risk cluster matrix, `Canary PASS` & holiday `entry_pause` controls, 15m anomaly news attribution, 4-core CPU/memory/scan telemetry, interactive 8-layer Pre-Trade Gate tester (plain-language verdict + raw JSON), strict 0-leak **`ZH / EN` switcher**, keyboard-first navigation (`/`, `↑↓`, `1–4`, `Tab`, `M`), and a 12-step guided tour.
@@ -216,5 +216,5 @@ If you use Claude Code, Cursor, Codex, or Windsurf to help wire `atlas-risk-guar
 ## 6. Security, Supply-Chain Provenance & License
 
 - **Auditable Supply Chain**: Zero third-party runtime dependencies (`dependencies = []`), pure Python stdlib source, GitHub Actions OIDC Trusted Publishing with **PEP 740 provenance attestations** on PyPI, CodeQL SAST, and OpenSSF Scorecard monitoring. Read [`SECURITY.md`](https://github.com/cezzv0816-max/atlas-risk-cockpit/blob/main/SECURITY.md) for loopback binding, fail-closed semantics, and private vulnerability reporting.
-- **Open-Source Boundary**: Everything in this repository — the 8-layer SDK, Freqtrade/CCXT adapters, audit & canary CLIs, Prometheus/Grafana templates, V5.2 Console UI, and native Android client — is **MIT-licensed** ([`LICENSE`](https://github.com/cezzv0816-max/atlas-risk-cockpit/blob/main/LICENSE)). For teams that prefer a pre-packaged self-hosted desktop/ops deployment instead of wiring standalone collectors and daemon tooling themselves, optional packaging details are maintained separately on the [project website](https://cezzv0816-max.github.io/atlas-risk-cockpit/).
+- **Open-Source Boundary**: Everything in this repository — the 8-layer SDK, Freqtrade/CCXT adapters, audit & canary CLIs, Prometheus/Grafana templates, V5.2 Console UI, and native Android client — is **MIT-licensed** ([`LICENSE`](https://github.com/cezzv0816-max/atlas-risk-cockpit/blob/main/LICENSE)). For teams that prefer a pre-packaged self-hosted desktop/ops deployment instead of wiring standalone collectors and daemon tooling themselves, optional packaging details are maintained separately on the [project website](https://atlasrisk.top/).
 - **Disclaimer**: Provided strictly for local pre-trade risk validation, audit logging, and read-only visualization. Not financial advice; makes no profitability guarantees.
