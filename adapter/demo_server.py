@@ -501,6 +501,7 @@ def _build_status(pair_filter: str | None = None, custom_watchlist: list[dict] |
                     'verdict': 'MAJOR_CATALYST_BULLISH',
                     'until': (now + timedelta(hours=10)).isoformat(),
                     'summary_zh': '半导体供应链 85 亿美元本土协议落地 · 自动拦截逆新闻做空',
+                    'summary_en': '$8.5B domestic semiconductor supply pact signed · Auto-blocking counter-trend shorts',
                     'headline': 'Semiconductor supply pact lifts Apple hardware outlook',
                 }
             }
@@ -508,10 +509,10 @@ def _build_status(pair_filter: str | None = None, custom_watchlist: list[dict] |
         anomaly_explainer={
             'updated_at': (now - timedelta(minutes=5)).isoformat(),
             'items': [
-                {'sym': 'NVDA', 'pair': 'NVDA/USDT:USDT', 'sentiment': 'BEAR', 'category': '宏观板块联动', 'move_4h_pct': -2.14, 'move_1h_pct': -0.92, 'move_24h_pct': -3.45, 'matched_news_count': 4, 'reason_zh': '算力电力瓶颈报道引发 AI 基建板块共振回调，4h 跌破短期均线支撑', 'updated_at': (now - timedelta(minutes=8)).isoformat()},
-                {'sym': 'AAPL', 'pair': 'AAPL/USDT:USDT', 'sentiment': 'BULL', 'category': '个股利好', 'move_4h_pct': 1.86, 'move_1h_pct': 0.74, 'move_24h_pct': 2.41, 'matched_news_count': 3, 'reason_zh': '本土芯片供应链合作协议超预期，催化门禁自动触发逆新闻空单否决', 'updated_at': (now - timedelta(minutes=18)).isoformat()},
-                {'sym': 'MU', 'pair': 'MU/USDT:USDT', 'sentiment': 'BEAR', 'category': '财报催化', 'move_4h_pct': -1.62, 'move_1h_pct': -0.48, 'move_24h_pct': -2.88, 'matched_news_count': 2, 'reason_zh': '财报窗口 ±24h 临近叠加出口管制预期，资金提前降低敞口', 'updated_at': (now - timedelta(minutes=32)).isoformat()},
-                {'sym': 'XAU', 'pair': 'XAU/USDT:USDT', 'sentiment': 'BULL', 'category': '宏观板块联动', 'move_4h_pct': 0.94, 'move_1h_pct': 0.35, 'move_24h_pct': 1.42, 'matched_news_count': 3, 'reason_zh': '美债收益率回落推动现货黄金守稳 4h EMA200 顺势带', 'updated_at': (now - timedelta(minutes=48)).isoformat()},
+                {'sym': 'NVDA', 'pair': 'NVDA/USDT:USDT', 'sentiment': 'BEAR', 'category': '宏观板块联动', 'category_en': 'Macro Sector', 'move_4h_pct': -2.14, 'move_1h_pct': -0.92, 'move_24h_pct': -3.45, 'matched_news_count': 4, 'reason_zh': '算力电力瓶颈报道引发 AI 基建板块共振回调，4h 跌破短期均线支撑', 'reason_en': 'AI power-grid bottleneck report sparks infrastructure pullback; 4h broke short-term support', 'updated_at': (now - timedelta(minutes=8)).isoformat()},
+                {'sym': 'AAPL', 'pair': 'AAPL/USDT:USDT', 'sentiment': 'BULL', 'category': '个股利好', 'category_en': 'Stock Bullish', 'move_4h_pct': 1.86, 'move_1h_pct': 0.74, 'move_24h_pct': 2.41, 'matched_news_count': 3, 'reason_zh': '本土芯片供应链合作协议超预期，催化门禁自动触发逆新闻空单否决', 'reason_en': 'Domestic chip supply pact beats expectations; Catalyst Gate auto-vetoed counter-trend shorts', 'updated_at': (now - timedelta(minutes=18)).isoformat()},
+                {'sym': 'MU', 'pair': 'MU/USDT:USDT', 'sentiment': 'BEAR', 'category': '财报催化', 'category_en': 'Earnings', 'move_4h_pct': -1.62, 'move_1h_pct': -0.48, 'move_24h_pct': -2.88, 'matched_news_count': 2, 'reason_zh': '财报窗口 ±24h 临近叠加出口管制预期，资金提前降低敞口', 'reason_en': 'Earnings ±24h window approaching alongside export-control headlines; desks trim exposure', 'updated_at': (now - timedelta(minutes=32)).isoformat()},
+                {'sym': 'XAU', 'pair': 'XAU/USDT:USDT', 'sentiment': 'BULL', 'category': '宏观板块联动', 'category_en': 'Macro Sector', 'move_4h_pct': 0.94, 'move_1h_pct': 0.35, 'move_24h_pct': 1.42, 'matched_news_count': 3, 'reason_zh': '美债收益率回落推动现货黄金守稳 4h EMA200 顺势带', 'reason_en': 'Lower Treasury yields lift spot Gold steadily above the 4h EMA200 trend band', 'updated_at': (now - timedelta(minutes=48)).isoformat()},
             ],
         },
         market_series={'rows': ms_rows},

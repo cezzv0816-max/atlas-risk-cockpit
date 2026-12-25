@@ -219,7 +219,7 @@ final class SheetUI {
             plp.rightMargin = dp(act, 8);
             foot.addView(pBtn, plp);
         }
-        Button cBtn = sheetBtn(act, "关闭", Color.argb(24, 255, 255, 255), Color.argb(45, 255, 255, 255), MUTED, false, v -> dlg.dismiss());
+        Button cBtn = sheetBtn(act, Lang.t(act, "关闭", "Close"), Color.argb(24, 255, 255, 255), Color.argb(45, 255, 255, 255), MUTED, false, v -> dlg.dismiss());
         foot.addView(cBtn, new LinearLayout.LayoutParams(0, -2, 1f));
         sheet.addView(foot, flp);
 
@@ -242,18 +242,20 @@ final class SheetUI {
     }
 
     static void showRadar(Activity act, JSONObject v, Runnable openConsole) {
+        boolean en = Lang.isEn(act);
         int wL = v.optInt("watch_long", 0), wS = v.optInt("watch_short", 0);
         int wB = v.optInt("watch_blocked", 0), wSt = v.optInt("watch_standby", 0);
         JSONArray vetos = Snapshot.arr(v, "veto_syms");
         long stamp = v.optLong("stamp", 0);
-        SheetShell sh = openShell(act, "31 合约态势与衍生品雷达",
-            "全盘顺势分流 · 大户拥挤与 4h 突破距" + (stamp > 0 ? (" · " + AtlasWidget.format(stamp, "HH:mm")) : ""),
-            "⚡ 进入网页控制页", openConsole);
+        SheetShell sh = openShell(act,
+            en ? "31-Contract Regime & Derivatives Radar" : "31 合约态势与衍生品雷达",
+            (en ? "4h Trend Filter · Crowding & Breakout Proximity" : "全盘顺势分流 · 大户拥挤与 4h 突破距") + (stamp > 0 ? (" · " + AtlasWidget.format(stamp, "HH:mm")) : ""),
+            en ? "⚡ Open Web Console" : "⚡ 进入网页控制页", openConsole);
         LinearLayout body = sh.body;
 
         LinearLayout strip = new LinearLayout(act);
         strip.setOrientation(LinearLayout.HORIZONTAL);
-        String[] labels = {"盯多", "盯空", "逆滤", "冷却", "VETO"};
+        String[] labels = en ? new String[]{"Long", "Short", "Blocked", "Standby", "VETO"} : new String[]{"盯多", "盯空", "逆滤", "冷却", "VETO"};
         String[] vals = {String.valueOf(wL), String.valueOf(wS), String.valueOf(wB), String.valueOf(wSt), String.valueOf(vetos.length())};
         int[] cols = {TEAL, CORAL, GOLD, MUTED, vetos.length() > 0 ? CORAL : DIM};
         for (int i = 0; i < 5; i++) {
@@ -274,7 +276,7 @@ final class SheetUI {
         contentHost.setOrientation(LinearLayout.VERTICAL);
         body.addView(contentHost, new LinearLayout.LayoutParams(-1, -2));
 
-        String[] tabs = {"全部", "拥挤异动", "盯多队列", "盯空队列"};
+        String[] tabs = en ? new String[]{"All", "Crowding", "Long Q", "Short Q"} : new String[]{"全部", "拥挤异动", "盯多队列", "盯空队列"};
         TextView[] tabViews = new TextView[tabs.length];
         Runnable[] renderers = new Runnable[1];
         int[] activeTab = {0};
@@ -294,19 +296,22 @@ final class SheetUI {
             if (mode == 0 || mode == 1) {
                 JSONObject dr = Snapshot.obj(v, "deriv_radar");
                 JSONArray drItems = Snapshot.arr(dr, "items");
-                String drMeta = "硬拦 " + dr.optInt("block", 0) + " · 预警 " + dr.optInt("warn", 0) + " · 关注 " + dr.optInt("watch", 0);
-                contentHost.addView(sectionRow(act, "衍生品大户拥挤与费率异动", drMeta, GOLD, 12));
+                String drMeta = en
+                    ? ("Block " + dr.optInt("block", 0) + " · Warn " + dr.optInt("warn", 0) + " · Watch " + dr.optInt("watch", 0))
+                    : ("硬拦 " + dr.optInt("block", 0) + " · 预警 " + dr.optInt("warn", 0) + " · 关注 " + dr.optInt("watch", 0));
+                contentHost.addView(sectionRow(act, en ? "Whale Crowding & Funding Anomalies" : "衍生品大户拥挤与费率异动", drMeta, GOLD, 12));
                 if (drItems.length() == 0) {
-                    contentHost.addView(txt(act, "当前暂无显著衍生品拥挤或费率异动。", 12f, MUTED, false));
+                    contentHost.addView(txt(act, en ? "No extreme crowding or funding anomalies right now." : "当前暂无显著衍生品拥挤或费率异动。", 12f, MUTED, false));
                 } else {
                     int limit = mode == 1 ? drItems.length() : Math.min(8, drItems.length());
                     for (int i = 0; i < limit; i++) {
                         JSONObject it = drItems.optJSONObject(i);
                         if (it == null) continue;
                         String lvl = it.optString("lvl", "").toUpperCase(Locale.US);
-                        String tag = it.optString("tag", lvl.isEmpty() ? "异动" : lvl);
+                        String rawTag = it.optString("tag", lvl.isEmpty() ? "异动" : lvl);
+                        String tag = Lang.trTag(en, rawTag);
                         boolean isBlock = "BLOCK".equals(lvl) || it.optBoolean("gate", false);
-                        boolean isShortCrowded = tag.contains("空");
+                        boolean isShortCrowded = rawTag.contains("空") || rawTag.toLowerCase(Locale.US).contains("short");
                         int accent = isBlock ? CORAL : (isShortCrowded ? CORAL : ("WARN".equals(lvl) ? GOLD : ICE));
 
                         LinearLayout card = itemCard(act, accent);
@@ -321,7 +326,7 @@ final class SheetUI {
                         top.addView(new View(act), new LinearLayout.LayoutParams(0, 1, 1f));
                         double pr = it.optDouble("posr", Double.NaN);
                         if (Double.isFinite(pr)) {
-                            top.addView(txt(act, String.format(Locale.CHINA, "多空比 %.2f", pr), 11.5f, pr >= 2.0 ? GOLD : (pr <= 0.6 ? CORAL : ICE), true));
+                            top.addView(txt(act, String.format(Locale.US, en ? "L/S %.2f" : "多空比 %.2f", pr), 11.5f, pr >= 2.0 ? GOLD : (pr <= 0.6 ? CORAL : ICE), true));
                         }
                         col.addView(top);
 
@@ -332,14 +337,14 @@ final class SheetUI {
                         double oi = it.optDouble("oi4h", Double.NaN);
                         double fund = it.optDouble("fund", Double.NaN);
                         if (Double.isFinite(oi)) {
-                            TextView tOi = txt(act, String.format(Locale.CHINA, "4h OI %+.1f%%", oi), 11f, oi >= 0 ? TEAL : CORAL, false);
+                            TextView tOi = txt(act, String.format(Locale.US, "4h OI %+.1f%%", oi), 11f, oi >= 0 ? TEAL : CORAL, false);
                             LinearLayout.LayoutParams olp = new LinearLayout.LayoutParams(-2, -2);
                             olp.rightMargin = dp(act, 12);
                             subRow.addView(tOi, olp);
                         }
                         if (Double.isFinite(fund)) {
                             int fc = fund < -0.01 ? CORAL : (fund > 0.02 ? GOLD : MUTED);
-                            subRow.addView(txt(act, String.format(Locale.CHINA, "8h 费率 %+.3f%%", fund), 11f, fc, false));
+                            subRow.addView(txt(act, String.format(Locale.US, en ? "8h Fund %+.3f%%" : "8h 费率 %+.3f%%", fund), 11f, fc, false));
                         }
                         if (subRow.getChildCount() > 0) col.addView(subRow, srlp);
 
@@ -375,10 +380,12 @@ final class SheetUI {
                     if (mode == 3 && isL) continue;
                     filtered.add(p);
                 }
-                String secTitle = mode == 2 ? "盯多突破队列" : (mode == 3 ? "盯空突破队列" : "全部待触发队列");
-                contentHost.addView(sectionRow(act, secTitle, "共 " + filtered.size() + " 标的 · 4h 突破距", ICE, 12));
+                String secTitle = en
+                    ? (mode == 2 ? "Long Breakout Queue" : (mode == 3 ? "Short Breakout Queue" : "All Armed Contracts"))
+                    : (mode == 2 ? "盯多突破队列" : (mode == 3 ? "盯空突破队列" : "全部待触发队列"));
+                contentHost.addView(sectionRow(act, secTitle, en ? (filtered.size() + " Pairs · 4h Distance") : ("共 " + filtered.size() + " 标的 · 4h 突破距"), ICE, 12));
                 if (filtered.isEmpty()) {
-                    contentHost.addView(txt(act, "该方向当前暂无待触发标的。", 12f, MUTED, false));
+                    contentHost.addView(txt(act, en ? "No armed contracts in this direction." : "该方向当前暂无待触发标的。", 12f, MUTED, false));
                 } else {
                     for (int i = 0; i < filtered.size(); i++) {
                         JSONObject p = filtered.get(i);
@@ -396,9 +403,9 @@ final class SheetUI {
                         top.addView(txt(act, String.format(Locale.US, "%02d", i + 1), 11f, DIM, true), new LinearLayout.LayoutParams(dp(act, 22), -2));
                         top.addView(txt(act, p.optString("sym", "—"), 14f, TEXT, true));
                         top.addView(new View(act), new LinearLayout.LayoutParams(dp(act, 7), 1));
-                        top.addView(pill(act, isL ? "↗ 盯多" : "↘ 盯空", colDir, 36));
+                        top.addView(pill(act, isL ? (en ? "↗ LONG" : "↗ 盯多") : (en ? "↘ SHORT" : "↘ 盯空"), colDir, 36));
                         top.addView(new View(act), new LinearLayout.LayoutParams(0, 1, 1f));
-                        top.addView(txt(act, String.format(Locale.CHINA, "距 %.2f%%", gap), 13f, gap <= 1.0 ? GOLD : colDir, true));
+                        top.addView(txt(act, String.format(Locale.US, en ? "%.2f%%" : "距 %.2f%%", gap), 13f, gap <= 1.0 ? GOLD : colDir, true));
                         col.addView(top);
 
                         LinearLayout track = new LinearLayout(act);
@@ -412,8 +419,8 @@ final class SheetUI {
                         col.addView(track, tlp);
 
                         TextView sub = txt(act,
-                            "现价 " + AtlasWidget.price(p.optDouble("close", 0))
-                            + "   ·   4h 触发轨 " + AtlasWidget.price(p.optDouble("trig", 0)),
+                            (en ? "Mark " : "现价 ") + AtlasWidget.price(p.optDouble("close", 0))
+                            + (en ? "   ·   4h Trigger " : "   ·   4h 触发轨 ") + AtlasWidget.price(p.optDouble("trig", 0)),
                             11f, MUTED, false);
                         sub.setPadding(0, dp(act, 5), 0, 0);
                         col.addView(sub);

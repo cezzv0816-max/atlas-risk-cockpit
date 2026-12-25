@@ -18,8 +18,8 @@ import javax.crypto.spec.GCMParameterSpec;
 
 /** Local configuration, Keystore AES-GCM optional Basic Auth, and atomic JSON cache for Atlas Risk Cockpit. */
 final class Store {
-    static final String DEFAULT_DEMO_URL = "https://cezzv0816-max.github.io/atlas-risk-cockpit/demo/";
-    static final String DEFAULT_VERIFY_URL = "https://cezzv0816-max.github.io/atlas-risk-cockpit/verify/";
+    static final String DEFAULT_DEMO_URL = "https://atlasrisk.top/demo/";
+    static final String DEFAULT_VERIFY_URL = "https://atlasrisk.top/verify/";
     private static final String PREFS = "atlas_cockpit_mobile_v1";
     private static final String KEY_URL = "base_url";
     private static final String KEY_ALIAS = "atlas-cockpit-auth";
@@ -50,7 +50,8 @@ final class Store {
     static boolean isDemoUrl(String url) {
         if (url == null) return true;
         String u = url.toLowerCase(Locale.US);
-        return u.contains("cezzv0816-max.github.io/atlas-risk-cockpit/demo");
+        return u.contains("atlasrisk.top/demo")
+            || u.contains("cezzv0816-max.github.io/atlas-risk-cockpit/demo");
     }
 
     static boolean isDemo(Context c) {

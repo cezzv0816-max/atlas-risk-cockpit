@@ -834,11 +834,13 @@
               pair: mv.sym + '/USDT:USDT',
               sentiment: isUp ? 'BULL' : 'BEAR',
               category: topTitle ? '实时快讯联动' : '币安实时异动',
+              category_en: topTitle ? 'Breaking News' : 'Binance Live',
               move_4h_pct: Number((mv.chg24 * 0.42).toFixed(2)),
               move_1h_pct: Number((mv.chg24 * 0.16).toFixed(2)),
               move_24h_pct: Number(mv.chg24.toFixed(2)),
               matched_news_count: matched.length,
               reason_zh: topTitle || ('Binance 永续实时 24h 波动 ' + (isUp ? '+' : '') + mv.chg24.toFixed(2) + '%（现价 ' + mv.price + '），点击直切实盘 K 线观测'),
+              reason_en: topTitle || ('Binance perp live 24h move ' + (isUp ? '+' : '') + mv.chg24.toFixed(2) + '% (mark ' + mv.price + ') — click to inspect chart'),
               updated_at: isoOffset(-2 * M)
             };
           })

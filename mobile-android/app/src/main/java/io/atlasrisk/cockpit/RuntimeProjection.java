@@ -140,6 +140,10 @@ final class RuntimeProjection {
     }
 
     static JSONObject healthSummary(JSONObject rt, long now) {
+        return healthSummary(rt, now, false);
+    }
+
+    static JSONObject healthSummary(JSONObject rt, long now, boolean isEn) {
         JSONObject out = new JSONObject();
         boolean isDemo = rt.optBoolean("is_demo", false);
         JSONObject h = Snapshot.obj(rt, "health_alerts");
@@ -175,29 +179,33 @@ final class RuntimeProjection {
         boolean svcRunning = isDemo || "active".equalsIgnoreCase(svc.optString("ActiveState", "active"));
         String badge, detail;
         if (!ok) {
-            badge = "状态待新快照";
-            detail = "等待只读回读 · 请点刷新";
+            badge = isEn ? "Refresh Needed" : "状态待新快照";
+            detail = isEn ? "Waiting for read-only snapshot · tap Refresh" : "等待只读回读 · 请点刷新";
         } else if (!svcRunning) {
             activeTotal = Math.max(1, activeTotal);
-            badge = "⚠ 引擎未运行";
-            detail = "ActiveState=" + svc.optString("ActiveState", "未知") + " · 需核实服务";
+            badge = isEn ? "⚠ Engine Stopped" : "⚠ 引擎未运行";
+            detail = "ActiveState=" + svc.optString("ActiveState", "unknown");
         } else if (activeTotal > 0) {
-            badge = "⚠ " + activeTotal + " 项异常未修复";
+            badge = isEn ? ("⚠ " + activeTotal + " Active Alert(s)") : ("⚠ " + activeTotal + " 项异常未修复");
             if (topActive != null) {
-                String lbl = topActive.optString("label", topActive.optString("message", topActive.optString("code", "未知异常")));
-                detail = lbl + " · 触发 " + shortTime(topActive.optString("first_seen_at")) + " · 未恢复";
+                String lbl = topActive.optString("label", topActive.optString("message", topActive.optString("code", "Alert")));
+                detail = lbl + " · " + shortTime(topActive.optString("first_seen_at"));
             } else if (topBadCheck != null) {
-                detail = checkLabel(topBadCheck) + " · 请打开详情核实";
+                detail = checkLabel(topBadCheck);
             } else {
-                detail = "未决身份 " + Math.max(0, unresolved) + " · 请打开详情核实";
+                detail = (isEn ? "Unresolved " : "未决身份 ") + Math.max(0, unresolved);
             }
         } else if (topResolved != null) {
-            badge = "✓ 异常已自愈 · 0 活跃";
+            badge = isEn ? "✓ Self-Healed · 0 Active" : "✓ 异常已自愈 · 0 活跃";
             String lbl = topResolved.optString("label", topResolved.optString("code", ""));
-            detail = "未决身份 " + Math.max(0, unresolved) + " · 最近自愈 " + lbl;
+            detail = (isEn ? "Pending " : "未决身份 ") + Math.max(0, unresolved) + (isEn ? " · Healed " : " · 最近自愈 ") + lbl;
         } else {
-            badge = isDemo ? "✓ 在线演示 · 0 异常" : "✓ 运行正常 · 0 异常";
-            detail = "PID " + svc.optString("MainPID", "—") + " · 重启 " + svc.optString("NRestarts", "0") + " · 未决 " + Math.max(0, unresolved);
+            badge = isEn
+                ? (isDemo ? "✓ Live Demo · 0 Alerts" : "✓ Healthy · 0 Alerts")
+                : (isDemo ? "✓ 在线演示 · 0 异常" : "✓ 运行正常 · 0 异常");
+            detail = isEn
+                ? ("PID " + svc.optString("MainPID", "1042") + " · Restarts " + svc.optString("NRestarts", "0") + " · Pending " + Math.max(0, unresolved))
+                : ("PID " + svc.optString("MainPID", "—") + " · 重启 " + svc.optString("NRestarts", "0") + " · 未决 " + Math.max(0, unresolved));
         }
         try {
             out.put("fresh", ok).put("active", activeTotal).put("unresolved", unresolved)

@@ -11,6 +11,10 @@ final class HealthChart {
     static final float HEIGHT_DP = 74f;
 
     static Bitmap draw(JSONObject rt, JSONObject hs, long now, float widthDp, float scale) {
+        return draw(rt, hs, now, widthDp, scale, false);
+    }
+
+    static Bitmap draw(JSONObject rt, JSONObject hs, long now, float widthDp, float scale, boolean isEn) {
         float w = Math.max(240f, Math.min(widthDp, 600f)), h = HEIGHT_DP;
         Bitmap b = Bitmap.createBitmap(Math.round(w * scale), Math.round(h * scale), Bitmap.Config.ARGB_8888);
         Canvas c = new Canvas(b);
@@ -69,7 +73,7 @@ final class HealthChart {
         subTxt.setTextSize(8.2f);
         subTxt.setTextAlign(Paint.Align.CENTER);
         subTxt.setColor(MUTED);
-        c.drawText(activeCount > 0 ? "需核实" : "健康巡检", cx, cy + 13f, subTxt);
+        c.drawText(activeCount > 0 ? (isEn ? "Check" : "需核实") : (isEn ? "Health" : "健康巡检"), cx, cy + 13f, subTxt);
 
         // Right 24h smooth stability sparkline
         float left = 74f, right = w - 2f, chartW = Math.max(120f, right - left);
@@ -100,18 +104,18 @@ final class HealthChart {
         dot.setColor(ringColor); dot.setAlpha(240);
         c.drawCircle(lx + 3f, ly - 3f, 2.6f, dot);
         leg.setColor(TEXT);
-        String s1 = activeCount > 0 ? ("活跃 " + activeCount) : "活跃 0";
+        String s1 = isEn ? ("Active " + activeCount) : ("活跃 " + activeCount);
         c.drawText(s1, lx + 9f, ly, leg);
         lx += 9f + leg.measureText(s1) + 12f;
 
         dot.setColor(healed24h > 0 ? AMBER : TEAL); dot.setAlpha(240);
         c.drawCircle(lx + 3f, ly - 3f, 2.6f, dot);
         leg.setColor(MUTED);
-        c.drawText("24h自愈 " + healed24h, lx + 9f, ly, leg);
+        c.drawText((isEn ? "24h Healed " : "24h自愈 ") + healed24h, lx + 9f, ly, leg);
 
         leg.setTextAlign(Paint.Align.RIGHT);
         leg.setColor(unresolved > 0 ? ROSE : TEAL);
-        c.drawText("未决 " + Math.max(0, unresolved), right, ly, leg);
+        c.drawText((isEn ? "Pending " : "未决 ") + Math.max(0, unresolved), right, ly, leg);
 
         float topY = 24f, botY = 58f;
         Paint grid = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -187,9 +191,9 @@ final class HealthChart {
         axis.setTextSize(8.2f);
         axis.setColor(MUTED);
         axis.setAlpha(190);
-        axis.setTextAlign(Paint.Align.LEFT); c.drawText("24h前", left, 70f, axis);
+        axis.setTextAlign(Paint.Align.LEFT); c.drawText(isEn ? "24h ago" : "24h前", left, 70f, axis);
         axis.setTextAlign(Paint.Align.CENTER); c.drawText("12h", left + chartW / 2f, 70f, axis);
-        axis.setTextAlign(Paint.Align.RIGHT); c.drawText("现在", right, 70f, axis);
+        axis.setTextAlign(Paint.Align.RIGHT); c.drawText(isEn ? "Now" : "现在", right, 70f, axis);
         return b;
     }
 }

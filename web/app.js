@@ -812,16 +812,20 @@
     var eq = equity(), pos = positions();
     var ab = $('kpi-acct-badge');
     ab.className = 'badge ' + (pos.length ? 'gold' : 'ice');
-    ab.textContent = pos.length ? pos.length + ' 实盘持仓' : '空仓待命';
+    ab.textContent = isEn ? (pos.length ? (pos.length + ' Open') : 'Flat') : (pos.length ? pos.length + ' 实盘持仓' : '空仓待命');
     $('kpi-acct-val').textContent = eq != null ? ('$' + money(eq) + ' USDT') : '— USDT';
     var slots = { 0: 0, 1: 0 };
     S.contracts.forEach(function (c) { if (c.stage === ST.H) slots[c.dir < 0 ? 1 : 0]++; });
-    cardFoot('kpi-acct-foot-l', 'kpi-acct-foot-r', '多 ' + slots[0] + '/' + maxSlots + ' · 空 ' + slots[1] + '/' + maxSlots, '止损覆盖 ' + stopsCovered() + '/' + pos.length);
+    cardFoot('kpi-acct-foot-l', 'kpi-acct-foot-r',
+      isEn ? ('L ' + slots[0] + '/' + maxSlots + ' · S ' + slots[1] + '/' + maxSlots) : ('多 ' + slots[0] + '/' + maxSlots + ' · 空 ' + slots[1] + '/' + maxSlots),
+      isEn ? ('Stops ' + stopsCovered() + '/' + pos.length) : ('止损覆盖 ' + stopsCovered() + '/' + pos.length));
 
     var counts = stageCounts();
-    $('kpi-stage-badge').textContent = (counts.H || 0) + ' 持仓 · ' + (counts.L + counts.S) + ' 待触发';
-    $('kpi-stage-val').innerHTML = '多 <b class="cyan">' + (counts.L || 0) + '</b> · 空 <b class="coral">' + (counts.S || 0) + '</b> · 逆滤 <b class="gold">' + (counts.B || 0) + '</b> · 恐慌 <b class="ice">' + (counts.F || 0) + '</b>';
-    $('kpi-stage-foot-l').textContent = '4h EMA200 顺势门禁 · ' + S.contracts.length + ' 合约';
+    $('kpi-stage-badge').textContent = isEn ? ((counts.H || 0) + ' Open · ' + (counts.L + counts.S) + ' Armed') : ((counts.H || 0) + ' 持仓 · ' + (counts.L + counts.S) + ' 待触发');
+    $('kpi-stage-val').innerHTML = isEn
+      ? ('L <b class="cyan">' + (counts.L || 0) + '</b> · S <b class="coral">' + (counts.S || 0) + '</b> · Blk <b class="gold">' + (counts.B || 0) + '</b> · Stby <b class="ice">' + (counts.F || 0) + '</b>')
+      : ('多 <b class="cyan">' + (counts.L || 0) + '</b> · 空 <b class="coral">' + (counts.S || 0) + '</b> · 逆滤 <b class="gold">' + (counts.B || 0) + '</b> · 恐慌 <b class="ice">' + (counts.F || 0) + '</b>');
+    $('kpi-stage-foot-l').textContent = isEn ? ('4h EMA200 Trend · ' + S.contracts.length + ' Pairs') : ('4h EMA200 顺势门禁 · ' + S.contracts.length + ' 合约');
 
     var nb = $('kpi-news-badge');
     var confirm = newsStats();
@@ -2164,31 +2168,44 @@
     var feed = [];
     var seenSym = {};
     var seenTxt = {};
+    var isEn = uiEn();
+    var catEnMap = {
+      '宏观板块联动': 'Macro Sector',
+      '个股利好': 'Stock Bullish',
+      '个股利空': 'Stock Bearish',
+      '财报催化': 'Earnings',
+      '实时快讯联动': 'Breaking News',
+      '币安实时异动': 'Binance Live',
+      '纯技术筹码': 'Technical'
+    };
     // 1) Active hard Catalyst VETOs always go first (1 clean pill per normalized symbol)
     activeCatalystHeadlines().forEach(function (v) {
       var sym = normSym(v.sym);
       if (!sym || seenSym[sym] != null) return;
       var r = v.row || {};
       var isBear = /BEARISH/i.test(String(r.verdict || ''));
-      var txt = (r.summary_zh ? (r.summary_zh + ' · ') : '') + (r.headline || (sym + ' 重大催化'));
+      var txt = isEn
+        ? (r.summary_en || r.headline || (sym + ' Major Catalyst'))
+        : ((r.summary_zh ? (r.summary_zh + ' · ') : '') + (r.headline || (sym + ' 重大催化')));
       seenSym[sym] = feed.length;
       feed.push({
         sym: sym,
         tone: isBear ? 'bear' : 'bull',
-        badge: isBear ? '重大利空 · VETO' : '重大利多 · VETO',
-        moveTxt: v.until ? ('有效至 ' + bjTime(v.until)) : 'VETO 拦截中',
+        badge: isEn ? (isBear ? 'MAJOR BEAR · VETO' : 'MAJOR BULL · VETO') : (isBear ? '重大利空 · VETO' : '重大利多 · VETO'),
+        moveTxt: v.until ? ((isEn ? 'Valid until ' : '有效至 ') + bjTime(v.until)) : (isEn ? 'VETO Active' : 'VETO 拦截中'),
         text: txt,
-        timeTxt: '催化门禁',
+        timeTxt: isEn ? 'Catalyst Gate' : '催化门禁',
         priority: 3
       });
     });
     // 2) Live AI 15m-rolling anomaly attributions (explicit BULL / BEAR / NEUTRAL)
     var aeItems = (S.status && S.status.anomaly_explainer && S.status.anomaly_explainer.items) || [];
     aeItems.forEach(function (it) {
-      if (!it || !it.reason_zh) return;
+      if (!it || (!it.reason_zh && !it.reason_en)) return;
       var sym = normSym(it.sym || it.pair);
       if (!sym) return;
       var cat = String(it.category || '纯技术筹码');
+      var catDisp = isEn ? (it.category_en || catEnMap[cat] || cat) : cat;
       var sent = String(it.sentiment || '').toUpperCase();
       if (!sent) {
         if (cat === '个股利好') sent = 'BULL';
@@ -2197,7 +2214,9 @@
         else sent = 'NEUTRAL';
       }
       var tone = sent === 'BULL' ? 'bull' : (sent === 'BEAR' ? 'bear' : 'tech');
-      var badge = sent === 'BULL' ? ('利多 · ' + cat) : (sent === 'BEAR' ? ('利空 · ' + cat) : '异动 · 技术筹码');
+      var badge = isEn
+        ? (sent === 'BULL' ? ('BULL · ' + catDisp) : (sent === 'BEAR' ? ('BEAR · ' + catDisp) : 'MOVE · Technical'))
+        : (sent === 'BULL' ? ('利多 · ' + cat) : (sent === 'BEAR' ? ('利空 · ' + cat) : '异动 · 技术筹码'));
       var m4 = isNum(it.move_4h_pct) ? Number(it.move_4h_pct) : null;
       var m1 = isNum(it.move_1h_pct) ? Number(it.move_1h_pct) : null;
       var moveParts = [];
@@ -2223,9 +2242,9 @@
         held: !!it.is_held,
         tone: tone,
         badge: badge,
-        moveTxt: moveParts.join(' · ') || '异动',
-        text: it.reason_zh,
-        timeTxt: rel(it.updated_at) || '实时',
+        moveTxt: moveParts.join(' · ') || (isEn ? 'Move' : '异动'),
+        text: isEn ? (it.reason_en || it.reason_zh) : (it.reason_zh || it.reason_en),
+        timeTxt: rel(it.updated_at) || (isEn ? 'Live' : '实时'),
         priority: (sent === 'BULL' || sent === 'BEAR') ? (it.is_held ? 2.5 : 2) : (it.is_held ? 1.5 : 1)
       });
     });
@@ -2286,8 +2305,8 @@
     var isVeto = /VETO/i.test(String(it.badge || ''));
     return '<div class="nh-slot tone-' + tone + (isSecondary ? ' is-secondary' : ' is-primary') + '">' +
       '<div class="nh-pulse-top">' +
-        '<span class="nh-beacon ' + tone + (isVeto ? ' is-veto' : '') + '" title="全盘实时利多/利空催化（悬停暂停轮播）"></span>' +
-        '<span class="nh-sym-btn ' + tone + '"' + symClick + '>' + esc(it.sym) + (it.held ? ' · 持仓' : '') + '</span>' +
+        '<span class="nh-beacon ' + tone + (isVeto ? ' is-veto' : '') + '" title="' + (uiEn() ? 'Live bullish/bearish catalyst pulse (hover to pause)' : '全盘实时利多/利空催化（悬停暂停轮播）') + '"></span>' +
+        '<span class="nh-sym-btn ' + tone + '"' + symClick + '>' + esc(it.sym) + (it.held ? (uiEn() ? ' · Held' : ' · 持仓') : '') + '</span>' +
         '<span class="chip ' + pillCls + '">' + esc(it.badge) + '</span>' +
         '<span class="nh-move ' + pillCls + '">' + esc(it.moveTxt) + '</span>' +
         '<span class="nh-time">' + esc(it.timeTxt) + '</span>' +
@@ -4139,7 +4158,21 @@
     NBIS: 'Nebius AI 云', ORCL: '甲骨文', MINIMAX: 'MiniMax',
     MAVER: 'Maverick', SNDK: '闪迪', SPCX: 'SpaceX 概念', QQQ: '纳指 100', SPY: '标普 500', RIOT: 'Riot'
   };
-  function cnOf(sym) { return SYM_CN[String(sym || '').toUpperCase()] || (String(sym || '').toUpperCase() + ' 合约'); }
+  var SYM_EN = {
+    BZ: 'Brent Oil', CL: 'WTI Oil', NATGAS: 'NatGas', XAU: 'Gold', XAG: 'Silver',
+    BTC: 'Bitcoin', ETH: 'Ethereum', SOL: 'Solana', DOGE: 'Dogecoin', BNB: 'BNB', PEPE: 'Pepe',
+    TSLA: 'Tesla', NVDA: 'NVIDIA', GOOGL: 'Alphabet', AAPL: 'Apple', PLTR: 'Palantir', MU: 'Micron',
+    AMD: 'AMD', MRVL: 'Marvell', INTC: 'Intel', MSTR: 'Strategy', AMZN: 'Amazon', META: 'Meta',
+    SKHY: 'SK Hynix', HYUNDAI: 'Hyundai', TENCENT: 'Tencent', MEITUAN: 'Meituan', NAVER: 'Naver', TEM: 'Tempus AI',
+    ANT: 'Anthropic', OPENAI: 'OpenAI', CRWV: 'CoreWeave', AVGO: 'Broadcom',
+    NBIS: 'Nebius AI', ORCL: 'Oracle', MINIMAX: 'MiniMax',
+    MAVER: 'Maverick', SNDK: 'SanDisk', SPCX: 'SpaceX', QQQ: 'Nasdaq 100', SPY: 'S&P 500', RIOT: 'Riot'
+  };
+  function cnOf(sym) {
+    var k = String(sym || '').toUpperCase();
+    if (uiEn()) return SYM_EN[k] || (k + ' Perp');
+    return SYM_CN[k] || (k + ' 合约');
+  }
   function famOf(c) {
     if (!c) return 'equity';
     if (c.fam) return c.fam;
@@ -4150,17 +4183,17 @@
     return 'equity';
   }
   var BRANCH_META = {
-    CONTRACTS: { idx: 0, title: '合约星图', sub: '全盘合约全息神经弧阵', cls: 'cyan', stage: null },
-    ALL: { idx: 0, title: '合约星图', sub: '全盘合约全息神经弧阵', cls: 'cyan', stage: null },
-    HOLDING: { idx: 0, title: '实盘在仓', sub: '当前实盘持仓合约', cls: 'gold', stage: ST.H },
-    WATCH_LONG: { idx: 0, title: '盯多通道', sub: '4h EMA200 顺势多头', cls: 'cyan', stage: ST.L },
-    WATCH_SHORT: { idx: 0, title: '盯空通道', sub: '4h EMA200 顺势空头', cls: 'coral', stage: ST.S },
-    EMA200_BLOCKED: { idx: 0, title: '逆势过滤', sub: '4h 均线压制拦截', cls: 'gold', stage: ST.B },
-    STANDBY: { idx: 0, title: '恐慌基准', sub: '大盘风向对照基准', cls: 'ice', stage: ST.F },
-    NEWS: { idx: 1, title: '新闻与催化', sub: '实时快讯与催化门禁', cls: 'ice', stage: null },
-    RUNTIME: { idx: 2, title: '运行态与算力', sub: '4核负载 · 心跳 · 数据源', cls: 'teal', stage: null },
-    SCHEDULE: { idx: 3, title: '财报与日程', sub: '美股 ±24h 保护与宏观', cls: 'gold', stage: null },
-    ACCOUNT: { idx: 4, title: '账户与在仓', sub: '净值 · 持仓槽 · 战绩', cls: 'gold', stage: null }
+    CONTRACTS: { idx: 0, title: '合约星图', titleEn: 'Contract Radar', sub: '全盘合约全息神经弧阵', subEn: '31-Contract Holographic Neural Arc', cls: 'cyan', stage: null },
+    ALL: { idx: 0, title: '合约星图', titleEn: 'Contract Radar', sub: '全盘合约全息神经弧阵', subEn: '31-Contract Holographic Neural Arc', cls: 'cyan', stage: null },
+    HOLDING: { idx: 0, title: '实盘在仓', titleEn: 'Open Positions', sub: '当前实盘持仓合约', subEn: 'Active Open Positions', cls: 'gold', stage: ST.H },
+    WATCH_LONG: { idx: 0, title: '盯多通道', titleEn: 'Watch Long', sub: '4h EMA200 顺势多头', subEn: '4h EMA200 Uptrend Watch', cls: 'cyan', stage: ST.L },
+    WATCH_SHORT: { idx: 0, title: '盯空通道', titleEn: 'Watch Short', sub: '4h EMA200 顺势空头', subEn: '4h EMA200 Downtrend Watch', cls: 'coral', stage: ST.S },
+    EMA200_BLOCKED: { idx: 0, title: '逆势过滤', titleEn: 'Counter-Trend Blocked', sub: '4h 均线压制拦截', subEn: 'Blocked by 4h EMA200 Gate', cls: 'gold', stage: ST.B },
+    STANDBY: { idx: 0, title: '恐慌基准', titleEn: 'Benchmark', sub: '大盘风向对照基准', subEn: 'Macro Index Benchmarks', cls: 'ice', stage: ST.F },
+    NEWS: { idx: 1, title: '新闻与催化', titleEn: 'News & Catalysts', sub: '实时快讯与催化门禁', subEn: 'Live Headlines & Catalyst VETO', cls: 'ice', stage: null },
+    RUNTIME: { idx: 2, title: '运行态与算力', titleEn: 'Runtime & Load', sub: '4核负载 · 心跳 · 数据源', subEn: '4-Core CPU · Heartbeat · Feeds', cls: 'teal', stage: null },
+    SCHEDULE: { idx: 3, title: '财报与日程', titleEn: 'Earnings & Macro', sub: '美股 ±24h 保护与宏观', subEn: 'US ±24h Earnings Guard & Macro', cls: 'gold', stage: null },
+    ACCOUNT: { idx: 4, title: '账户与在仓', titleEn: 'Account & Risk', sub: '净值 · 持仓槽 · 战绩', subEn: 'Equity · Slots · PnL Ledger', cls: 'gold', stage: null }
   };
   function gapOf(c) { var g = nv(c && c.gap); return g == null ? null : g; }
   function stageRows(stage, cls) {
@@ -4293,19 +4326,23 @@
     var sym = String(c.sym || '').toUpperCase();
     if (sym === 'QQQ' || sym === 'SPY') return '美股恐慌均值回归 (us-stress)';
     var fam = famOf(c);
-    if (fam === 'gold' || fam === 'oil') return '唐奇安 4h 顺势突破（仅多）';
+    var isEn = uiEn();
+    if (fam === 'gold' || fam === 'oil') return isEn ? 'Donchian 4h Trend Breakout (Long-Only)' : '唐奇安 4h 顺势突破（仅多）';
     var down = (c.stage === ST.S) || (c.dir < 0) || (isNum(c.price) && isNum(c.ema200) && c.price < c.ema200);
+    if (isEn) return down ? 'Donchian 4h Breakdown + Rally Short' : 'Donchian 4h Breakout + Pullback Long';
     return down ? '唐奇安 4h 突破 + 反抽遇阻空' : '唐奇安 4h 突破 + 回踩企稳多';
   }
   function exitPolicyLabel(pair) {
     var polMap = (S.status && S.status.holding_exit_policies) || {};
     var rawPol = polMap[pair] || '';
-    if (rawPol === 'native-quote-target-v1') return '动态目标止盈';
-    if (rawPol === 'net-postfill-structure-v1') return '成交后净结构止损';
-    if (rawPol === 'full-formation-initial-stop-v1') return '完整形态结构止损';
-    return '标准结构止损 + 定时复核';
+    var isEn = uiEn();
+    if (rawPol === 'native-quote-target-v1') return isEn ? 'Dynamic Quote Target' : '动态目标止盈';
+    if (rawPol === 'net-postfill-structure-v1') return isEn ? 'Post-Fill Structure Stop' : '成交后净结构止损';
+    if (rawPol === 'full-formation-initial-stop-v1') return isEn ? 'Full-Formation Initial Stop' : '完整形态结构止损';
+    return isEn ? 'Standard Structure Stop + Audit' : '标准结构止损 + 定时复核';
   }
   function fanRows(kind) {
+    var isEn = uiEn();
     if (fanIsContractMode(kind)) {
       var list = (S.contracts || []).slice();
       if (kind !== 'CONTRACTS' && kind !== 'ALL') {
@@ -4322,7 +4359,7 @@
         return {
           mode: 'contract', id: c.pair, pair: c.pair, sym: c.sym, name: cnOf(c.sym),
           title: c.sym + ' · ' + cnOf(c.sym),
-          sub: (isNum(c.price) ? fmt(c.price, 2) + ' U' : '—') + ' · ' + (c.stage === ST.H ? '实盘在仓' : ('距触发 ' + (c.gap == null ? '—' : pct(c.gap)))),
+          sub: (isNum(c.price) ? fmt(c.price, 2) + ' U' : '—') + ' · ' + (c.stage === ST.H ? (isEn ? 'Open Position' : '实盘在仓') : ((isEn ? 'To Trigger ' : '距触发 ') + (c.gap == null ? '—' : pct(c.gap)))),
           price: c.price, gap: gapOf(c), cls: cls, raw: c
         };
       });
@@ -4573,34 +4610,39 @@
     if (!row) { card.classList.remove('on'); card.hidden = true; return; }
     var btn = $('pd-enter');
     if (row.mode === 'contract') {
+      var isEn = uiEn();
       var c = row.raw || {};
       var fam = famOf(c);
-      var gate = fam === 'equity' ? 'US 时段 · 美股交易窗' : '非美股 · 免检';
+      var gate = fam === 'equity'
+        ? (isEn ? 'US Session · Equity Window' : 'US 时段 · 美股交易窗')
+        : (isEn ? 'Non-Equity · Exempt' : '非美股 · 免检');
       var newsOk = !/BLOCK|VETO|STALE/i.test(String(c.newsState || ''));
       var price = isNum(row.price) ? fmt(row.price, 2) : '—';
       var trig = isNum(c.trigger) ? fmt(c.trigger, 2) : '—';
       var stop = isNum(c.stop) ? fmt(c.stop, 2) : '—';
       var stopW = isNum(c.stopPct) ? c.stopPct.toFixed(2) + '%' : '—';
       var ema = isNum(c.ema200) ? fmt(c.ema200, 2) : '—';
-      var trend = c.stage === ST.H ? '实盘持仓中' : (c.stage === ST.S ? '盯空 · 4h 下行' : (c.stage === ST.B ? '4h EMA200 压制' : (c.stage === ST.F ? '基准观测' : '盯多 · 4h 上行')));
+      var trend = isEn
+        ? (c.stage === ST.H ? 'Open Position' : (c.stage === ST.S ? 'Watch Short · 4h Down' : (c.stage === ST.B ? '4h EMA200 Blocked' : (c.stage === ST.F ? 'Benchmark' : 'Watch Long · 4h Up'))))
+        : (c.stage === ST.H ? '实盘持仓中' : (c.stage === ST.S ? '盯空 · 4h 下行' : (c.stage === ST.B ? '4h EMA200 压制' : (c.stage === ST.F ? '基准观测' : '盯多 · 4h 上行'))));
       $('pd-sym').textContent = row.sym;
       $('pd-name').textContent = row.name;
       $('pd-body').innerHTML =
-        '<div class="pd-hero"><div><span class="pd-h-lbl">实时价格</span><b class="pd-h-val">' + price + ' <small>USDT</small></b></div>' +
+        '<div class="pd-hero"><div><span class="pd-h-lbl">' + (isEn ? 'Last Price' : '实时价格') + '</span><b class="pd-h-val">' + price + ' <small>USDT</small></b></div>' +
         '<div class="pd-h-right"><span class="pd-pill ' + row.cls + '">' + esc(trend) + '</span>' +
-        '<em class="pd-h-gap ' + (row.gap != null && row.gap < 0 ? 'coral' : 'cyan') + '">距触发 ' + (row.gap == null ? '—' : pct(row.gap)) + '</em></div></div>' +
+        '<em class="pd-h-gap ' + (row.gap != null && row.gap < 0 ? 'coral' : 'cyan') + '">' + (isEn ? 'To Trigger ' : '距触发 ') + (row.gap == null ? '—' : pct(row.gap)) + '</em></div></div>' +
         '<div class="pd-grid2">' +
-          '<div class="pd-kv"><span>4h 触发轨</span><b>' + trig + '</b></div>' +
-          '<div class="pd-kv"><span>结构止损</span><b>' + stop + '</b></div>' +
-          '<div class="pd-kv"><span>止损宽度</span><b>' + stopW + '</b></div>' +
+          '<div class="pd-kv"><span>' + (isEn ? '4h Trigger' : '4h 触发轨') + '</span><b>' + trig + '</b></div>' +
+          '<div class="pd-kv"><span>' + (isEn ? 'Struct Stop' : '结构止损') + '</span><b>' + stop + '</b></div>' +
+          '<div class="pd-kv"><span>' + (isEn ? 'Stop Width' : '止损宽度') + '</span><b>' + stopW + '</b></div>' +
           '<div class="pd-kv"><span>4h EMA200</span><b>' + ema + '</b></div>' +
         '</div>' +
-        '<div class="pd-row pd-gate"><span>入场策略模式</span><b class="cyan">' + esc(entryStrategyLabel(c)) + '</b></div>' +
-        '<div class="pd-row pd-gate"><span>出场 / 止盈机制</span><b class="gold">' + exitPolicyLabel(row.pair) + '</b></div>' +
-        '<div class="pd-row"><span>财报窗口门禁</span><b>' + (c.earnDate ? 'T-' + Math.max(0, Math.round((c.earnDate - Date.now()) / 86400000)) + 'd · ' + bjTime(c.earnDate) : '无近期财报') + '</b></div>' +
-        '<div class="pd-row"><span>新闻催化门禁</span><b class="' + (newsOk ? 'teal' : 'coral') + '">' + (newsOk ? '已观测 · 放行' : '催化阻断') + '</b></div>' +
-        '<div class="pd-row"><span>交易时段风控</span><b>' + gate + '</b></div>';
-      if (btn) { btn.textContent = '进入主控制台查看 ' + row.sym + ' K 线 →'; btn.dataset.on = 'fanEnter|' + row.sym; }
+        '<div class="pd-row pd-gate"><span>' + (isEn ? 'Entry Model' : '入场策略模式') + '</span><b class="cyan">' + esc(entryStrategyLabel(c)) + '</b></div>' +
+        '<div class="pd-row pd-gate"><span>' + (isEn ? 'Exit / Stop Policy' : '出场 / 止盈机制') + '</span><b class="gold">' + exitPolicyLabel(row.pair) + '</b></div>' +
+        '<div class="pd-row"><span>' + (isEn ? 'Earnings Window' : '财报窗口门禁') + '</span><b>' + (c.earnDate ? 'T-' + Math.max(0, Math.round((c.earnDate - Date.now()) / 86400000)) + 'd · ' + bjTime(c.earnDate) : (isEn ? 'No Upcoming' : '无近期财报')) + '</b></div>' +
+        '<div class="pd-row"><span>' + (isEn ? 'News Catalyst Gate' : '新闻催化门禁') + '</span><b class="' + (newsOk ? 'teal' : 'coral') + '">' + (newsOk ? (isEn ? 'Observed · PASS' : '已观测 · 放行') : (isEn ? 'Catalyst VETO' : '催化阻断')) + '</b></div>' +
+        '<div class="pd-row"><span>' + (isEn ? 'Session Risk Gate' : '交易时段风控') + '</span><b>' + gate + '</b></div>';
+      if (btn) { btn.textContent = isEn ? ('Open ' + row.sym + ' Chart in Console →') : ('进入主控制台查看 ' + row.sym + ' K 线 →'); btn.dataset.on = 'fanEnter|' + row.sym; }
     } else if (row.mode === 'news') {
       $('pd-sym').textContent = row.vetoed ? '催化拦截 · VETO' : '新闻观测 · PASS';
       $('pd-name').textContent = row.source + ' · ' + row.when;
@@ -4707,20 +4749,21 @@
     var bar = $('portal-fan-bar');
     if (!bar) return;
     if (!S.fan) { bar.hidden = true; return; }
+    var isEn = uiEn();
     var counts = stageCounts(), total = (S.contracts || []).length;
     var tabs = fanIsContractMode(S.fan) ? [
-      { k: 'CONTRACTS', t: '全部 ' + total },
-      { k: 'HOLDING', t: '在仓 ' + (counts.H || 0) },
-      { k: 'WATCH_LONG', t: '盯多 ' + (counts.L || 0) },
-      { k: 'WATCH_SHORT', t: '盯空 ' + (counts.S || 0) },
-      { k: 'EMA200_BLOCKED', t: '逆滤 ' + (counts.B || 0) },
-      { k: 'STANDBY', t: '恐慌 ' + (counts.F || 0) }
+      { k: 'CONTRACTS', t: (isEn ? 'All ' : '全部 ') + total },
+      { k: 'HOLDING', t: (isEn ? 'Open ' : '在仓 ') + (counts.H || 0) },
+      { k: 'WATCH_LONG', t: (isEn ? 'Long ' : '盯多 ') + (counts.L || 0) },
+      { k: 'WATCH_SHORT', t: (isEn ? 'Short ' : '盯空 ') + (counts.S || 0) },
+      { k: 'EMA200_BLOCKED', t: (isEn ? 'Blocked ' : '逆滤 ') + (counts.B || 0) },
+      { k: 'STANDBY', t: (isEn ? 'Standby ' : '恐慌 ') + (counts.F || 0) }
     ] : [
-      { k: 'CONTRACTS', t: '合约星图' },
-      { k: 'ACCOUNT', t: '实盘账户' },
-      { k: 'NEWS', t: '新闻催化' },
-      { k: 'RUNTIME', t: '运行态 4核' },
-      { k: 'SCHEDULE', t: '财报日程' }
+      { k: 'CONTRACTS', t: isEn ? 'Contracts' : '合约星图' },
+      { k: 'ACCOUNT', t: isEn ? 'Account' : '实盘账户' },
+      { k: 'NEWS', t: isEn ? 'Catalysts' : '新闻催化' },
+      { k: 'RUNTIME', t: isEn ? 'Runtime 4c' : '运行态 4核' },
+      { k: 'SCHEDULE', t: isEn ? 'Schedule' : '财报日程' }
     ];
     bar.innerHTML = tabs.map(function (tb) {
       var active = S.fan === tb.k || (tb.k === 'CONTRACTS' && S.fan === 'ALL');
@@ -4764,9 +4807,10 @@
       el.classList.add('dimmed');
     });
     if (pfc) {
-      $('pfc-title').textContent = meta.title;
-      $('pfc-sub').textContent = '✦ ' + rows.length + (fanIsContractMode(S.fan) ? ' 合约' : ' 节点');
-      $('pfc-meta').textContent = meta.sub || '';
+      var isEnF = uiEn();
+      $('pfc-title').textContent = (isEnF && meta.titleEn) ? meta.titleEn : meta.title;
+      $('pfc-sub').textContent = '✦ ' + rows.length + (fanIsContractMode(S.fan) ? (isEnF ? ' Contracts' : ' 合约') : (isEnF ? ' Nodes' : ' 节点'));
+      $('pfc-meta').textContent = (isEnF && meta.subEn) ? meta.subEn : (meta.sub || '');
       pfc.hidden = true;
       void pfc.offsetWidth;
       pfc.hidden = false;

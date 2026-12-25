@@ -5,7 +5,7 @@
   <ImageView android:id="@+id/avatar" android:layout_width="34dp" android:layout_height="34dp" android:layout_marginRight="10dp" android:src="@mipmap/ic_launcher" android:scaleType="fitCenter" android:contentDescription="Atlas Icon"/>
   <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:orientation="vertical">
    <TextView style="@style/T" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="ATLAS" android:textSize="17sp" android:fontFamily="sans-serif-condensed" android:textStyle="bold" android:letterSpacing="0.08"/>
-   <TextView style="@style/T.Note" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:text="风控驾驶舱 · 只读 HUD"/>
+   <TextView style="@style/T.Note" android:id="@+id/w_sub" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:text="风控驾驶舱 · 只读 HUD"/>
   </LinearLayout>
   <TextView style="@style/T" android:id="@+id/mode" android:layout_width="wrap_content" android:layout_height="24dp" android:gravity="center" android:paddingLeft="11dp" android:paddingRight="11dp" android:background="@drawable/pill" android:text="● 连接中" android:textSize="11sp" android:textColor="@color/teal"/>
  </LinearLayout>
@@ -13,19 +13,19 @@
  <!-- 3-Column KPI Card -->
  <LinearLayout style="@style/Card" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="11dp" android:orientation="horizontal" android:baselineAligned="false">
   <LinearLayout android:layout_width="0dp" android:layout_weight="1.25" android:layout_height="wrap_content" android:orientation="vertical">
-   <TextView style="@style/T.Label" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="净值 · USDT"/>
+   <TextView style="@style/T.Label" android:id="@+id/w_lbl_bal" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="净值 · USDT"/>
    <TextView style="@style/T.Stat" android:id="@+id/balance" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="5dp" android:text="—"/>
    <TextView style="@style/T.Note" android:id="@+id/balance_note" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:text="等待回读"/>
   </LinearLayout>
   <LinearLayout android:layout_width="1dp" android:layout_height="match_parent" android:layout_marginLeft="10dp" android:layout_marginRight="10dp" android:background="#22FFFFFF"/>
   <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:orientation="vertical">
-   <TextView style="@style/T.Label" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="账户持仓"/>
+   <TextView style="@style/T.Label" android:id="@+id/w_lbl_pos" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="账户持仓"/>
    <TextView style="@style/T.Stat" android:id="@+id/positions" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="5dp" android:text="—"/>
    <TextView style="@style/T.Note" android:id="@+id/positions_note" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:text="等待回读"/>
   </LinearLayout>
   <LinearLayout android:layout_width="1dp" android:layout_height="match_parent" android:layout_marginLeft="10dp" android:layout_marginRight="10dp" android:background="#22FFFFFF"/>
   <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:orientation="vertical">
-   <TextView style="@style/T.Label" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="未决 / 挂单"/>
+   <TextView style="@style/T.Label" android:id="@+id/w_lbl_pend" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="未决 / 挂单"/>
    <TextView style="@style/T.Stat" android:id="@+id/cand_count" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="5dp" android:text="—"/>
    <TextView style="@style/T.Note" android:id="@+id/cand_note" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:text="待核实"/>
   </LinearLayout>
@@ -69,7 +69,7 @@
  <!-- Near-Trigger Top 3 Energy Bars -->
  <LinearLayout style="@style/Card" android:id="@+id/prox_card" android:layout_width="match_parent" android:layout_height="wrap_content">
   <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical">
-   <TextView style="@style/T.Title" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:text="近触发 Top 3 能量条"/>
+   <TextView style="@style/T.Title" android:id="@+id/w_lbl_prox" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:text="近触发 Top 3 能量条"/>
    <TextView style="@style/T.Meta" android:id="@+id/prox_meta" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="等待快照"/>
   </LinearLayout>
 
@@ -107,7 +107,7 @@
  <!-- Upcoming Calendar (Next 2 Macro / Earnings Events) -->
  <LinearLayout style="@style/Card" android:id="@+id/cal_card" android:layout_width="match_parent" android:layout_height="wrap_content">
   <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical">
-   <TextView style="@style/T.Title" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:text="即将到来日程"/>
+   <TextView style="@style/T.Title" android:id="@+id/w_lbl_cal" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:text="即将到来日程"/>
    <TextView style="@style/T.Meta" android:id="@+id/cal_meta" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="日程快照"/>
   </LinearLayout>
   <LinearLayout android:id="@+id/cal0" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:gravity="center_vertical">
@@ -125,7 +125,7 @@
  <!-- Recent Closed Trades -->
  <LinearLayout style="@style/Card" android:id="@+id/trades_card" android:layout_width="match_parent" android:layout_height="wrap_content">
   <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical">
-   <TextView style="@style/T.Title" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:text="近期成交"/>
+   <TextView style="@style/T.Title" android:id="@+id/w_lbl_trades" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:text="近期成交"/>
    <TextView style="@style/T.Meta" android:id="@+id/trades_meta" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="—"/>
   </LinearLayout>
   <LinearLayout android:id="@+id/trade0" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:gravity="center_vertical">

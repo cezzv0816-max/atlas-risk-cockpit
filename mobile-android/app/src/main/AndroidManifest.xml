@@ -34,6 +34,11 @@
             android:hardwareAccelerated="true"
             android:windowSoftInputMode="adjustResize" />
 
+        <activity
+            android:name=".WidgetPreviewActivity"
+            android:exported="true"
+            android:hardwareAccelerated="true" />
+
         <receiver
             android:name=".AtlasWidget"
             android:exported="false">

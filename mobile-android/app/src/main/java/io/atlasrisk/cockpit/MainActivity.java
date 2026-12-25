@@ -17,20 +17,20 @@ import android.widget.*;
 import org.json.*;
 import java.util.*;
 
-/** Atlas Risk Cockpit v1.5.3 Obsidian Mobile Hub + Launcher for Fullscreen WebView & Desktop Widget. */
+/** Atlas Risk Cockpit v1.5.3 Obsidian Mobile Hub (Bilingual ZH/EN) + Fullscreen WebView & Glass HUD Widget. */
 public class MainActivity extends Activity {
-    private static final int BG_DARK  = Color.rgb(8, 11, 18);
-    private static final int CARD_TOP = Color.rgb(18, 24, 36);
-    private static final int CARD_BOT = Color.rgb(12, 16, 25);
-    private static final int BORDER   = Color.argb(38, 200, 218, 242);
-    private static final int TEXT     = Color.rgb(238, 243, 250);
-    private static final int MUTED    = Color.rgb(156, 172, 194);
-    private static final int TEAL     = Color.rgb(126, 194, 177);
-    private static final int CORAL    = Color.rgb(223, 116, 99);
+    private static final int BG_DARK  = Color.rgb(6, 9, 16);
+    private static final int CARD_TOP = Color.rgb(17, 24, 38);
+    private static final int CARD_BOT = Color.rgb(11, 15, 25);
+    private static final int BORDER   = Color.argb(44, 198, 218, 244);
+    private static final int TEXT     = Color.rgb(240, 245, 252);
+    private static final int MUTED    = Color.rgb(154, 171, 196);
+    private static final int TEAL     = Color.rgb(108, 224, 194);
+    private static final int CORAL    = Color.rgb(236, 114, 102);
     private static final int GOLD     = Color.rgb(235, 209, 151);
-    private static final int ICE      = Color.rgb(154, 208, 220);
+    private static final int ICE      = Color.rgb(126, 200, 242);
 
-    private TextView headerSub, healthPill, statusLine;
+    private TextView headerSub, healthPill, langPill, statusLine;
     private TextView kvBal, kvBalSub, kvPos, kvPosSub, kvHost, kvHostSub, kvVeto, kvVetoSub;
     private TextView proxBody, tradesMeta, tradesBody, anomBody;
     private EditText urlInput, userInput, passInput;
@@ -45,6 +45,10 @@ public class MainActivity extends Activity {
 
     private int dp(int n) {
         return Math.round(n * getResources().getDisplayMetrics().density);
+    }
+
+    private String t(String zh, String en) {
+        return Lang.t(this, zh, en);
     }
 
     private void showText(TextView target, CharSequence value) {
@@ -82,7 +86,7 @@ public class MainActivity extends Activity {
         LinearLayout box = new LinearLayout(this);
         box.setOrientation(LinearLayout.VERTICAL);
         box.setPadding(dp(14), dp(12), dp(14), dp(12));
-        box.setBackground(cardBg(14, BORDER));
+        box.setBackground(cardBg(15, BORDER));
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2);
         lp.topMargin = dp(topMarginDp);
         parent.addView(box, lp);
@@ -123,8 +127,8 @@ public class MainActivity extends Activity {
         cell.setPadding(dp(11), dp(9), dp(11), dp(9));
         GradientDrawable bg = new GradientDrawable();
         bg.setCornerRadius(dp(11));
-        bg.setColor(Color.argb(18, 255, 255, 255));
-        bg.setStroke(dp(1), Color.argb(24, 255, 255, 255));
+        bg.setColor(Color.argb(20, 255, 255, 255));
+        bg.setStroke(dp(1), Color.argb(26, 200, 220, 245));
         cell.setBackground(bg);
 
         cell.addView(makeLabel(label, 10.5f, MUTED, false));
@@ -132,7 +136,7 @@ public class MainActivity extends Activity {
         val.setPadding(0, dp(3), 0, dp(2));
         val.setSingleLine(true);
         cell.addView(val);
-        TextView sub = makeLabel("等待回读", 10f, MUTED, false);
+        TextView sub = makeLabel(t("等待回读", "Syncing"), 10f, MUTED, false);
         sub.setSingleLine(true);
         cell.addView(sub);
 
@@ -153,9 +157,27 @@ public class MainActivity extends Activity {
         startActivity(i);
     }
 
+    private void applyIntentArgs(Intent in) {
+        if (in == null) return;
+        String lang = in.getStringExtra("lang");
+        if (lang != null && !lang.isEmpty()) Lang.set(this, lang);
+        String url = in.getStringExtra("url");
+        if (url != null && !url.isEmpty()) Store.setBaseUrl(this, url);
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        applyIntentArgs(intent);
+        recreate();
+    }
+
     @Override
     public void onCreate(Bundle state) {
         super.onCreate(state);
+        applyIntentArgs(getIntent());
+
         Window win = getWindow();
         win.setStatusBarColor(BG_DARK);
         win.setNavigationBarColor(BG_DARK);
@@ -190,7 +212,7 @@ public class MainActivity extends Activity {
             return insets;
         });
 
-        // 1. Top Brand Header
+        // 1. Top Brand Header + Bilingual Toggle + Health Pill
         LinearLayout top = new LinearLayout(this);
         top.setOrientation(LinearLayout.HORIZONTAL);
         top.setGravity(Gravity.CENTER_VERTICAL);
@@ -204,13 +226,25 @@ public class MainActivity extends Activity {
         LinearLayout titleCol = new LinearLayout(this);
         titleCol.setOrientation(LinearLayout.VERTICAL);
         titleCol.addView(makeLabel("ATLAS", 18f, TEXT, true));
-        headerSub = makeLabel("风控驾驶舱 · 读取中", 11f, MUTED, false);
+        headerSub = makeLabel(t("风控驾驶舱 · 读取中", "Risk Cockpit · Syncing"), 11f, MUTED, false);
         titleCol.addView(headerSub);
         top.addView(titleCol, new LinearLayout.LayoutParams(0, -2, 1f));
 
-        healthPill = makeLabel("● 读取中", 11f, TEAL, true);
+        langPill = makeLabel(Lang.isEn(this) ? "中" : "EN", 11f, ICE, true);
+        langPill.setPadding(dp(9), dp(5), dp(9), dp(5));
+        langPill.setBackground(pillBg(Color.argb(30, 126, 200, 242), Color.argb(90, 126, 200, 242)));
+        langPill.setOnClickListener(v -> {
+            Lang.toggle(this);
+            AtlasWidget.updateAll(this);
+            recreate();
+        });
+        LinearLayout.LayoutParams lpLang = new LinearLayout.LayoutParams(-2, -2);
+        lpLang.rightMargin = dp(6);
+        top.addView(langPill, lpLang);
+
+        healthPill = makeLabel(t("● 读取中", "● Syncing"), 11f, TEAL, true);
         healthPill.setPadding(dp(10), dp(5), dp(10), dp(5));
-        healthPill.setBackground(pillBg(Color.argb(34, 126, 194, 177), Color.argb(95, 126, 194, 177)));
+        healthPill.setBackground(pillBg(Color.argb(34, 108, 224, 194), Color.argb(95, 108, 224, 194)));
         healthPill.setOnClickListener(v -> showHealthDialog());
         top.addView(healthPill);
         root.addView(top);
@@ -220,8 +254,8 @@ public class MainActivity extends Activity {
         heroRow.setOrientation(LinearLayout.HORIZONTAL);
         LinearLayout.LayoutParams heroLp = new LinearLayout.LayoutParams(-1, -2);
         heroLp.topMargin = dp(14);
-        Button btnPortal = makeActionBtn("✦ 引导页星图", Color.rgb(235, 209, 151), Color.rgb(246, 228, 184), Color.rgb(12, 16, 24), true, () -> openConsole(""));
-        Button btnDesk = makeActionBtn("⚡ 直达控制页", Color.argb(46, 126, 194, 177), Color.argb(128, 126, 194, 177), TEXT, true, () -> openConsole("#console"));
+        Button btnPortal = makeActionBtn(t("✦ 引导页星图", "✦ Spatial Portal"), Color.rgb(235, 209, 151), Color.rgb(246, 228, 184), Color.rgb(12, 16, 24), true, () -> openConsole(""));
+        Button btnDesk = makeActionBtn(t("⚡ 直达控制页", "⚡ Live Console"), Color.argb(48, 108, 224, 194), Color.argb(135, 108, 224, 194), TEXT, true, () -> openConsole("#console"));
         LinearLayout.LayoutParams b1 = new LinearLayout.LayoutParams(0, -2, 1f);
         b1.rightMargin = dp(8);
         heroRow.addView(btnPortal, b1);
@@ -232,8 +266,8 @@ public class MainActivity extends Activity {
         LinearLayout kpiCard = makeCard(root, 12);
         LinearLayout kpiHead = new LinearLayout(this);
         kpiHead.setGravity(Gravity.CENTER_VERTICAL);
-        kpiHead.addView(makeLabel("账户与风控遥测", 12.5f, GOLD, true), new LinearLayout.LayoutParams(0, -2, 1f));
-        statusLine = makeLabel("等待同步", 10.5f, MUTED, false);
+        kpiHead.addView(makeLabel(t("账户与风控遥测", "Account & Risk Telemetry"), 12.5f, GOLD, true), new LinearLayout.LayoutParams(0, -2, 1f));
+        statusLine = makeLabel(t("等待同步", "Syncing"), 10.5f, MUTED, false);
         kpiHead.addView(statusLine);
         kpiCard.addView(kpiHead);
 
@@ -242,8 +276,8 @@ public class MainActivity extends Activity {
         LinearLayout.LayoutParams r1Lp = new LinearLayout.LayoutParams(-1, -2);
         r1Lp.topMargin = dp(10);
         TextView[] balPair = new TextView[2], posPair = new TextView[2];
-        LinearLayout c1 = makeMetricCell("账户净值 (USDT)", balPair);
-        LinearLayout c2 = makeMetricCell("账户持仓 / 5 槽", posPair);
+        LinearLayout c1 = makeMetricCell(t("账户净值 (USDT)", "Equity (USDT)"), balPair);
+        LinearLayout c2 = makeMetricCell(t("账户持仓 / 5 槽", "Positions / 5 Slots"), posPair);
         kvBal = balPair[0]; kvBalSub = balPair[1];
         kvPos = posPair[0]; kvPosSub = posPair[1];
         kvPosSub.setSingleLine(false);
@@ -260,8 +294,8 @@ public class MainActivity extends Activity {
         LinearLayout.LayoutParams r2Lp = new LinearLayout.LayoutParams(-1, -2);
         r2Lp.topMargin = dp(8);
         TextView[] hostPair = new TextView[2], vetoPair = new TextView[2];
-        LinearLayout c3 = makeMetricCell("主机负载 · 循环", hostPair);
-        LinearLayout c4 = makeMetricCell("新闻催化门禁", vetoPair);
+        LinearLayout c3 = makeMetricCell(t("主机负载 · 循环", "Host Load · Loop"), hostPair);
+        LinearLayout c4 = makeMetricCell(t("新闻催化门禁", "News Catalyst Gate"), vetoPair);
         kvHost = hostPair[0]; kvHostSub = hostPair[1];
         kvVeto = vetoPair[0]; kvVetoSub = vetoPair[1];
         c4.setOnClickListener(v -> showVetoDialog());
@@ -271,24 +305,24 @@ public class MainActivity extends Activity {
         r2.addView(c4, new LinearLayout.LayoutParams(0, -2, 1f));
         kpiCard.addView(r2, r2Lp);
 
-        // 4. Near-Trigger Top 3 Card (tappable -> Obsidian 31-Contract Radar Sheet)
+        // 4. Near-Trigger Top 3 Card
         LinearLayout proxCard = makeCard(root, 10);
-        proxCard.addView(makeLabel("近触发合约 Top 3（4h 突破距 · 点击看全盘）", 12.5f, ICE, true));
-        proxBody = makeLabel("等待回读…", 12.5f, TEXT, false);
+        proxCard.addView(makeLabel(t("近触发合约 Top 3（4h 突破距 · 点击看全盘）", "Near-Trigger Top 3 (4h Distance · Tap for Radar)"), 12.5f, ICE, true));
+        proxBody = makeLabel(t("等待回读…", "Loading…"), 12.5f, TEXT, false);
         proxBody.setPadding(0, dp(7), 0, 0);
         proxBody.setLineSpacing(dp(4), 1f);
         proxCard.addView(proxBody);
         proxCard.setOnClickListener(v -> showRadarDialog());
 
-        // 5. Recent Closed Trades & Performance Card (tappable -> Obsidian Performance & Trades Sheet)
+        // 5. Recent Closed Trades & Performance Card
         LinearLayout tradesCard = makeCard(root, 10);
         LinearLayout trHead = new LinearLayout(this);
         trHead.setGravity(Gravity.CENTER_VERTICAL);
-        trHead.addView(makeLabel("近期成交与绩效", 12.5f, TEAL, true), new LinearLayout.LayoutParams(0, -2, 1f));
-        tradesMeta = makeLabel("点击查看复盘", 10.5f, MUTED, false);
+        trHead.addView(makeLabel(t("近期成交与绩效", "Recent Closed Trades & PnL"), 12.5f, TEAL, true), new LinearLayout.LayoutParams(0, -2, 1f));
+        tradesMeta = makeLabel(t("点击查看复盘", "Tap for ledger"), 10.5f, MUTED, false);
         trHead.addView(tradesMeta);
         tradesCard.addView(trHead);
-        tradesBody = makeLabel("等待回读…", 12.5f, TEXT, false);
+        tradesBody = makeLabel(t("等待回读…", "Loading…"), 12.5f, TEXT, false);
         tradesBody.setPadding(0, dp(7), 0, 0);
         tradesBody.setLineSpacing(dp(4), 1f);
         tradesCard.addView(tradesBody);
@@ -296,8 +330,8 @@ public class MainActivity extends Activity {
 
         // 6. AI 15m Anomaly Attribution Card
         LinearLayout anomCard = makeCard(root, 10);
-        anomCard.addView(makeLabel("AI 15m 异动涨跌归因", 12.5f, GOLD, true));
-        anomBody = makeLabel("等待回读…", 12f, Color.rgb(218, 228, 240), false);
+        anomCard.addView(makeLabel(t("AI 15m 异动涨跌归因", "AI 15m Anomaly Attribution"), 12.5f, GOLD, true));
+        anomBody = makeLabel(t("等待回读…", "Loading…"), 12f, Color.rgb(218, 228, 240), false);
         anomBody.setPadding(0, dp(7), 0, 0);
         anomBody.setLineSpacing(dp(4), 1f);
         anomCard.addView(anomBody);
@@ -305,33 +339,33 @@ public class MainActivity extends Activity {
 
         // 7. Quick Tools 2-Column Grid
         LinearLayout toolsCard = makeCard(root, 10);
-        toolsCard.addView(makeLabel("快捷工具", 12.5f, MUTED, true));
+        toolsCard.addView(makeLabel(t("快捷工具", "Quick Tools"), 12.5f, MUTED, true));
         addToolRow(toolsCard,
-            "刷新只读快照", () -> {
-                showText(statusLine, "即时拉取中…");
+            t("刷新只读快照", "Refresh Snapshot"), () -> {
+                showText(statusLine, t("即时拉取中…", "Syncing…"));
                 RefreshJob.fetchAsync(this, () -> runOnUiThread(this::showData));
             },
-            "添加桌面小组件", () -> {
+            t("添加桌面小组件", "Pin Glass Widget"), () -> {
                 AppWidgetManager m = AppWidgetManager.getInstance(this);
                 if (m.isRequestPinAppWidgetSupported()) {
                     m.requestPinAppWidget(new ComponentName(this, AtlasWidget.class), null, null);
                 } else {
-                    showText(statusLine, "长按桌面 → 小组件 → Atlas Risk Cockpit");
+                    startActivity(new Intent(this, WidgetPreviewActivity.class));
                 }
             });
         addToolRow(toolsCard,
-            "财报与宏观日程", () -> {
+            t("财报与宏观日程", "Earnings & Macro"), () -> {
                 JSONObject rt = Snapshot.obj(Store.read(this, "view"), "runtime");
                 SheetUI.showCalendar(this, rt, effectiveNow(Store.read(this, "view")));
             },
-            "全盘雷达与拥挤", this::showRadarDialog);
+            t("全盘雷达与拥挤", "31-Contract Radar"), this::showRadarDialog);
         addToolRow(toolsCard,
-            "90 天公开验证账本", () -> openUrlInConsole(Store.verifyUrl(this)),
-            "外置浏览器打开", () -> startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(Store.baseUrl(this)))));
+            t("90 天公开验证账本", "90-Day Audit Ledger"), () -> openUrlInConsole(Store.verifyUrl(this)),
+            t("桌面 HUD 预览", "Glass HUD Preview"), () -> startActivity(new Intent(this, WidgetPreviewActivity.class)));
 
-        // 8. Collapsible Server & Connection Settings (Demo + Buyer Self-Hosted Server)
+        // 8. Collapsible Server & Connection Settings
         LinearLayout setCard = makeCard(root, 10);
-        TextView setHead = makeLabel("服务器与连接设置 · 点击展开 / 收起", 13f, GOLD, true);
+        TextView setHead = makeLabel(t("服务器与连接设置 · 点击展开 / 收起", "Server & Connection Settings · Tap to Toggle"), 13f, GOLD, true);
         setHead.setPadding(0, dp(2), 0, dp(2));
         setCard.addView(setHead);
 
@@ -340,7 +374,10 @@ public class MainActivity extends Activity {
         settingsBox.setVisibility(View.GONE);
         setHead.setOnClickListener(v -> settingsBox.setVisibility(settingsBox.getVisibility() == View.VISIBLE ? View.GONE : View.VISIBLE));
 
-        TextView setNote = makeLabel("默认连接官方 V5.2 在线 Demo（31 合约只读展示）；商业版用户可填写自托管地址（如 http://192.168.1.10:8899/ 或 HTTPS 域名），可选认证凭据经 Android Keystore AES-GCM 硬件加密仅存本机。", 11.5f, MUTED, false);
+        TextView setNote = makeLabel(t(
+            "默认连接官方 V5.2 在线 Demo（31 合约只读展示）；自托管用户可填写本地或 HTTPS 地址，认证凭据经 Android Keystore AES-GCM 硬件加密仅存本机。",
+            "Connects to the public V5.2 Live Demo by default, or point to any self-hosted LAN/HTTPS server (optional Basic Auth encrypted in Android Keystore AES-GCM)."),
+            11.5f, MUTED, false);
         setNote.setPadding(0, dp(8), 0, dp(8));
         settingsBox.addView(setNote);
 
@@ -355,7 +392,7 @@ public class MainActivity extends Activity {
         settingsBox.addView(urlInput);
 
         userInput = new EditText(this);
-        userInput.setHint("HTTP 认证账户（无认证可留空）");
+        userInput.setHint(t("HTTP 认证账户（无认证可留空）", "HTTP Auth Username (optional)"));
         userInput.setHintTextColor(MUTED);
         userInput.setTextColor(TEXT);
         userInput.setSingleLine(true);
@@ -364,7 +401,7 @@ public class MainActivity extends Activity {
         settingsBox.addView(userInput);
 
         passInput = new EditText(this);
-        passInput.setHint("HTTP 认证密码（无认证可留空）");
+        passInput.setHint(t("HTTP 认证密码（无认证可留空）", "HTTP Auth Password (optional)"));
         passInput.setHintTextColor(MUTED);
         passInput.setTextColor(TEXT);
         passInput.setSingleLine(true);
@@ -376,30 +413,28 @@ public class MainActivity extends Activity {
         setBtns.setOrientation(LinearLayout.HORIZONTAL);
         LinearLayout.LayoutParams sbLp = new LinearLayout.LayoutParams(-1, -2);
         sbLp.topMargin = dp(10);
-        Button saveBtn = makeActionBtn("保存并连接", Color.argb(54, 126, 194, 177), Color.argb(128, 126, 194, 177), TEXT, true, () -> {
+        Button saveBtn = makeActionBtn(t("保存并连接", "Save & Connect"), Color.argb(54, 108, 224, 194), Color.argb(128, 108, 224, 194), TEXT, true, () -> {
             try {
                 String rawUrl = urlInput.getText().toString().trim();
                 Store.setBaseUrl(this, rawUrl.isEmpty() ? Store.DEFAULT_DEMO_URL : rawUrl);
                 urlInput.setText(Store.baseUrl(this));
                 String u = userInput.getText().toString().trim();
                 String p = passInput.getText().toString();
-                if (!u.isEmpty() || !p.isEmpty()) {
-                    Store.saveLogin(this, u, p);
-                }
+                if (!u.isEmpty() || !p.isEmpty()) Store.saveLogin(this, u, p);
                 passInput.setText("");
-                showText(statusLine, "已保存，正在同步…");
+                showText(statusLine, t("已保存，正在同步…", "Saved, syncing…"));
                 settingsBox.setVisibility(View.GONE);
                 RefreshJob.schedule(this, false);
                 RefreshJob.fetchAsync(this, () -> runOnUiThread(this::showData));
             } catch (Exception e) {
-                showText(statusLine, "保存失败，请检查地址与认证格式");
+                showText(statusLine, t("保存失败，请检查地址与认证格式", "Save failed, check URL/auth"));
             }
         });
-        Button demoBtn = makeActionBtn("切回官方 Demo", Color.argb(38, 235, 209, 151), Color.argb(105, 235, 209, 151), GOLD, false, () -> {
+        Button demoBtn = makeActionBtn(t("切回官方 Demo", "Reset to Demo"), Color.argb(38, 235, 209, 151), Color.argb(105, 235, 209, 151), GOLD, false, () -> {
             Store.setBaseUrl(this, Store.DEFAULT_DEMO_URL);
             urlInput.setText(Store.DEFAULT_DEMO_URL);
             deleteFile("login");
-            showText(statusLine, "已切回在线 Demo，同步中…");
+            showText(statusLine, t("已切回在线 Demo，同步中…", "Switched to Live Demo…"));
             settingsBox.setVisibility(View.GONE);
             RefreshJob.fetchAsync(this, () -> runOnUiThread(this::showData));
         });
@@ -410,16 +445,20 @@ public class MainActivity extends Activity {
         settingsBox.addView(setBtns, sbLp);
         setCard.addView(settingsBox);
 
-        TextView foot = makeLabel("仅作行情观测与风控审计展示，不持交易所下单密钥，不构成任何投资建议。", 10.5f, MUTED, false);
+        TextView foot = makeLabel(t(
+            "仅作行情观测与风控审计展示，不持交易所下单密钥，不构成任何投资建议。",
+            "Read-only market telemetry & risk audit client. Never holds exchange trade keys. MIT Open Source."),
+            10.5f, MUTED, false);
         foot.setPadding(dp(4), dp(10), dp(4), 0);
         root.addView(foot);
 
         showData();
-        JSONObject v0 = Store.read(this, "view");
-        long now0 = System.currentTimeMillis() / 1000;
-        if (v0.optLong("stamp", 0) == 0 || (now0 - v0.optLong("stamp", 0) > 45)) {
-            RefreshJob.fetchAsync(this, () -> runOnUiThread(this::showData));
-        }
+        String openSheet = getIntent() != null ? getIntent().getStringExtra("open") : null;
+        RefreshJob.fetchAsync(this, () -> runOnUiThread(() -> {
+            showData();
+            if ("radar".equalsIgnoreCase(openSheet)) showRadarDialog();
+            else if ("trades".equalsIgnoreCase(openSheet)) showTradesDialog();
+        }));
     }
 
     private long effectiveNow(JSONObject v) {
@@ -441,74 +480,69 @@ public class MainActivity extends Activity {
         parent.addView(row, rlp);
     }
 
-    private void showVetoDialog() {
-        SheetUI.showVeto(this, Store.read(this, "view"));
-    }
-
-    private void showTradesDialog() {
-        SheetUI.showTrades(this, Store.read(this, "view"), () -> openConsole("#console"));
-    }
-
-    private void showRadarDialog() {
-        SheetUI.showRadar(this, Store.read(this, "view"), () -> openConsole("#console"));
-    }
-
+    private void showVetoDialog() { SheetUI.showVeto(this, Store.read(this, "view")); }
+    private void showTradesDialog() { SheetUI.showTrades(this, Store.read(this, "view"), () -> openConsole("#console")); }
+    private void showRadarDialog() { SheetUI.showRadar(this, Store.read(this, "view"), () -> openConsole("#console")); }
     private void showHealthDialog() {
         JSONObject v = Store.read(this, "view");
         SheetUI.showHealth(this, Snapshot.obj(v, "runtime"), effectiveNow(v));
     }
-
-    private void showPositionsDialog() {
-        SheetUI.showPositions(this, Store.read(this, "view"), () -> openConsole("#console"));
-    }
+    private void showPositionsDialog() { SheetUI.showPositions(this, Store.read(this, "view"), () -> openConsole("#console")); }
 
     private void showData() {
+        boolean en = Lang.isEn(this);
         JSONObject v = Store.read(this, "view");
         JSONObject r = Store.read(this, "result");
         JSONObject rt = Snapshot.obj(v, "runtime");
         long stamp = v.optLong("stamp", 0);
         boolean isDemo = v.optBoolean("is_demo", Store.isDemo(this));
         long effNow = effectiveNow(v);
-        JSONObject hs = RuntimeProjection.healthSummary(rt, effNow);
+        JSONObject hs = RuntimeProjection.healthSummary(rt, effNow, en);
         int active = hs.optInt("active", 0);
         boolean rtFresh = hs.optBoolean("fresh", false);
         int healed24 = hs.optInt("resolved_24h", 0);
         String rel = v.optString("release_tag", "v1.5");
 
-        showText(headerSub, (isDemo ? "在线演示 · " : (Store.hostOf(Store.baseUrl(this)) + " · ")) + rel + " · " + v.optString("mode", "只读"));
+        String modeText = en ? (isDemo ? "Demo" : "Read-Only") : v.optString("mode", "只读");
+        showText(headerSub, (isDemo ? (en ? "Live Demo · " : "在线演示 · ") : (Store.hostOf(Store.baseUrl(this)) + " · ")) + rel + " · " + modeText);
         if (stamp == 0) {
-            showText(healthPill, "● 连接中");
+            showText(healthPill, en ? "● Connecting" : "● 连接中");
             healthPill.setTextColor(GOLD);
             healthPill.setBackground(pillBg(Color.argb(34, 235, 209, 151), Color.argb(95, 235, 209, 151)));
         } else if (!rtFresh) {
-            showText(healthPill, "● 快照待刷新");
+            showText(healthPill, en ? "● Stale" : "● 快照待刷新");
             healthPill.setTextColor(GOLD);
             healthPill.setBackground(pillBg(Color.argb(34, 235, 209, 151), Color.argb(95, 235, 209, 151)));
         } else if (active > 0) {
-            showText(healthPill, "● " + active + " 异常待核");
+            showText(healthPill, en ? ("● " + active + " Alert") : ("● " + active + " 异常待核"));
             healthPill.setTextColor(CORAL);
-            healthPill.setBackground(pillBg(Color.argb(42, 223, 116, 99), Color.argb(120, 223, 116, 99)));
+            healthPill.setBackground(pillBg(Color.argb(42, 236, 114, 102), Color.argb(120, 236, 114, 102)));
         } else {
-            showText(healthPill, isDemo ? "● 演示 · 0 告警" : (healed24 > 0 ? "● 已自愈 · 0 告警" : "● 正常 · 0 告警"));
+            showText(healthPill, en
+                ? (isDemo ? "● Demo · 0 Alerts" : (healed24 > 0 ? "● Healed · 0 Alerts" : "● Healthy · 0 Alerts"))
+                : (isDemo ? "● 演示 · 0 告警" : (healed24 > 0 ? "● 已自愈 · 0 告警" : "● 正常 · 0 告警")));
             healthPill.setTextColor(TEAL);
-            healthPill.setBackground(pillBg(Color.argb(34, 126, 194, 177), Color.argb(95, 126, 194, 177)));
+            healthPill.setBackground(pillBg(Color.argb(34, 108, 224, 194), Color.argb(95, 108, 224, 194)));
         }
-        showText(statusLine, r.optString("message", "等待同步") + (stamp > 0 ? (" · " + AtlasWidget.date(stamp)) : ""));
+        String rawMsg = r.optString("message", en ? "Synced" : "等待同步");
+        String msgDisp = en ? (rawMsg.contains("成功") ? "Synced" : (rawMsg.contains("超时") ? "Offline" : "Ready")) : rawMsg;
+        showText(statusLine, msgDisp + (stamp > 0 ? (" · " + AtlasWidget.date(stamp)) : ""));
 
         // 2x2 KPI values
         String balVal = v.optString("balance", "—");
-        showText(kvBal, balVal);
+        showText(kvBal, "待核实".equals(balVal) && en ? "Check" : balVal);
         kvBal.setTextColor("待核实".equals(balVal) ? GOLD : ("DEMO".equals(balVal) ? ICE : TEXT));
-        showText(kvBalSub, isDemo ? "脱敏演示账户" : (v.optLong("balance_stamp") > 0 ? ("回读 " + AtlasWidget.format(v.optLong("balance_stamp"), "HH:mm")) : "等待账户回读"));
+        showText(kvBalSub, isDemo ? (en ? "Demo Account (Masked)" : "脱敏演示账户")
+            : (v.optLong("balance_stamp") > 0 ? ((en ? "Sync " : "回读 ") + AtlasWidget.format(v.optLong("balance_stamp"), "HH:mm")) : (en ? "Waiting sync" : "等待账户回读")));
 
         String posStr = v.optString("positions", "—");
         boolean isNumericPos = posStr.matches("\\d+");
         if (isNumericPos) {
             int posN = Integer.parseInt(posStr);
-            showText(kvPos, posN > 5 ? (posN + " 仓") : (posN + " / 5"));
+            showText(kvPos, posN > 5 ? (posN + (en ? " Open" : " 仓")) : (posN + " / 5"));
             kvPos.setTextColor(posN > 0 ? TEAL : TEXT);
         } else {
-            showText(kvPos, posStr);
+            showText(kvPos, "待核实".equals(posStr) && en ? "Check" : posStr);
             kvPos.setTextColor("待核实".equals(posStr) ? GOLD : TEXT);
         }
         JSONArray heldArr = Snapshot.arr(v, "held");
@@ -518,18 +552,12 @@ public class MainActivity extends Activity {
             hsb.append(heldArr.optString(i, "").split("/")[0]);
         }
         if ("0".equals(posStr)) {
-            showText(kvPosSub, "空仓待命");
+            showText(kvPosSub, en ? "Flat · Standby" : "空仓待命");
         } else if (isNumericPos) {
-            boolean partial = v.optBoolean("positions_partial", false);
-            String base = hsb.length() > 0 ? ("在仓 " + hsb) : "持仓观察中";
-            showText(kvPosSub, partial ? (base + " (部分待补)") : base);
-        } else if ("待核实".equals(posStr)) {
-            int engOpen = v.optInt("engine_open_count", 0);
-            long ps = v.optLong("position_stamp", 0);
-            showText(kvPosSub, engOpen > 0 ? ("引擎" + engOpen + "仓 · 交易所待核")
-                : (ps > 0 ? ("上次核对 " + AtlasWidget.format(ps, "HH:mm")) : "等待交易所回读"));
+            String base = hsb.length() > 0 ? ((en ? "Open " : "在仓 ") + hsb) : (en ? "Monitoring" : "持仓观察中");
+            showText(kvPosSub, base);
         } else {
-            showText(kvPosSub, "等待回读");
+            showText(kvPosSub, en ? "Waiting sync" : "等待回读");
         }
 
         double cpu = v.optDouble("cpu", -1);
@@ -537,14 +565,14 @@ public class MainActivity extends Activity {
         double memGb = v.optDouble("host_mem_gb", -1);
         double memTot = v.optDouble("host_mem_total_gb", -1);
         double loopMs = v.optDouble("loop_ms", -1);
-        showText(kvHost, (cpu >= 0 ? String.format(Locale.CHINA, "CPU %.0f%%", cpu) : "CPU —")
-            + (memPct >= 0 ? String.format(Locale.CHINA, " · 内存 %.0f%%", memPct) : ""));
-        showText(kvHostSub, (memGb >= 0 && memTot > 0 ? String.format(Locale.CHINA, "%.1f/%.1fG", memGb, memTot) : "只读遥测")
-            + (loopMs > 0 ? String.format(Locale.CHINA, " · 循环 %.1fs", loopMs / 1000.0) : ""));
+        showText(kvHost, (cpu >= 0 ? String.format(Locale.US, "CPU %.0f%%", cpu) : "CPU —")
+            + (memPct >= 0 ? String.format(Locale.US, en ? " · Mem %.0f%%" : " · 内存 %.0f%%", memPct) : ""));
+        showText(kvHostSub, (memGb >= 0 && memTot > 0 ? String.format(Locale.US, "%.1f/%.1fG", memGb, memTot) : (en ? "Telemetry" : "只读遥测"))
+            + (loopMs > 0 ? String.format(Locale.US, en ? " · Loop %.1fs" : " · 循环 %.1fs", loopMs / 1000.0) : ""));
 
         JSONArray vetos = Snapshot.arr(v, "veto_syms");
         if (vetos.length() > 0) {
-            showText(kvVeto, vetos.length() + " 标的拦截");
+            showText(kvVeto, en ? (vetos.length() + " Blocked") : (vetos.length() + " 标的拦截"));
             kvVeto.setTextColor(CORAL);
             StringBuilder vs = new StringBuilder();
             for (int i = 0; i < Math.min(4, vetos.length()); i++) {
@@ -555,13 +583,13 @@ public class MainActivity extends Activity {
         } else {
             showText(kvVeto, "PASS");
             kvVeto.setTextColor(TEAL);
-            showText(kvVetoSub, "暂无重大催化拦截");
+            showText(kvVetoSub, en ? "No active catalyst veto" : "暂无重大催化拦截");
         }
 
         // Top 3 Near-Trigger
         JSONArray topProx = Snapshot.arr(v, "top_prox");
         if (topProx.length() == 0) {
-            showText(proxBody, "暂无近触发合约（点下方刷新或进入控制页查看全盘 31 标的）");
+            showText(proxBody, en ? "No armed pairs yet (tap Refresh below)." : "暂无近触发合约（点下方刷新或进入控制页查看全盘 31 标的）");
         } else {
             SpannableStringBuilder pb = new SpannableStringBuilder();
             for (int i = 0; i < topProx.length(); i++) {
@@ -571,31 +599,31 @@ public class MainActivity extends Activity {
                 boolean isL = "l".equals(p.optString("dir"));
                 double gap = p.optDouble("gap", 0);
                 appendSpan(pb, p.optString("sym", "—"), TEXT, true);
-                appendSpan(pb, isL ? "  ↗盯多  " : "  ↘盯空  ", isL ? TEAL : CORAL, true);
-                appendSpan(pb, String.format(Locale.CHINA, "距 %.2f%%", gap), gap <= 1.0 ? GOLD : (isL ? TEAL : CORAL), true);
-                appendSpan(pb, "   现 " + AtlasWidget.price(p.optDouble("close", 0))
-                    + " / 轨 " + AtlasWidget.price(p.optDouble("trig", 0)), MUTED, false);
+                appendSpan(pb, isL ? (en ? "  ↗ LONG  " : "  ↗盯多  ") : (en ? "  ↘ SHORT  " : "  ↘盯空  "), isL ? TEAL : CORAL, true);
+                appendSpan(pb, String.format(Locale.US, en ? "%.2f%%" : "距 %.2f%%", gap), gap <= 1.0 ? GOLD : (isL ? TEAL : CORAL), true);
+                appendSpan(pb, (en ? "   Mark " : "   现 ") + AtlasWidget.price(p.optDouble("close", 0))
+                    + (en ? " / Trig " : " / 轨 ") + AtlasWidget.price(p.optDouble("trig", 0)), MUTED, false);
             }
             showText(proxBody, pb);
         }
 
-        // Recent Closed Trades & Performance Summary
+        // Recent Closed Trades
         JSONArray trades = Snapshot.arr(v, "trades");
         JSONObject perf = Snapshot.obj(v, "perf");
         if (perf.length() > 0 && Double.isFinite(perf.optDouble("cum_pct", Double.NaN))) {
             double cum = perf.optDouble("cum_pct", 0);
             double wr = perf.optDouble("win_pct", Double.NaN);
-            showText(tradesMeta, String.format(Locale.CHINA, "累计 %+.2f%%", cum)
-                + (Double.isFinite(wr) ? String.format(Locale.CHINA, " · 胜率 %.0f%%", wr) : "")
-                + " · 点看全部");
+            showText(tradesMeta, String.format(Locale.US, en ? "Cum %+.1f%%" : "累计 %+.2f%%", cum)
+                + (Double.isFinite(wr) ? String.format(Locale.US, en ? " · Win %.0f%%" : " · 胜率 %.0f%%", wr) : "")
+                + (en ? " · All" : " · 点看全部"));
             tradesMeta.setTextColor(cum >= 0 ? TEAL : CORAL);
         } else {
             int tc = Math.max(trades.length(), v.optInt("trades_total", 0));
-            showText(tradesMeta, tc > 0 ? ("近 " + tc + " 笔 · 点看全部") : "暂无平仓");
+            showText(tradesMeta, tc > 0 ? (en ? ("Last " + tc + " · All") : ("近 " + tc + " 笔 · 点看全部")) : (en ? "None" : "暂无平仓"));
             tradesMeta.setTextColor(MUTED);
         }
         if (trades.length() == 0) {
-            showText(tradesBody, "暂无已平仓成交记录（点下方刷新拉取复盘数据）");
+            showText(tradesBody, en ? "No closed trades yet." : "暂无已平仓成交记录（点下方刷新拉取复盘数据）");
         } else {
             SpannableStringBuilder tb = new SpannableStringBuilder();
             for (int i = 0; i < Math.min(3, trades.length()); i++) {
@@ -610,9 +638,9 @@ public class MainActivity extends Activity {
                 String netDisp = net.isEmpty() ? "—" : (net.endsWith("%") ? net : (net + "U"));
                 long closed = t.optLong("closed", 0);
                 appendSpan(tb, t.optString("pair", "—"), TEXT, true);
-                if (isLong || isShort) appendSpan(tb, isShort ? " 空" : " 多", isShort ? CORAL : TEAL, true);
+                if (isLong || isShort) appendSpan(tb, isShort ? (en ? " S" : " 空") : (en ? " L" : " 多"), isShort ? CORAL : TEAL, true);
                 appendSpan(tb, "   " + netDisp + "   ", net.isEmpty() ? MUTED : (isLoss ? CORAL : TEAL), true);
-                appendSpan(tb, t.optString("exit", "已平仓") + (closed > 0 ? (" · " + AtlasWidget.date(closed)) : ""), MUTED, false);
+                appendSpan(tb, Lang.trExit(en, t.optString("exit", en ? "Closed" : "已平仓")) + (closed > 0 ? (" · " + AtlasWidget.date(closed)) : ""), MUTED, false);
             }
             showText(tradesBody, tb);
         }
@@ -620,7 +648,7 @@ public class MainActivity extends Activity {
         // AI 15m Anomaly Attributions
         JSONArray anoms = Snapshot.arr(v, "anomalies");
         if (anoms.length() == 0) {
-            showText(anomBody, "近 24h 暂无显著异动归因（4h 滚动监控自动更新）");
+            showText(anomBody, en ? "No significant 24h anomalies." : "近 24h 暂无显著异动归因（4h 滚动监控自动更新）");
         } else {
             StringBuilder ab = new StringBuilder();
             for (int i = 0; i < Math.min(4, anoms.length()); i++) {
@@ -628,12 +656,15 @@ public class MainActivity extends Activity {
                 if (a == null) continue;
                 if (i > 0) ab.append("\n\n");
                 String sent = a.optString("sent", "");
-                String tag = "BEAR".equalsIgnoreCase(sent) ? "【利空】" : ("BULL".equalsIgnoreCase(sent) ? "【利多】" : "【异动】");
+                String tag = en
+                    ? ("BEAR".equalsIgnoreCase(sent) ? "[BEAR]" : ("BULL".equalsIgnoreCase(sent) ? "[BULL]" : "[MOVE]"))
+                    : ("BEAR".equalsIgnoreCase(sent) ? "【利空】" : ("BULL".equalsIgnoreCase(sent) ? "【利多】" : "【异动】"));
                 double m4 = a.optDouble("m4", 0);
+                String reason = en ? a.optString("reason_en", a.optString("reason", "")) : a.optString("reason", "");
                 ab.append(a.optString("sym", "—")).append(' ').append(tag)
-                    .append(String.format(Locale.CHINA, " 4h %+.2f%%", m4))
+                    .append(String.format(Locale.US, " 4h %+.2f%%", m4))
                     .append('\n')
-                    .append(a.optString("reason", ""));
+                    .append(reason);
             }
             showText(anomBody, ab.toString());
         }

@@ -132,8 +132,10 @@ final class Snapshot {
                 String reason = row.optString("summary_zh",
                     row.optString("reason",
                         row.optString("headline", row.optString("summary", ""))));
+                String reasonEn = row.optString("summary_en",
+                    row.optString("headline", reason));
                 vetoDetails.put(new JSONObject()
-                    .put("sym", sym).put("dir", dir).put("reason", reason).put("until", until));
+                    .put("sym", sym).put("dir", dir).put("reason", reason).put("reason_en", reasonEn).put("until", until));
             }
         }
         v.put("veto_syms", new JSONArray(vetoSet));
@@ -145,14 +147,17 @@ final class Snapshot {
         for (int i = 0; i < Math.min(8, anomItems.size()); i++) {
             JSONObject it = anomItems.get(i);
             String rz = it.optString("reason_zh", it.optString("reason", "")).trim();
-            if (rz.isEmpty()) continue;
+            String re = it.optString("reason_en", "").trim();
+            if (rz.isEmpty() && re.isEmpty()) continue;
             anomOut.put(new JSONObject()
                 .put("sym", it.optString("sym", it.optString("pair", "").split("/")[0]))
                 .put("sent", it.optString("sentiment", ""))
                 .put("cat", it.optString("category", ""))
+                .put("cat_en", it.optString("category_en", ""))
                 .put("m4", Double.isFinite(it.optDouble("move_4h_pct", 0)) ? it.optDouble("move_4h_pct", 0) : 0)
                 .put("m24", Double.isFinite(it.optDouble("move_24h_pct", 0)) ? it.optDouble("move_24h_pct", 0) : 0)
-                .put("reason", rz)
+                .put("reason", rz.isEmpty() ? re : rz)
+                .put("reason_en", re.isEmpty() ? rz : re)
                 .put("at", it.optString("updated_at", "")));
         }
         v.put("anomalies", anomOut);
