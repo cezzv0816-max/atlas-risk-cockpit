@@ -117,38 +117,63 @@ export async function onRequest(context) {
 
   const qs = cleanParams.toString();
   const suffix = '/' + subpath + (qs ? '?' + qs : '');
+  const relayRaw = String((context && context.env && context.env.BINANCE_RELAY_BASE) || '').trim().replace(/\/+$/, '');
+  const isRelayHop = request.headers.get('X-Atlas-Relay-Hop') === '1';
+  const candidates = [];
+  if (!isRelayHop && /^https:\/\/[a-z0-9.-]+(\/[a-z0-9/_-]*)?$/i.test(relayRaw)) {
+    candidates.push(relayRaw);
+  }
+  for (let i = 0; i < UPSTREAMS.length; i += 1) {
+    candidates.push(UPSTREAMS[i]);
+  }
+
   let lastStatus = 502;
   let sawGeoBlock = false;
 
-  for (let i = 0; i < UPSTREAMS.length; i += 1) {
-    const target = UPSTREAMS[i] + suffix;
+  for (let i = 0; i < candidates.length; i += 1) {
+    const base = candidates[i];
+    const target = base + suffix;
+    const isRelay = base === relayRaw;
     try {
+      const hdrs = {
+        Accept: 'application/json',
+        'User-Agent': 'AtlasRiskCockpit-PublicDemoProxy/1.5',
+      };
+      if (isRelay) hdrs['X-Atlas-Relay-Hop'] = '1';
       const upstream = await fetch(target, {
         method: 'GET',
-        headers: {
-          Accept: 'application/json',
-          'User-Agent': 'AtlasRiskCockpit-PublicDemoProxy/1.5',
-        },
+        headers: hdrs,
       });
 
       if (upstream.status === 451) {
         sawGeoBlock = true;
         lastStatus = 451;
-        break;
+        if (!isRelay) break;
+        continue;
       }
 
       if (upstream.ok) {
+        const ct = (upstream.headers.get('content-type') || '').toLowerCase();
+        if (ct && !ct.includes('json') && !ct.includes('text/plain')) {
+          lastStatus = 502;
+          continue;
+        }
         const body = method === 'HEAD' ? null : await upstream.text();
         return new Response(body, {
           status: 200,
           headers: baseHeaders({
             'Cache-Control': `public, max-age=${ttl}, s-maxage=${ttl}, stale-while-revalidate=30`,
-            'X-Atlas-Proxy-Upstream': UPSTREAMS[i],
+            'X-Atlas-Proxy-Upstream': isRelay ? 'relay' : base,
           }),
         });
       }
 
-      if (upstream.status >= 400 && upstream.status < 500 && upstream.status !== 429) {
+      if (upstream.status === 403 || upstream.status === 401 || upstream.status === 429 || upstream.status >= 500) {
+        lastStatus = upstream.status || 502;
+        continue;
+      }
+
+      if (upstream.status >= 400 && upstream.status < 500) {
         const errBody = method === 'HEAD' ? null : await upstream.text();
         return new Response(errBody, {
           status: upstream.status,

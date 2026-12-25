@@ -146,7 +146,7 @@
     }
     return fetchJsonTimeout('/proxy/binance' + subpath, ms).catch(function (err) {
       var st = err && err.status;
-      if (st === 404 || st === 405 || st === 415 || st === 451) {
+      if (st === 403 || st === 404 || st === 405 || st === 415 || st === 451 || st === 502) {
         edgeProxyBinance = false;
       }
       return fetchJsonTimeout(directUrl, ms);
