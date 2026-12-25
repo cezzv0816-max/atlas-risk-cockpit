@@ -45,7 +45,6 @@ node --check web/app.js web/i18n-ui.js demo/app.js landing/landing.js
 - **Framework Adapters**: Clean zero-dep mixins/wrappers for Jesse, Hummingbot, Backtrader, VectorBT, or NautilusTrader.
 - **Shadow Mode False-Positive Reports**: Real edge cases found while running `mode="shadow"` on live bots.
 - **Documentation & Translations**: Clearer docs, Grafana alert templates, or example configs.
-
 ---
 
 ## Security Issues
