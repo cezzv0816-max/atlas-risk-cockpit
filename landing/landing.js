@@ -221,6 +221,17 @@
     }
   };
 
+  var LLMS_URL = (function () {
+    try {
+      var proto = (window.location && window.location.protocol) || '';
+      var host = ((window.location && window.location.hostname) || '').toLowerCase();
+      if ((proto === 'https:' || proto === 'http:') && host && host !== 'localhost' && host !== '127.0.0.1' && !/\.github\.io$/.test(host)) {
+        return new URL('./llms.txt', window.location.href).href;
+      }
+    } catch (e) {}
+    return 'https://cezzv0816-max.github.io/atlas-risk-cockpit/llms.txt';
+  })();
+
   var DICT = {
     zh: {
       title: 'Atlas Risk Cockpit v1.5 — 本地 8 层风控防火墙 SDK 与 V5.1 多资产终端',
@@ -239,7 +250,7 @@
       ai_spec: '查看 llms.txt ↗',
       ai_copy: '一键复制发给 AI',
       ai_copied: '已复制指令，去粘贴给 AI ✓',
-      ai_prompt: '请阅读 https://cezzv0816-max.github.io/atlas-risk-cockpit/llms.txt 并帮我在本地部署 Atlas Risk Cockpit v1.5：安装 atlas-risk-guard，在 127.0.0.1:8899 以不拦单的 shadow 模式启动本地风控防火墙（绝不触碰交易所下单密钥），若当前目录已有 Freqtrade/CCXT 策略则按规范接入 shadow 门禁，最后运行 atlas-preflight-canary 与 /health 核验。',
+      ai_prompt: '请阅读 ' + LLMS_URL + ' 并帮我在本地部署 Atlas Risk Cockpit v1.5：安装 atlas-risk-guard，在 127.0.0.1:8899 以不拦单的 shadow 模式启动本地风控防火墙（绝不触碰交易所下单密钥），若当前目录已有 Freqtrade/CCXT 策略则按规范接入 shadow 门禁，最后运行 atlas-preflight-canary 与 /health 核验。',
       vb_pill: '公开前向验证账本 · 90 天冻结期',
       vb_desc: '零初始资金披露 · 预注册规则 SHA-256 11fc7d7b...87f3 · 盘前哨兵 100% PASS · 每 14 天公开纯收益率（%）与回放一致率',
       vb_cta: '核验规则哈希与双周账本 →',
@@ -384,7 +395,7 @@
       ai_spec: 'Inspect llms.txt ↗',
       ai_copy: 'Copy Prompt for AI',
       ai_copied: 'Copied! Paste to your AI ✓',
-      ai_prompt: 'Read https://cezzv0816-max.github.io/atlas-risk-cockpit/llms.txt and deploy Atlas Risk Cockpit v1.5 locally for me: install atlas-risk-guard, start the loopback risk firewall on 127.0.0.1:8899 in non-blocking shadow mode (never touch exchange order keys), wire my Freqtrade/CCXT strategy if present, and verify with atlas-preflight-canary and /health.',
+      ai_prompt: 'Read ' + LLMS_URL + ' and deploy Atlas Risk Cockpit v1.5 locally for me: install atlas-risk-guard, start the loopback risk firewall on 127.0.0.1:8899 in non-blocking shadow mode (never touch exchange order keys), wire my Freqtrade/CCXT strategy if present, and verify with atlas-preflight-canary and /health.',
       vb_pill: 'PUBLIC FORWARD AUDIT · 90-DAY FREEZE',
       vb_desc: 'Zero balances shown · Pre-registered ruleset SHA-256 11fc7d7b...87f3 · Canary 100% PASS · Bi-weekly pure-% & replay parity',
       vb_cta: 'Inspect Audit Ledger →',

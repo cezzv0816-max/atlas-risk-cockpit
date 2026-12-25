@@ -81,6 +81,11 @@ jobs:
               node --check "$f"
             fi
           done
+          for f in "edge-functions/proxy/binance/[[path]].js" edge-functions/proxy/news.js "functions/proxy/binance/[[path]].js" functions/proxy/news.js; do
+            if [ -f "$f" ]; then
+              node --input-type=module --check < "$f"
+            fi
+          done
 
       - name: Live HTTP smoke test (/health, /metrics, /pre-trade-check, /entry-pause, /preflight-canary, /verify, /report)
         shell: python

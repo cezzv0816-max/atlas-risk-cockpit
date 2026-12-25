@@ -7,6 +7,19 @@
 (function () {
   var origFetch = window.fetch.bind(window);
   var BINANCE_FAPI = 'https://fapi.binance.com';
+  var EDGE_PROXY_CAPABLE = (function () {
+    try {
+      var proto = (window.location && window.location.protocol) || '';
+      var host = ((window.location && window.location.hostname) || '').toLowerCase();
+      if (proto !== 'https:' && proto !== 'http:') return false;
+      if (!host || host === 'localhost' || host === '127.0.0.1' || /\.github\.io$/.test(host)) return false;
+      return true;
+    } catch (e) {
+      return false;
+    }
+  })();
+  var edgeProxyBinance = EDGE_PROXY_CAPABLE;
+  var edgeProxyNews = EDGE_PROXY_CAPABLE;
   var LIVE_TTL_MS = 45000;
   var NEWS_TTL_MS = 180000;
   var NET_TIMEOUT_MS = 4800;
@@ -107,12 +120,54 @@
     return origFetch(url, opts)
       .then(function (r) {
         clearTimeout(timer);
-        if (!r.ok) throw new Error('HTTP ' + r.status);
+        if (!r.ok) {
+          var err = new Error('HTTP ' + r.status);
+          err.status = r.status;
+          throw err;
+        }
+        var ct = (r.headers && r.headers.get && r.headers.get('content-type')) || '';
+        if (ct && ct.toLowerCase().indexOf('json') < 0 && ct.toLowerCase().indexOf('text/plain') < 0) {
+          var ctErr = new Error('NON_JSON_RESPONSE');
+          ctErr.status = 415;
+          throw ctErr;
+        }
         return r.json();
       })
       .catch(function (err) {
         clearTimeout(timer);
         throw err;
+      });
+  }
+
+  function fetchBinanceJson(subpath, ms) {
+    var directUrl = BINANCE_FAPI + subpath;
+    if (!edgeProxyBinance) {
+      return fetchJsonTimeout(directUrl, ms);
+    }
+    return fetchJsonTimeout('/proxy/binance' + subpath, ms).catch(function (err) {
+      var st = err && err.status;
+      if (st === 404 || st === 405 || st === 415 || st === 451) {
+        edgeProxyBinance = false;
+      }
+      return fetchJsonTimeout(directUrl, ms);
+    });
+  }
+
+  function fetchNewsFeedJson(fd, ms) {
+    if (!edgeProxyNews) {
+      return fetchJsonTimeout(fd.url, ms);
+    }
+    return fetchJsonTimeout('/proxy/news?feed=' + encodeURIComponent(fd.key), ms)
+      .then(function (j) {
+        if (j && j.status === 'ok' && Array.isArray(j.items)) return j;
+        throw new Error('BAD_PROXY_NEWS');
+      })
+      .catch(function (err) {
+        var st = err && err.status;
+        if (st === 404 || st === 405 || st === 415) {
+          edgeProxyNews = false;
+        }
+        return fetchJsonTimeout(fd.url, ms);
       });
   }
 
@@ -147,8 +202,8 @@
       return Promise.resolve(true);
     }
     return Promise.all([
-      fetchJsonTimeout(BINANCE_FAPI + '/fapi/v1/ticker/24hr', NET_TIMEOUT_MS),
-      fetchJsonTimeout(BINANCE_FAPI + '/fapi/v1/premiumIndex', NET_TIMEOUT_MS).catch(function () { return []; })
+      fetchBinanceJson('/fapi/v1/ticker/24hr', NET_TIMEOUT_MS),
+      fetchBinanceJson('/fapi/v1/premiumIndex', NET_TIMEOUT_MS).catch(function () { return []; })
     ]).then(function (res) {
       var tMap = {}, fMap = {};
       (res[0] || []).forEach(function (x) {
@@ -192,8 +247,8 @@
     if (!bsym) return Promise.resolve(null);
     var tfs = [['4h', 320], ['1h', 300], ['15m', 320], ['5m', 300]];
     var kJobs = tfs.map(function (it) {
-      var u = BINANCE_FAPI + '/fapi/v1/klines?symbol=' + encodeURIComponent(bsym) + '&interval=' + it[0] + '&limit=' + it[1];
-      return fetchJsonTimeout(u, NET_TIMEOUT_MS).then(function (arr) {
+      var u = '/fapi/v1/klines?symbol=' + encodeURIComponent(bsym) + '&interval=' + it[0] + '&limit=' + it[1];
+      return fetchBinanceJson(u, NET_TIMEOUT_MS).then(function (arr) {
         if (!Array.isArray(arr) || arr.length < 12) return null;
         var pts = arr.map(function (k) {
           return [Number(k[0]), Number(k[1]), Number(k[2]), Number(k[3]), Number(k[4]), Number(k[5]) || 0];
@@ -202,12 +257,12 @@
         return { tf: it[0], frame: { latest_point: { close: last[4], ts: last[0] }, points: pts } };
       }).catch(function () { return null; });
     });
-    var posJob = fetchJsonTimeout(
-      BINANCE_FAPI + '/futures/data/topLongShortPositionRatio?symbol=' + encodeURIComponent(bsym) + '&period=4h&limit=2',
+    var posJob = fetchBinanceJson(
+      '/futures/data/topLongShortPositionRatio?symbol=' + encodeURIComponent(bsym) + '&period=4h&limit=2',
       3500
     ).catch(function () { return null; });
-    var acctJob = fetchJsonTimeout(
-      BINANCE_FAPI + '/futures/data/topLongShortAccountRatio?symbol=' + encodeURIComponent(bsym) + '&period=4h&limit=2',
+    var acctJob = fetchBinanceJson(
+      '/futures/data/topLongShortAccountRatio?symbol=' + encodeURIComponent(bsym) + '&period=4h&limit=2',
       3500
     ).catch(function () { return null; });
 
@@ -277,20 +332,23 @@
     }
     var feeds = [
       {
+        key: 'yahoo',
         src: 'yahoo_finance_live',
         url: 'https://api.rss2json.com/v1/api.json?rss_url=' + encodeURIComponent('https://feeds.finance.yahoo.com/rss/2.0/headline?s=BTC-USD,ETH-USD,NVDA,AAPL,TSLA,AMZN,META,GOOGL,AMD,MU,QQQ,SPY&region=US&lang=en-US')
       },
       {
+        key: 'cnbc',
         src: 'cnbc_markets_live',
         url: 'https://api.rss2json.com/v1/api.json?rss_url=' + encodeURIComponent('https://search.cnbc.com/rs/search/combinedcms/view.xml?partnerId=wrss01&id=15839135')
       },
       {
+        key: 'cointelegraph',
         src: 'cointelegraph_live',
         url: 'https://api.rss2json.com/v1/api.json?rss_url=' + encodeURIComponent('https://cointelegraph.com/rss')
       }
     ];
     return Promise.all(feeds.map(function (fd) {
-      return fetchJsonTimeout(fd.url, NET_TIMEOUT_MS).then(function (j) {
+      return fetchNewsFeedJson(fd, NET_TIMEOUT_MS).then(function (j) {
         if (!j || j.status !== 'ok' || !Array.isArray(j.items)) return [];
         return j.items.slice(0, 10).map(function (it, idx) {
           var title = String(it.title || '').replace(/\s+/g, ' ').trim();

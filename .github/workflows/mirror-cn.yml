@@ -1,0 +1,60 @@
+name: Mirror to CN Git Host (Optional)
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  mirror:
+    name: Sync main & tags to Gitee / GitCode (if configured)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout full history
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Push mirror if CN_MIRROR_URL secret is configured
+        env:
+          CN_MIRROR_URL: ${{ secrets.CN_MIRROR_URL }}
+          CN_MIRROR_USERNAME: ${{ secrets.CN_MIRROR_USERNAME }}
+          CN_MIRROR_TOKEN: ${{ secrets.CN_MIRROR_TOKEN }}
+        run: |
+          if [ -z "${CN_MIRROR_URL}" ]; then
+            echo "CN_MIRROR_URL secret not configured; skipping optional CN mirror sync."
+            exit 0
+          fi
+
+          ASKPASS_SCRIPT=""
+          cleanup() {
+            if [ -n "${ASKPASS_SCRIPT}" ] && [ -f "${ASKPASS_SCRIPT}" ]; then
+              rm -f "${ASKPASS_SCRIPT}"
+            fi
+          }
+          trap cleanup EXIT
+
+          if [ -n "${CN_MIRROR_TOKEN}" ]; then
+            ASKPASS_SCRIPT="$(mktemp)"
+            chmod 700 "${ASKPASS_SCRIPT}"
+            cat <<'EOF' > "${ASKPASS_SCRIPT}"
+          #!/usr/bin/env sh
+          case "$1" in
+            *Username*|*username*) printf '%s\n' "${CN_MIRROR_USERNAME:-oauth2}" ;;
+            *) printf '%s\n' "${CN_MIRROR_TOKEN}" ;;
+          esac
+          EOF
+            export GIT_ASKPASS="${ASKPASS_SCRIPT}"
+            export GIT_TERMINAL_PROMPT=0
+          fi
+
+          git push --force "${CN_MIRROR_URL}" HEAD:refs/heads/main
+          git push --tags "${CN_MIRROR_URL}"
+          echo "CN mirror sync completed."
