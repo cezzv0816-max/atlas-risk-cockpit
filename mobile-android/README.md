@@ -4,9 +4,9 @@ Zero-dependency native Android client (`io.atlasrisk.cockpit`, Android 8.0–15 
 
 <table>
   <tr>
-    <td width="33%" align="center" valign="top"><img src="../web/media/preview-mobile-widget.jpg" alt="Home-Screen Glass HUD Widget" /><br /><sub><b>Glass HUD Widget</b></sub></td>
-    <td width="33%" align="center" valign="top"><img src="../web/media/preview-mobile-hub.jpg" alt="Obsidian Control Hub" /><br /><sub><b>Obsidian Control Hub</b></sub></td>
-    <td width="33%" align="center" valign="top"><img src="../web/media/preview-mobile-radar.jpg" alt="31-Contract Crowding Radar" /><br /><sub><b>31-Contract Radar Sheet</b></sub></td>
+    <td width="33%" align="center" valign="top"><img src="../web/media/preview-mobile-widget-en.jpg" alt="Home-Screen Glass HUD Widget" /><br /><sub><b>Glass HUD Widget</b></sub></td>
+    <td width="33%" align="center" valign="top"><img src="../web/media/preview-mobile-hub-en.jpg" alt="Obsidian Control Hub" /><br /><sub><b>Obsidian Control Hub</b></sub></td>
+    <td width="33%" align="center" valign="top"><img src="../web/media/preview-mobile-radar-en.jpg" alt="31-Contract Crowding Radar" /><br /><sub><b>31-Contract Radar Sheet</b></sub></td>
   </tr>
 </table>
 
