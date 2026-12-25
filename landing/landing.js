@@ -234,7 +234,7 @@
 
   var DICT = {
     zh: {
-      title: 'Atlas Risk Cockpit v1.5 — 本地 8 层风控防火墙 SDK 与 V5.1 多资产终端',
+      title: 'Atlas Risk Cockpit — 本地 8 层量化风控防火墙与多资产作战台',
       brand_sub: '风控驾驶舱',
       nav_prev: '实机终端', nav_arch: 'v1.5 防火墙', nav_verify: '验证账本', nav_inc: '运维日志', nav_price: '版本与买断', nav_faq: 'FAQ', nav_demo: '体验 V5.1 Demo →',
       hero_pill: '私有化自托管 · 零交易权限 · 本地 8 层 Fail-Closed 风控防火墙 (v1.5 MIT + 商业套件)',
@@ -379,7 +379,7 @@
       official_notice: '<strong>官方唯一声明：</strong>本项目官方唯一地址为 <code>atlasrisk.top</code>、<code>github.com/cezzv0816-max/atlas-risk-cockpit</code>、<code>pypi.org/project/atlas-risk-guard</code>、<code>cezzv0816-max.github.io/atlas-risk-cockpit</code>（GitHub 镜像）与唯一官方 Telegram <code>t.me/AtlasRISK</code>（绝不主动私聊，绝不索要 API Secret 或助记词），与任何第三方喊单或代操网站无关。'
     },
     en: {
-      title: 'Atlas Risk Cockpit v1.5 — Local 8-Layer Risk Firewall SDK & V5.1 Multi-Asset Terminal',
+      title: 'Atlas Risk Cockpit — Local 8-Layer Pre-Trade Risk Firewall',
       brand_sub: 'RISK COCKPIT',
       nav_prev: 'Console', nav_arch: 'v1.5 Firewall', nav_verify: 'Audit Ledger', nav_inc: 'Post-Mortems', nav_price: 'Pricing', nav_faq: 'FAQ', nav_demo: 'Live V5.1 Demo →',
       hero_pill: 'Self-Hosted · Zero Order Custody · 8-Layer Local Risk Firewall (v1.5 MIT + Pro Kits)',
