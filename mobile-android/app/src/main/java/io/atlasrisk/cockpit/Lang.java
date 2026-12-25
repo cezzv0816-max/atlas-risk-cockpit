@@ -37,6 +37,12 @@ final class Lang {
 
     static String trTag(boolean en, String raw) {
         if (!en || raw == null) return raw == null ? "" : raw;
+        if (raw.contains("负费拥挤") || raw.contains("拦空")) return "Neg Fund · VETO";
+        if (raw.contains("费率偏热")) return "Hot Fund · OI Up";
+        if (raw.contains("大户多头聚集")) return "Whale Long Cluster";
+        if (raw.contains("大户多头吸筹")) return "Whale Long Build";
+        if (raw.contains("空头增仓")) return "Short OI Surge";
+        if (raw.contains("放量异动")) return "OI Volume Spike";
         if (raw.contains("多头极挤") || raw.contains("多头拥挤")) return "Long Crowded";
         if (raw.contains("空头极挤") || raw.contains("空头拥挤")) return "Short Crowded";
         if (raw.contains("空头费率")) return "Crowded Short Fund";
@@ -60,7 +66,7 @@ final class Lang {
 
     static String trCalTitle(boolean en, String raw) {
         if (!en || raw == null) return raw == null ? "" : raw;
-        String s = raw.replace("公布日程", "").replace(" · 财报日程", " Earnings").replace("财报日程", "Earnings");
+        String s = raw.replace("公布日程", "").replace(" · 财报日程", " Earnings").replace("财报日程", "Earnings").replace("财报", "Earnings");
         s = s.replace("美股财报保护", "US Earnings Guard");
         return s;
     }

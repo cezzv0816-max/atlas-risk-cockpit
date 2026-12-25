@@ -27,10 +27,13 @@ final class HealthChart {
         List<JSONObject> checks = Snapshot.list(Snapshot.arr(ha, "checks"));
         List<JSONObject> events = Snapshot.list(Snapshot.arr(ha, "events"));
 
-        int totalChk = checks.isEmpty() ? 13 : checks.size();
-        int okChk = checks.isEmpty() ? (fresh && activeCount == 0 ? 13 : 0) : 0;
-        for (JSONObject chk : checks) {
-            if (RuntimeProjection.isCheckNormal(chk)) okChk++;
+        boolean isDemo = rt.optBoolean("is_demo", false);
+        int totalChk = (checks.isEmpty() || (isDemo && checks.size() < 15)) ? 15 : checks.size();
+        int okChk = (checks.isEmpty() || (isDemo && checks.size() < 15)) ? (fresh && activeCount == 0 ? 15 : 0) : 0;
+        if (!checks.isEmpty() && !(isDemo && checks.size() < 15)) {
+            for (JSONObject chk : checks) {
+                if (RuntimeProjection.isCheckNormal(chk)) okChk++;
+            }
         }
         float ratio = fresh && totalChk > 0 ? (float) okChk / totalChk : 0f;
         int ringColor = !fresh ? AMBER : (activeCount > 0 || okChk < totalChk ? ROSE : TEAL);

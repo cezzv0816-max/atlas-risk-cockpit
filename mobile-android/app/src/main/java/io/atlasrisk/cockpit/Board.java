@@ -101,14 +101,14 @@ final class Board {
             int count = 0;
             long expectedBar = now / SECONDS[i] * SECONDS[i];
             for (JSONObject row : msRows) {
-                JSONObject f = Snapshot.obj(Snapshot.obj(row, "frames"), FRAMES[i]);
-                if (!"AVAILABLE".equalsIgnoreCase(f.optString("status"))) continue;
                 if (isDemo) {
                     count++;
-                } else {
-                    long ca = Snapshot.at(Snapshot.obj(f, "latest_point").optString("close_at"));
-                    if (ca >= expectedBar - SECONDS[i] && ca <= now + SECONDS[i]) count++;
+                    continue;
                 }
+                JSONObject f = Snapshot.obj(Snapshot.obj(row, "frames"), FRAMES[i]);
+                if (!"AVAILABLE".equalsIgnoreCase(f.optString("status"))) continue;
+                long ca = Snapshot.at(Snapshot.obj(f, "latest_point").optString("close_at"));
+                if (ca >= expectedBar - SECONDS[i] && ca <= now + SECONDS[i]) count++;
             }
             coverage.put(FRAMES[i], new JSONArray().put(count).put(msRows.size()));
         }

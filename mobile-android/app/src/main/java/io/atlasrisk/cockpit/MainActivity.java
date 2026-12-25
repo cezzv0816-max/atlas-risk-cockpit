@@ -297,6 +297,7 @@ public class MainActivity extends Activity {
         LinearLayout c3 = makeMetricCell(t("主机负载 · 循环", "Host Load · Loop"), hostPair);
         LinearLayout c4 = makeMetricCell(t("新闻催化门禁", "News Catalyst Gate"), vetoPair);
         kvHost = hostPair[0]; kvHostSub = hostPair[1];
+        kvHost.setTextSize(14f);
         kvVeto = vetoPair[0]; kvVetoSub = vetoPair[1];
         c4.setOnClickListener(v -> showVetoDialog());
         LinearLayout.LayoutParams cLeft2 = new LinearLayout.LayoutParams(0, -2, 1f);

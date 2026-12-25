@@ -1878,11 +1878,14 @@
       if (it && it.pair) aeMap[it.pair] = it;
     });
     var aeHit = aeMap[c.pair];
-    if (aeHit && aeHit.reason_zh) {
+    var isEnCi = uiEn();
+    if (aeHit && (aeHit.reason_zh || aeHit.reason_en)) {
       var m24 = isNum(aeHit.move_24h_pct) ? ((aeHit.move_24h_pct > 0 ? '+' : '') + Number(aeHit.move_24h_pct).toFixed(2) + '%') : '';
-      intel.push('<div class="ci-explain ai"><b>AI 涨跌归因 · ' + esc(aeHit.category || '异动') + (m24 ? ' (' + m24 + ')' : '') + '</b>：' + esc(aeHit.reason_zh) + '</div>');
+      var catLbl = isEnCi ? (aeHit.category_en || aeHit.category || 'Move') : (aeHit.category || '异动');
+      var rsnLbl = isEnCi ? (aeHit.reason_en || aeHit.reason_zh) : (aeHit.reason_zh || aeHit.reason_en);
+      intel.push('<div class="ci-explain ai"><b>' + (isEnCi ? 'AI Attribution · ' : 'AI 涨跌归因 · ') + esc(catLbl) + (m24 ? ' (' + m24 + ')' : '') + '</b>' + (isEnCi ? ': ' : '：') + esc(rsnLbl) + '</div>');
     }
-    $('contract-intel').innerHTML = '<div class="ci-title">当前合约情报</div>' + intel.join('');
+    $('contract-intel').innerHTML = '<div class="ci-title">' + (isEnCi ? 'Contract Telemetry' : '当前合约情报') + '</div>' + intel.join('');
   }
 
   function renderMomentum() {
