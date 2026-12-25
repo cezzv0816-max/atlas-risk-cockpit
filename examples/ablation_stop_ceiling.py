@@ -178,7 +178,7 @@ def main(argv: list[str] | None = None) -> int:
 
     off = res["gate_off"]
     on = res["gate_on"]
-    print("Atlas Risk Guard v1.4 — Deterministic Stop-Ceiling & Risk-Cap Ablation (Fixed Snapshot)")
+    print("Atlas Risk Guard v1.5 — Deterministic Stop-Ceiling & Risk-Cap Ablation (Fixed Snapshot)")
     print("=" * 88)
     print(f"{'Metric':<30} | {'Gate OFF (Unfiltered)':>24} | {'Gate ON (6% Stop / 1% Risk)':>26}")
     print("-" * 88)

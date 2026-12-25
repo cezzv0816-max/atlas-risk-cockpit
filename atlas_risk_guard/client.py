@@ -1,4 +1,4 @@
-"""Zero-dependency HTTP client for Atlas Local Pre-Trade Risk Gate (v1.4).
+"""Zero-dependency HTTP client for Atlas Local Pre-Trade Risk Gate (v1.5).
 
 Explicit Fail-Closed timeout & degradation contract:
   - Default timeout is 1.0s (configurable).

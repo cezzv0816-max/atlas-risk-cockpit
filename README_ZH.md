@@ -133,7 +133,7 @@ if verdict["allow"]:
 
 ## 3. 项目由来、时间线说明与确定性回归测试
 
-**时间线透明披露**：本开源仓库创建于 **2026 年 12 月**（`v1.0.0 → v1.5.1`），是从一套私有 7×24 多资产交易引擎（200+ 内部迭代）中抽离解耦出的策略无关风控层。为了不依赖无法核验的私有历史，项目另设了与实盘主机 100% 物理隔离的 **90 天公开前向验证账本**（[`/verify/`](https://atlasrisk.top/verify/)），从独立后的 **Trade #0** 起预注册核心规则 SHA-256 并按双周披露纯百分比指标（零资金披露）。
+**时间线透明披露**：本开源仓库创建于 **2026 年 12 月**（`v1.0.0 → v1.5.3`），是从一套私有 7×24 多资产交易引擎（200+ 内部迭代）中抽离解耦出的策略无关风控层。为了不依赖无法核验的私有历史，项目另设了与实盘主机 100% 物理隔离的 **90 天公开前向验证账本**（[`/verify/`](https://atlasrisk.top/verify/)），从独立后的 **Trade #0** 起预注册核心规则 SHA-256 并按双周披露纯百分比指标（零资金披露）。
 
 ### 3 秒可复现 CI 确定性消融测试（零依赖）
 ```bash
@@ -189,7 +189,7 @@ python examples/benchmark_gate.py
     <td width="33%" align="center" valign="top"><img src="https://raw.githubusercontent.com/cezzv0816-max/atlas-risk-cockpit/main/web/media/preview-mobile-radar.jpg" alt="安卓 31 合约态势与衍生品拥挤雷达" /><br /><sub><b>31 合约衍生品拥挤雷达</b> — 原生底部抽屉、多空极挤进度条与费率/队列筛选</sub></td>
   </tr>
 </table>
-<p align="center"><sub><i>以上为 Android v1.5.3 在小额验证子账户上的真机无 P 实拍图（拒绝伪造高额收益截图）。</i></sub></p>
+<p align="center"><sub><i>以上为双语版 Android v1.5.3 在 Galaxy S25 Ultra 连接公开在线 Demo 的真机实拍图（账户净值脱敏为 <code>DEMO</code>，拒绝伪造收益截图）。</i></sub></p>
 
 ### 观测与仓库结构
 - **Prometheus & Grafana**：原生暴露 `/health` 与 `/metrics`，内置 Grafana 看板 [`deploy/grafana-atlas-gate.json`](https://github.com/cezzv0816-max/atlas-risk-cockpit/blob/main/deploy/grafana-atlas-gate.json) 与告警规则 [`deploy/prometheus-atlas-gate.yml`](https://github.com/cezzv0816-max/atlas-risk-cockpit/blob/main/deploy/prometheus-atlas-gate.yml)。

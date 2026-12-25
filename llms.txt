@@ -1,6 +1,6 @@
-# Atlas Risk Cockpit v1.5.1 (V5.1) — AI Agent Auto-Deploy & Reference Spec
+# Atlas Risk Cockpit v1.5.3 (V5.2) — AI Agent Auto-Deploy & Reference Spec
 
-> Local 8-Layer Fail-Closed Pre-Trade Risk Firewall SDK (`pip install atlas-risk-guard`, Python 3.10+ stdlib only, `dependencies = []`, MIT) + V5.1 Multi-Asset TradingView Risk Cockpit.
+> Local 8-Layer Fail-Closed Pre-Trade Risk Firewall SDK (`pip install atlas-risk-guard`, Python 3.10+ stdlib only, `dependencies = []`, MIT) + V5.2 Multi-Asset TradingView Risk Cockpit.
 > Zero cloud custody. Never touches exchange order-execution or withdrawal API keys. Zero black-box advisory.
 
 ## Official Verified Channels
@@ -39,8 +39,8 @@ atlas-audit-report --help
 atlas-verify-audit --help
 ```
 
-### Step 2 — Deploy the Local Loopback Risk Firewall & V5.1 Console
-If the user wants the full local HTTP gate server (`POST /api/v1/pre-trade-check`, `/health`, `/metrics`, `/api/v1/entry-pause`, `/api/v1/preflight-canary`) and the **V5.1 TradingView Risk Console** (`http://127.0.0.1:8899/#console`):
+### Step 2 — Deploy the Local Loopback Risk Firewall & V5.2 Console
+If the user wants the full local HTTP gate server (`POST /api/v1/pre-trade-check`, `/health`, `/metrics`, `/api/v1/entry-pause`, `/api/v1/preflight-canary`) and the **V5.2 TradingView Risk Console** (`http://127.0.0.1:8899/#console`):
 
 Option A (Python stdlib, zero Docker needed):
 ```bash
@@ -125,12 +125,12 @@ Tell the user:
 
 ---
 
-## Core Shipped Capabilities in v1.5.1 (V5.1)
+## Core Shipped Capabilities in v1.5.3 (V5.2)
 1. **8-Layer Fail-Closed Pre-Trade Firewall (`POST /api/v1/pre-trade-check`)**:
    - Stop direction sanity, per-asset/per-symbol stop-width ceiling (6% equities / 8% crypto + scoped `params_by` overrides), single-trade max loss %, Fail-Closed block if any open position lacks verified exchange stop coverage, open slot / correlated sector / gross leverage caps, FOMC & ±24h US earnings blackouts, 24h-fresh news catalyst VETO, and Layer-8 atomic holiday `entry_pause`.
 2. **Read-Only `Pre-Flight Canary` Probe**: Zero-execution pre-session health probe checking config health, SHA-256 chain, `entry_pause` integrity, and 3-track synthetic dry runs (`crypto_4h`, `commodities_4h`, `equity_1h`).
 3. **Tamper-Evident SHA-256 Audit Chain & Observability**: Monotonic `seq` + `prev_sha256` / `entry_sha256` JSONL receipts, `atlas-verify-audit`, `atlas-audit-report` (`md|html|json`), Prometheus `/metrics`, and Grafana dashboard (`deploy/grafana-atlas-gate.json`).
-4. **V5.1 Multi-Asset TradingView Console**: 31-contract Derivatives Pulse Bar, CSP-safe pure SVG top-trader gauge, Portfolio Governance Bar (`Canary PASS` / `Entry Paused`), 2×4 Risk Cluster Matrix, and live `ZH / EN` switcher.
+4. **V5.2 Multi-Asset TradingView Console**: 31-contract Derivatives Pulse Bar, `+ Watch` custom Binance USDT-M Futures watchlist, CSP-safe pure SVG top-trader gauge, Portfolio Governance Bar (`Canary PASS` / `Entry Paused`), 2×4 Risk Cluster Matrix, bilingual ZH/EN switcher, and native Android `v1.5.3` client.
 
 ## License & Open-Source Boundary
 - Everything in the repository (`atlas-risk-guard` SDK, all 8 pre-trade risk rules, Freqtrade/CCXT adapters, in-process `PreTradeRiskGate` library mode, audit & canary CLIs, Prometheus/Grafana templates, V5.2 Console UI, and native Android client) is **100% MIT-licensed (permissive, non-copyleft, not AGPL)** and fully functional locally (pass live `open_positions` in the `POST /api/v1/pre-trade-check` payload for Layer-4 stop coverage).

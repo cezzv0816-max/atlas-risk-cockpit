@@ -10,7 +10,7 @@
     zh: {
       title: 'Atlas Risk Cockpit — 公开前向风控验证账本（90 天冻结期）',
       brand_sub: '验证账本',
-      nav_home: '返回官网', nav_arch: '8 层防火墙', nav_price: '开源与商业版', nav_demo: '体验 V5.1 Demo →',
+      nav_home: '返回官网', nav_arch: '8 层防火墙', nav_price: '开源与商业版', nav_demo: '体验 V5.2 Demo →',
       hv_pill: '物理隔离静态只读页 · 零初始资金披露 · 仅披露规则哈希 / 运维健康率 / 纯收益率口径',
       hv_h1: '公开前向风控验证账本（90 天冻结期）',
       hv_sub: '不晒收益截图、不承诺盈利、不暴露任何账户资金规模。从冻结期第 0 笔起提前锁定 8 层风控规则源码 SHA-256，每 14 天如实披露盘前哨兵健康率、交易所硬止损覆盖率、风控拦截统计以及纯收益率（%）与回放一致率。',
@@ -50,7 +50,7 @@
     en: {
       title: 'Atlas Risk Cockpit — Public Forward Verification Ledger (90-Day Freeze)',
       brand_sub: 'AUDIT LEDGER',
-      nav_home: 'Home', nav_arch: '8-Layer Firewall', nav_price: 'Pricing', nav_demo: 'Live V5.1 Demo →',
+      nav_home: 'Home', nav_arch: '8-Layer Firewall', nav_price: 'Pricing', nav_demo: 'Live V5.2 Demo →',
       hv_pill: 'Physically Isolated Static Ledger · Zero Balances Shown · Ruleset SHA-256 / Ops Health / Pure-% Only',
       hv_h1: 'Public Forward Verification Ledger (90-Day Freeze)',
       hv_sub: 'No PnL screenshots, no profit claims, and zero account balances disclosed. Starting from Trade #0, we pre-register the canonical SHA-256 of our 8-layer risk firewall rules and publish bi-weekly updates on Pre-Flight Canary health, exchange stop coverage, interceptions, and pure-% / R-multiple replay consistency.',

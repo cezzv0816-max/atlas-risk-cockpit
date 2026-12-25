@@ -22,7 +22,7 @@ FAPI_BASE = "https://fapi.binance.com"
 def _get_json(path: str, proxy: str | None = None):
     req = urllib.request.Request(
         f"{FAPI_BASE}{path}",
-        headers={"User-Agent": "atlas-risk-cockpit-open-feed/1.4"},
+        headers={"User-Agent": "atlas-risk-cockpit-open-feed/1.5.3"},
     )
     eff_proxy = proxy or os.environ.get("EXCHANGE_PROXY") or os.environ.get("HTTPS_PROXY")
     if eff_proxy:

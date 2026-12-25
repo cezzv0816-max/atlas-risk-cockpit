@@ -1,4 +1,4 @@
-# Atlas Risk Guard v1.4 — Prometheus Scrape & Alerting Reference
+# Atlas Risk Guard v1.5 — Prometheus Scrape & Alerting Reference
 # Drop the scrape job into prometheus.yml and alert rules into alerts/atlas-gate.yml.
 
 scrape_configs:

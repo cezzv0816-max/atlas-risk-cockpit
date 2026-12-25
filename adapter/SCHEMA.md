@@ -1,4 +1,4 @@
-# Atlas Adapter Schema v1 & Pre-Trade Risk Gate API Contract (v1.4)
+# Atlas Adapter Schema v1 & Pre-Trade Risk Gate API Contract (v1.5.3)
 
 Any Freqtrade, CCXT, Binance SDK, or AI-generated Python strategy can integrate locally over loopback HTTP+JSON (`127.0.0.1:8899`) with zero external runtime dependencies.
 
@@ -6,7 +6,7 @@ Any Freqtrade, CCXT, Binance SDK, or AI-generated Python strategy can integrate 
 
 | Endpoint | Purpose | Contract |
 |---|---|---|
-| `GET /health` / `GET /status` | Startup readiness probe | HTTP `200` when config healthy (`503` when `DEGRADED_FAIL_CLOSED`): `{"ok": true, "status": "READY", "version": "1.4.0", "mode": "enforce", "uptime_seconds": 12.4, "last_audit_ts": "..."}` |
+| `GET /health` / `GET /status` | Startup readiness probe | HTTP `200` when config healthy (`503` when `DEGRADED_FAIL_CLOSED`): `{"ok": true, "status": "READY", "version": "1.5.1", "mode": "enforce", "uptime_seconds": 12.4, "last_audit_ts": "..."}` |
 | `GET /metrics` | Prometheus metrics exposition | `atlas_pre_trade_check_requests_total`, `atlas_pre_trade_check_rejects_total`, `atlas_pre_trade_check_errors_total`, `atlas_pre_trade_check_latency_seconds` histogram, `atlas_gate_uptime_seconds`, `atlas_gate_config_healthy` |
 | `GET /api/v1/pre-trade-check/history` | Tenant-filtered audit log | Query params: `?limit=50&account_id=main&strategy_id=donchian` |
 | `GET /api/v1/pre-trade-check/verify` | Tamper-evident hash chain verification | HTTP `200` (`ok: true`) or `409` if any line/seq/SHA-256 was altered |
@@ -35,7 +35,7 @@ Any Freqtrade, CCXT, Binance SDK, or AI-generated Python strategy can integrate 
 {
   "schema": "atlas_pre_trade_check_v1",
   "request_id": "ptc_9a81f2c0d31e",
-  "rule_version": "atlas-pretrade-v1.4",
+  "rule_version": "atlas-pretrade-v1.5",
   "checked_at": "2026-12-23T00:00:00+00:00",
   "latency_ms": 0.42,
   "mode": "enforce",

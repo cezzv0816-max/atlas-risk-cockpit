@@ -2,6 +2,14 @@
 
 All notable changes to **Atlas Risk Cockpit** are documented here.
 
+## [1.5.3] - 2026-12-25
+
+### Added & Improved
+- **Unified `v1.5.3` / `V5.2` Release Alignment (Zero Rule-Logic Change)**: Unified version numbering across PyPI (`atlas-risk-guard==1.5.3`), GitHub Releases (`v1.5.3`), native Android client (`v1.5.3`), V5.2 Console UI, and `llms.txt` / `adapter/SCHEMA.md` while keeping all 4 frozen ruleset files in `verify/ledger.json` (`gate.py`, `entry_pause.py`, `preflight_canary.py`, `ablation_snapshot_v1.json`) 100% byte-for-byte unchanged.
+- **Reproducible Zero-Dep Benchmark & 11× HTTP Context Cache (`examples/benchmark_gate.py`)**: Added stdlib benchmark harness verifying in-process (`P50 < 1 ms` eval / `2.81 ms` disk SHA-256), loopback HTTP (`3.12 ms`, `281 req/s`), and 4-thread concurrent stress (`237 req/s`, 0 hash-chain gaps) in CI; added 2-second thread-safe context cache in `adapter/demo_server.py`.
+- **Actionable Bilingual Remediation Hints & Complete English UI**: Added deterministic stop-price and position-size remediation hints to the Gate Tester (`web/app.js` & `demo/app.js`), completed 100% English localization across Portal 31-contract fan, Console KPIs, and Catalyst/Anomaly tickers, expanded synthetic K-line bars (`220` bars) to remove left-edge blanks, and deployed primary custom domain `https://atlasrisk.top/` with read-only edge market/RSS proxies.
+- **Bilingual Native Android Client (`v1.5.3`)**: Upgraded `mobile-android/` (`io.atlasrisk.cockpit`) with ZH/EN language switching, Obsidian Glass HUD polish, `atlasrisk.top/demo/` default endpoint, and refreshed real-device Galaxy S25 Ultra ZH/EN Demo screenshots.
+
 ## [1.5.1.post1] - 2026-12-24
 
 ### Changed

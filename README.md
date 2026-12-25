@@ -146,7 +146,7 @@ Every check writes a tenant-tagged (`account_id`, `strategy_id`), **SHA-256 hash
 
 ## 3. Project Origin, Timeline & Deterministic Verification
 
-**Timeline Transparency**: The public repository was created in **December 2026** (`v1.0.0 → v1.5.1`) by extracting and decoupling the strategy-agnostic pre-trade risk layer from a private 7×24 multi-asset trading engine (`200+` internal iterations). To keep accountability strictly verifiable going forward rather than relying on private history, a separate pre-registered **90-day forward audit ledger** starts from **Trade #0** on [`/verify/`](https://atlasrisk.top/verify/) with locked canonical ruleset SHA-256 hashes and zero dollar balances disclosed.
+**Timeline Transparency**: The public repository was created in **December 2026** (`v1.0.0 → v1.5.3`) by extracting and decoupling the strategy-agnostic pre-trade risk layer from a private 7×24 multi-asset trading engine (`200+` internal iterations). To keep accountability strictly verifiable going forward rather than relying on private history, a separate pre-registered **90-day forward audit ledger** starts from **Trade #0** on [`/verify/`](https://atlasrisk.top/verify/) with locked canonical ruleset SHA-256 hashes and zero dollar balances disclosed.
 
 **Failure Modes Extracted to Prevent** *(engineering design rationale from internal pre-extraction incidents — not a live profitability claim)*:
 - **Wide-Stop + `MIN_NOTIONAL` Amplification (`NBIS` 8.22% stop)**: An exchange minimum order size forced a wide chase breakout above the `1.0%` per-trade loss budget (`FINAL_STOP_DISTANCE_INVALID` + `TRADE_RISK_EXCEEDS_LIMIT`).
@@ -216,7 +216,7 @@ Try every view zero-install in your browser at [`/demo/`](https://atlasrisk.top/
     <td width="33%" align="center" valign="top"><img src="https://raw.githubusercontent.com/cezzv0816-max/atlas-risk-cockpit/main/web/media/preview-mobile-radar-en.jpg" alt="Android 31-Contract Crowding Radar Sheet" /><br /><sub><b>31-Contract Crowding Radar</b> — native bottom sheet with long/short crowding &amp; funding filters</sub></td>
   </tr>
 </table>
-<p align="center"><sub><i>Unretouched real-device Android v1.5.3 screenshots from a live micro-validation sub-account (Chinese mobile UI shown while English mobile localization is planned; zero cherry-picked PnL).</i></sub></p>
+<p align="center"><sub><i>Real-device Galaxy S25 Ultra screenshots of the bilingual ZH/EN Android v1.5.3 client connected to the public Live Demo (masked <code>DEMO</code> equity, zero cherry-picked PnL).</i></sub></p>
 
 ### Repository Map & Tests
 - [`atlas_risk_guard/`](https://github.com/cezzv0816-max/atlas-risk-cockpit/tree/main/atlas_risk_guard) — Core zero-dep `PreTradeRiskGate` (`params_by`), `entry_pause`, `preflight_canary`, `AtlasGuardClient`, `AtlasGuardMixin`, `@atlas_guard`, Prometheus `/metrics`, SHA-256 verifier, `audit_report`, and PEP 561 `py.typed`.
