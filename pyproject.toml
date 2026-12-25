@@ -5,14 +5,14 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "atlas-risk-guard"
 version = "1.5.3"
-description = "Strategy-agnostic Fail-Closed local Pre-Trade Risk Gate, Freqtrade Mixin, and @atlas_guard decorator (zero dependencies)"
+description = "Broker-agnostic Fail-Closed local 8-layer Pre-Trade Risk Firewall for Python trading bots & AI agents (Hyperliquid, IBKR, MT5, Alpaca, Freqtrade, CCXT, VnPy, Kronos — zero dependencies)"
 readme = "README.md"
 license = {text = "MIT"}
 requires-python = ">=3.10"
 authors = [
     {name = "Atlas Risk Cockpit Contributors"}
 ]
-keywords = ["trading", "quant", "risk-management", "freqtrade", "ccxt", "pre-trade", "fail-closed"]
+keywords = ["trading", "quant", "risk-management", "pre-trade", "fail-closed", "hyperliquid", "ibkr", "metatrader5", "forex", "futures", "prop-firm", "freqtrade", "ccxt", "vnpy", "ai-agent", "kronos"]
 classifiers = [
     "Development Status :: 4 - Beta",
     "Intended Audience :: Developers",

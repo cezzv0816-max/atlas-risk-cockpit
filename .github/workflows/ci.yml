@@ -51,10 +51,15 @@ jobs:
       - name: Run unit & HTTP integration tests
         run: python -m unittest discover -s tests -v
 
-      - name: Run deterministic ablation study & reproducible latency benchmark
+      - name: Run deterministic ablation study, cross-market bridges & latency benchmark
         run: |
           python examples/ablation_stop_ceiling.py
           python -c "import json, subprocess; d=json.loads(subprocess.check_output(['python','examples/ablation_stop_ceiling.py','--json'], text=True)); assert d['result_sha256']=='a61cde908e87b4e978053bb05d0f36ae675df57332e45c8e36ad32671e4b356b'; print('ABLATION_HASH_OK')"
+          python examples/kronos_guard_bridge.py
+          python examples/hyperliquid_guard_bridge.py
+          python examples/mt5_forex_prop_guard.py
+          python examples/ibkr_futures_guard.py
+          python examples/vnpy_cta_guard.py
           python examples/benchmark_gate.py --inproc 300 --http 100 --concurrent 100 --workers 4
 
   verify:

@@ -1,8 +1,8 @@
 <h1 align="center">Atlas Risk Guard &amp; Cockpit</h1>
 
 <p align="center">
-  <strong>量化机器人的纯本地 Fail-Closed 下单前风控网关（Python 3.10+ · 零第三方运行时依赖）</strong><br />
-  <em>与 Freqtrade / CCXT 策略彻底解耦的本地 8 层风控防火墙，配套 V5.2 多资产作战台与原生 Android 伴侣端。</em>
+  <strong>给任意量化机器人与 AI 交易代理装上「确定性机械刹车片」（Python 3.10+ · 零第三方运行时依赖）</strong><br />
+  <em>不绑定币安、跨市场通用的本地 8 层 Fail-Closed 下单前风控防火墙：兼容 <strong>Hyperliquid · IBKR 盈透 · MT5 外汇/Prop Firm · Alpaca · VnPy 国内期货 · Freqtrade · CCXT · 清华 Kronos / LLM 策略</strong>，配套 V5.2 作战台与双语 Android 客户端。</em>
 </p>
 
 <p align="center">
@@ -36,7 +36,20 @@
   <a href="https://atlasrisk.top/"><strong>项目官网</strong></a>
 </p>
 
-> **项目定位**：一套只运行在本地环回口 `127.0.0.1:8899` 的**确定性纯规则下单前风控防火墙**（**不是**黑盒交易策略，也**不是** AI 信号生成器）。全套核心代码采用 Python 3.10+ 标准库编写（`dependencies = []` 零第三方依赖），绝不触碰交易所下单密钥，发单前 `< 1ms` 完成 **8 层 Fail-Closed 校验**，输出结构化 `ALLOW / DENY / SHADOW_ALLOW` 裁决、SHA-256 防篡改审计链与 Prometheus `/metrics`，并自带 V5.2 本地多资产作战台与原生 Android 伴侣端。
+> **项目定位**：一套**券商无关、币种无关、可纯内存嵌入或本地环回运行**的**确定性下单前风控防火墙**（**不是**黑盒交易策略，也**不是** AI 信号生成器）。无论你的机器人跑在 **链上永续（Hyperliquid，欧盟 MiCA 后免中心化交易所）、欧美合规券商（IBKR 盈透 / Alpaca 美股与 CME 期货）、外汇与自营考核（MT5 / FTMO / Topstep）、国内商品期货（VnPy CTP）**，还是由 **清华 Kronos K 线大模型 / Claude / GPT** 生成信号——**完全不需要币安账户即可直接使用**。纯 Python 3.10+ 标准库（`dependencies = []`）、绝不触碰下单密钥、发单前 `< 1ms` 物理锁死 8 层风控红线并写入 SHA-256 防篡改审计链。
+
+### 跨市场、跨券商 &amp; AI 模型兼容矩阵（不限币安 / 支持 USD · EUR · CNY · USDC · USDT）
+
+`PreTradeRiskGate` 内核不连任何交易所 API，采用纯无量纲比例数学（`notional × stop_pct / equity`），只要名义本金与账户净值使用同一计价币种，全球全市场通用：
+
+| 市场 / 场景 | 适用平台与框架 | 可直接运行的零依赖桥接示例 |
+|---|---|---|
+| **AI 金融大模型 &amp; 交易 Agent** | [`shiyu-coder/Kronos`](https://github.com/shiyu-coder/Kronos)、LLM / ML 策略 *（绝不用概率模型给概率模型当刹车）* | [`examples/kronos_guard_bridge.py`](https://github.com/cezzv0816-max/atlas-risk-cockpit/blob/main/examples/kronos_guard_bridge.py) |
+| **欧洲/全球自托管链上永续** | **Hyperliquid** (`hyperliquid-python-sdk`, USDC)、Kraken、Coinbase、OKX、Bybit | [`examples/hyperliquid_guard_bridge.py`](https://github.com/cezzv0816-max/atlas-risk-cockpit/blob/main/examples/hyperliquid_guard_bridge.py) |
+| **外汇 / 黄金 CFD / Prop Firm 考核** | **MetaTrader 5 (MT5)**、OANDA、cTrader — 专防 **FTMO / Topstep / Apex** 单笔超亏爆号 | [`examples/mt5_forex_prop_guard.py`](https://github.com/cezzv0816-max/atlas-risk-cockpit/blob/main/examples/mt5_forex_prop_guard.py) |
+| **欧美合规美股 &amp; CME 期货** | **Interactive Brokers (IBKR 爱尔兰 MiCA 牌照, `ib_async`)**、**Alpaca**、Tradovate (`MNQ/ES/GC`) | [`examples/ibkr_futures_guard.py`](https://github.com/cezzv0816-max/atlas-risk-cockpit/blob/main/examples/ibkr_futures_guard.py) |
+| **国内商品/股指期货（人民币）** | **VnPy (VeighNa CTP)** CTA 策略 + 节假日防跳空一键禁开新仓（`entry_pause`） | [`examples/vnpy_cta_guard.py`](https://github.com/cezzv0816-max/atlas-risk-cockpit/blob/main/examples/vnpy_cta_guard.py) |
+| **Freqtrade / CCXT 加密机器人** | `AtlasGuardMixin`（防忘写 `super()` 绕过）与 1 行 `@atlas_guard` 装饰器 | [`examples/freqtrade_mixin_strategy.py`](https://github.com/cezzv0816-max/atlas-risk-cockpit/blob/main/examples/freqtrade_mixin_strategy.py) |
 
 ---
 

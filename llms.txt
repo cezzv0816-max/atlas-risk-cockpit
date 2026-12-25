@@ -1,7 +1,8 @@
 # Atlas Risk Cockpit v1.5.3 (V5.2) — AI Agent Auto-Deploy & Reference Spec
 
 > Local 8-Layer Fail-Closed Pre-Trade Risk Firewall SDK (`pip install atlas-risk-guard`, Python 3.10+ stdlib only, `dependencies = []`, MIT) + V5.2 Multi-Asset TradingView Risk Cockpit.
-> Zero cloud custody. Never touches exchange order-execution or withdrawal API keys. Zero black-box advisory.
+> Broker-agnostic & currency-agnostic (no Binance required): works with Hyperliquid, Interactive Brokers (IBKR), MetaTrader 5 (Forex/Prop Firm), Alpaca, VnPy (CTP futures), Freqtrade, CCXT, and AI/ML models such as shiyu-coder/Kronos or LLM trading agents.
+> Zero cloud custody. Never touches exchange/broker order-execution or withdrawal API keys. Zero black-box advisory.
 
 ## Official Verified Channels
 - GitHub Repository (MIT): https://github.com/cezzv0816-max/atlas-risk-cockpit
@@ -61,7 +62,8 @@ docker compose up -d
 ```
 
 ### Step 3 — Inspect User's Workspace & Wire Non-Blocking `shadow` Integration (If a Bot Exists)
-Check the user's current workspace for an existing trading bot:
+Check the user's current workspace for an existing trading bot (Freqtrade, CCXT, Hyperliquid, IBKR `ib_async`, MetaTrader 5, Alpaca, VnPy CTP, or Kronos / LLM agent).
+**Currency note**: `notional_usdt` and `equity_usdt` in `PreTradeRiskGate.evaluate()` are pure unitless ratios (`notional * stop_pct / equity`), so **USD, EUR, CNY, USDC, and USDT** all work identically as long as both fields use the same account currency. Reference bridges live in `examples/kronos_guard_bridge.py`, `examples/hyperliquid_guard_bridge.py`, `examples/mt5_forex_prop_guard.py`, `examples/ibkr_futures_guard.py`, and `examples/vnpy_cta_guard.py`.
 
 - **Case A — Freqtrade strategy detected (`IStrategy` subclass)**:
   Add `AtlasGuardMixin` as the first base class (uses `__init_subclass__`, so missing `super()` can never silently bypass the gate):

@@ -1,8 +1,8 @@
 <h1 align="center">Atlas Risk Guard &amp; Cockpit</h1>
 
 <p align="center">
-  <strong>Local Fail-Closed Pre-Trade Risk Gate for Trading Bots (Python 3.10+, Zero Runtime Dependencies).</strong><br />
-  <em>A loopback-only safety checkpoint between your Freqtrade/CCXT strategy and the exchange — paired with a V5.2 multi-asset console &amp; native Android companion app.</em>
+  <strong>Deterministic Fail-Closed Mechanical Brake for Any Python Trading Bot &amp; AI Agent (Zero Runtime Dependencies).</strong><br />
+  <em>Broker- and currency-agnostic local 8-layer pre-trade risk firewall for <strong>Hyperliquid · IBKR · MetaTrader 5 (Forex/Prop) · Alpaca · VnPy · Freqtrade · CCXT · Kronos / LLM bots</strong> — paired with a V5.2 multi-asset console &amp; native Android app.</em>
 </p>
 
 <p align="center">
@@ -36,7 +36,20 @@
   <a href="https://atlasrisk.top/"><strong>Project Website</strong></a>
 </p>
 
-> **What it is**: A deterministic, rule-based pre-trade risk firewall running locally on `127.0.0.1:8899` (**not** a black-box trading strategy and **not** an AI signal generator). It has **zero third-party runtime dependencies** (`dependencies = []`), never touches exchange order-signing keys, and evaluates every proposed trade in `< 1ms` against **8 Fail-Closed rules** — returning structured `ALLOW` / `DENY` / `SHADOW_ALLOW` verdicts with SHA-256 hash-chained audit logs, Prometheus `/metrics`, an optional local V5.2 monitoring console, and a native Android companion app.
+> **What it is**: A **broker-agnostic, currency-agnostic, deterministic pre-trade risk firewall** running locally in-process or on `127.0.0.1:8899` (**not** a black-box strategy and **not** an AI signal generator). Whether your bot trades **on-chain perps (Hyperliquid), EU/US regulated equities &amp; CME futures (Interactive Brokers / Alpaca), Forex &amp; Prop-Firm accounts (MetaTrader 5 / FTMO / Topstep), China CTP futures (VnPy), or AI foundation models (`shiyu-coder/Kronos`, LLM agents)** — **no Binance account is required**. Pure Python 3.10+ stdlib (`dependencies = []`), zero custody of trade keys, `< 1ms` Fail-Closed evaluation across **8 hard rules**, SHA-256 tamper-evident audit logs, Prometheus `/metrics`, plus an optional V5.2 console &amp; Android companion app.
+
+### Works With Any Broker, Market, Currency &amp; AI Model (No Binance Required)
+
+`PreTradeRiskGate` never connects to any broker API — it evaluates pure unitless risk math (`notional × stop_pct / equity`, so **USD, EUR, CNY, USDC, and USDT** work identically when matched) before your order leaves your machine:
+
+| Market / Stack | Supported Venues &amp; Frameworks | Runnable Zero-Dep Bridge Example |
+|---|---|---|
+| **AI Foundation Models &amp; LLM Agents** | [`shiyu-coder/Kronos`](https://github.com/shiyu-coder/Kronos), Claude / GPT / ML bots *(never guard a probabilistic model with another probabilistic model)* | [`examples/kronos_guard_bridge.py`](https://github.com/cezzv0816-max/atlas-risk-cockpit/blob/main/examples/kronos_guard_bridge.py) |
+| **EU / Global Self-Custody Perps (No CEX)** | **Hyperliquid** (`hyperliquid-python-sdk`, USDC), dYdX, Kraken, Coinbase, OKX, Bybit | [`examples/hyperliquid_guard_bridge.py`](https://github.com/cezzv0816-max/atlas-risk-cockpit/blob/main/examples/hyperliquid_guard_bridge.py) |
+| **Forex, Gold CFD &amp; Prop Firms** | **MetaTrader 5 (MT5)**, OANDA, cTrader — ideal for **FTMO / Topstep / Apex** hard loss caps | [`examples/mt5_forex_prop_guard.py`](https://github.com/cezzv0816-max/atlas-risk-cockpit/blob/main/examples/mt5_forex_prop_guard.py) |
+| **US / EU Regulated Stocks &amp; CME Futures** | **Interactive Brokers (IBKR / MiCA CASP, `ib_async`)**, **Alpaca (`alpaca-py`)**, Tradovate (`ES/NQ/MNQ/GC`) | [`examples/ibkr_futures_guard.py`](https://github.com/cezzv0816-max/atlas-risk-cockpit/blob/main/examples/ibkr_futures_guard.py) |
+| **Domestic China Futures (CNY / CTP)** | **VnPy (VeighNa)** CTA strategies + 1-click pre-holiday gap `entry_pause` | [`examples/vnpy_cta_guard.py`](https://github.com/cezzv0816-max/atlas-risk-cockpit/blob/main/examples/vnpy_cta_guard.py) |
+| **Freqtrade &amp; CCXT Crypto Bots** | `AtlasGuardMixin` (defeats missing `super()` bypass) &amp; `@atlas_guard` decorator | [`examples/freqtrade_mixin_strategy.py`](https://github.com/cezzv0816-max/atlas-risk-cockpit/blob/main/examples/freqtrade_mixin_strategy.py) |
 
 ---
 
@@ -224,7 +237,7 @@ Try every view zero-install in your browser at [`/demo/`](https://atlasrisk.top/
 - [`web/`](https://github.com/cezzv0816-max/atlas-risk-cockpit/tree/main/web) & [`demo/`](https://github.com/cezzv0816-max/atlas-risk-cockpit/tree/main/demo) — Spatial Portal, V5.2 TradingView Console, strict ZH/EN i18n, custom watchlist & wallpaper UI, PWA manifest, and static live-Binance Demo shim.
 - [`mobile-android/`](https://github.com/cezzv0816-max/atlas-risk-cockpit/tree/main/mobile-android) — Zero-dependency native Android `v1.5.3` Obsidian Hub, crowding radar bottom sheets, and glass home-screen HUD widget.
 - [`verify/`](https://github.com/cezzv0816-max/atlas-risk-cockpit/tree/main/verify) — Physically isolated 90-day pre-registered Forward Verification Ledger (`ledger.json` + ruleset SHA-256 manifest).
-- [`examples/`](https://github.com/cezzv0816-max/atlas-risk-cockpit/tree/main/examples) — `freqtrade_mixin_strategy.py`, `freqtrade_bridge.py`, `binance_public_feed.py`, `pre_trade_check_client.py`, `gate_config_params_by.json`, `ablation_stop_ceiling.py`, and `benchmark_gate.py`.
+- [`examples/`](https://github.com/cezzv0816-max/atlas-risk-cockpit/tree/main/examples) — Cross-market bridges (`kronos_guard_bridge.py`, `hyperliquid_guard_bridge.py`, `mt5_forex_prop_guard.py`, `ibkr_futures_guard.py`, `vnpy_cta_guard.py`, `freqtrade_mixin_strategy.py`, `pre_trade_check_client.py`), `gate_config_params_by.json`, `ablation_stop_ceiling.py`, and `benchmark_gate.py`.
 - [`tests/test_atlas_risk_guard.py`](https://github.com/cezzv0816-max/atlas-risk-cockpit/blob/main/tests/test_atlas_risk_guard.py) — Stdlib `unittest` suite (`python -m unittest discover -s tests -v`), tested in CI across Python `3.10–3.13` (Linux) and `3.12` (Windows).
 
 ---

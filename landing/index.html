@@ -7,8 +7,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <meta name="google" content="notranslate" />
 <title>Atlas Risk Cockpit — Local 8-Layer Pre-Trade Risk Firewall</title>
-<meta name="description" content="Zero-dependency MIT local 8-layer Fail-Closed pre-trade risk firewall SDK (pip install atlas-risk-guard) &amp; V5.2 multi-asset cockpit for trading bots." />
-<meta name="keywords" content="pre-trade risk gate, atlas-risk-guard, quant risk cockpit, algorithmic trading guardrails, self-hosted trading terminal, freqtrade risk mixin, ccxt risk decorator, prometheus trading metrics, tradingview lightweight charts, 量化风控门禁, 私有化交易终端, 多资产风险观测台" />
+<meta name="description" content="Zero-dep MIT local 8-layer Fail-Closed risk firewall for any Python trading bot &amp; AI agent: Hyperliquid, IBKR, MT5 Forex/Prop, Alpaca, Freqtrade, VnPy." />
+<meta name="keywords" content="pre-trade risk gate, atlas-risk-guard, AI trading bot guardrails, Hyperliquid risk firewall, IBKR risk gate, MetaTrader 5 prop firm risk manager, FTMO risk guard, Kronos trading risk, freqtrade risk mixin, ccxt risk decorator, vnpy风控门禁, 外汇期货风控防火墙, 量化交易刹车片" />
 <meta name="robots" content="index, follow" />
 <link rel="canonical" href="https://atlasrisk.top/" />
 <meta property="og:type" content="website" />
@@ -27,7 +27,7 @@
   "@context": "https://schema.org",
   "@type": "SoftwareApplication",
   "name": "Atlas Risk Cockpit",
-  "softwareVersion": "1.5.1",
+  "softwareVersion": "1.5.3",
   "applicationCategory": "FinanceApplication",
   "operatingSystem": "Windows, macOS, Linux, Web (Desktop & Mobile)",
   "url": "https://atlasrisk.top/",
@@ -75,12 +75,12 @@
   <section class="hero-section" id="stage">
     <div class="hero-top">
       <div class="hero-left">
-        <div class="hero-eyebrow"><i></i><span data-i18n="hero_pill">私有化自托管 · 零交易权限 · 本地 8 层 Fail-Closed 风控防火墙 (v1.5 MIT + 商业套件)</span></div>
-        <h1 data-i18n-html="hero_h1">AI 能替你写策略，<br />但没人替你盯止损、值夜班。</h1>
+        <div class="hero-eyebrow"><i></i><span data-i18n="hero_pill">跨市场通用 · 不绑币安 · 给任意量化机器人与 AI 代理装上确定性刹车片 (v1.5.3 MIT)</span></div>
+        <h1 data-i18n-html="hero_h1">AI 能替你写策略，<br />但绝不能让概率模型替你踩刹车。</h1>
       </div>
       <div class="hero-right">
         <p data-i18n-html="hero_sub">
-          <strong>不卖黑盒策略、不碰下单权限、不承诺收益。</strong>MIT 开源本地 <strong>8 层 Pre-Trade 风控门禁 SDK</strong>（<code>shadow/enforce</code>、节假日 <code>entry_pause</code>、盘前 <code>Pre-Flight Canary</code> 哨兵、<code>params_by</code>、<code>AtlasGuardMixin</code>、<code>/metrics</code> 与 SHA-256 哈希链审计）+ <strong>V5.2 多资产驾驶舱</strong>。
+          <strong>券商无关、币种无关、零第三方依赖、不碰下单密钥。</strong>一套本地 <strong>8 层 Fail-Closed 下单前风控防火墙</strong>，原生兼容 <strong>Hyperliquid · IBKR · MT5 外汇/Prop Firm · Alpaca · VnPy 期货 · Freqtrade · CCXT · Kronos / LLM 策略</strong>（<code>shadow/enforce</code>、<code>entry_pause</code>、<code>Pre-Flight Canary</code> 与 SHA-256 审计）+ <strong>V5.2 作战台</strong>。
         </p>
         <div class="hero-actions">
           <a class="btn-primary" href="/?tour=1" data-i18n="cta_demo">进入 V5.2 在线 Demo →</a>
@@ -463,8 +463,8 @@
         <p data-i18n="fa1">不会。Atlas 是严格的本地交易前风控门禁与多资产只读观测终端，不售卖交易策略、不承诺任何收益，也绝不索取交易所的下单或提现权限。策略与执行权永远留在你自己的独立进程中。</p>
       </article>
       <article class="faq-item">
-        <h3 data-i18n="fq2">如何零风险接入我现有的 Freqtrade / CCXT / AI 策略？</h3>
-        <p data-i18n="fa2">先执行 pip install atlas-risk-guard 并将模式设为 shadow（影子模式），引入 AtlasGuardMixin 或 1 行 @atlas_guard 装饰器。影子模式会完整记录「本应拦截」的违规明细与 /metrics 统计但绝不中断下单；观察数日导出 atlas-audit-report 确认无误后一键切换 enforce 即可。</p>
+        <h3 data-i18n="fq2">期货、外汇、美股（IBKR / MT5 / Hyperliquid / VnPy）或 AI 策略都能接吗？</h3>
+        <p data-i18n="fa2">完全可以，不需要币安账户。内核 PreTradeRiskGate 仅做纯本地无量纲风险计算（USD / EUR / CNY / USDC / USDT 通用），仓库 examples/ 已内置 Kronos 大模型、Hyperliquid 链上永续、MT5 外汇/Prop Firm（FTMO/Topstep）、IBKR 美股期货与 VnPy 国内期货零依赖桥接示例；建议先以 shadow 影子模式试跑 7 天再一键切 enforce。</p>
       </article>
       <article class="faq-item">
         <h3 data-i18n="fq3">核心 8 层门禁都已经 MIT 开源了，Pro / Macro 商业版解决什么痛点？</h3>
