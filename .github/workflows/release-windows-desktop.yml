@@ -1,4 +1,4 @@
-name: Build Windows Desktop App (MIT V5.2)
+name: Build Desktop Apps (MIT V5.2 — Win/Linux/macOS)
 
 on:
   release:
@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
     inputs:
       release_tag:
-        description: "Existing GitHub Release tag to attach Windows .exe/.zip to (e.g. v1.6.1)"
+        description: "Existing GitHub Release tag to attach desktop binaries to (e.g. v1.6.1)"
         required: true
         default: "v1.6.1"
 
@@ -17,11 +17,33 @@ permissions:
   contents: read
 
 jobs:
-  build-windows-desktop:
-    name: Windows x64 Portable Desktop (.exe + .zip)
-    runs-on: windows-latest
+  build-desktop:
+    name: MIT Desktop Sandbox (${{ matrix.label }})
+    runs-on: ${{ matrix.os }}
     permissions:
       contents: write
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            label: Windows-x64
+            sep: ";"
+            ext: ".exe"
+            archive: zip
+            icon_arg: "--icon favicon.ico"
+          - os: ubuntu-latest
+            label: Linux-x64
+            sep: ":"
+            ext: ""
+            archive: tar.gz
+            icon_arg: ""
+          - os: macos-latest
+            label: macOS-arm64
+            sep: ":"
+            ext: ""
+            archive: tar.gz
+            icon_arg: ""
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -53,7 +75,7 @@ jobs:
       - name: Run launcher smoke test from source
         run: python adapter/desktop_launcher.py --self-test
 
-      - name: Install build-time PyInstaller and prepare lean UI bundle
+      - name: Install build-time PyInstaller and prepare lean MIT UI bundle
         shell: bash
         run: |
           python -m pip install --upgrade pip
@@ -75,48 +97,78 @@ jobs:
                   target.parent.mkdir(parents=True, exist_ok=True)
                   shutil.copy2(p, target)
           total_mb = sum(f.stat().st_size for f in dst_web.rglob("*") if f.is_file()) / (1024 * 1024)
-          print(f"Prepared lean web bundle: {total_mb:.2f} MB")
+          print(f"Prepared lean MIT web bundle: {total_mb:.2f} MB")
           PY
 
-      - name: Compile AtlasRiskCockpit-V5.2-Windows-x64.exe
+      - name: Compile AtlasRiskCockpit-V5.2-${{ matrix.label }}
+        env:
+          BIN_NAME: AtlasRiskCockpit-V5.2-${{ matrix.label }}
+          ADD_SEP: ${{ matrix.sep }}
+          ICON_ARG: ${{ matrix.icon_arg }}
         shell: bash
         run: |
           pyinstaller --onefile --clean \
-            --name AtlasRiskCockpit-V5.2-Windows-x64 \
-            --icon favicon.ico \
+            --name "${BIN_NAME}" \
+            ${ICON_ARG} \
             --paths . \
             --paths adapter \
             --collect-submodules atlas_risk_guard \
             --hidden-import demo_server \
-            --add-data "_bundle_web;web" \
-            --add-data "config/branding.json;config" \
+            --add-data "_bundle_web${ADD_SEP}web" \
+            --add-data "config/branding.json${ADD_SEP}config" \
             adapter/desktop_launcher.py
 
-      - name: Smoke-test compiled Windows executable
+      - name: Smoke-test compiled executable
+        env:
+          BIN_FILE: ./dist/AtlasRiskCockpit-V5.2-${{ matrix.label }}${{ matrix.ext }}
         shell: bash
         run: |
-          ./dist/AtlasRiskCockpit-V5.2-Windows-x64.exe --self-test
+          "${BIN_FILE}" --self-test
 
-      - name: Package .exe, portable .zip, and SHA-256 checksums
+      - name: Package release assets and SHA-256 checksums
+        env:
+          LABEL: ${{ matrix.label }}
+          EXT: ${{ matrix.ext }}
+          ARCHIVE: ${{ matrix.archive }}
         shell: bash
         run: |
-          mkdir -p release_out stage/AtlasRiskCockpit-V5.2-Windows-x64
-          cp dist/AtlasRiskCockpit-V5.2-Windows-x64.exe release_out/
-          cp dist/AtlasRiskCockpit-V5.2-Windows-x64.exe stage/AtlasRiskCockpit-V5.2-Windows-x64/
-          cp LICENSE README.md README_ZH.md stage/AtlasRiskCockpit-V5.2-Windows-x64/
-          cat <<'EOF' > stage/AtlasRiskCockpit-V5.2-Windows-x64/QUICKSTART.txt
-          Atlas Risk Cockpit V5.2 — Open-Source Portable Desktop Sandbox (MIT)
-          ====================================================================
-          1. Double-click AtlasRiskCockpit-V5.2-Windows-x64.exe
-             (If Windows SmartScreen prompts for an unsigned open-source binary,
-              click "More info" -> "Run anyway".)
-          2. Your browser will open automatically at http://127.0.0.1:8899/
-             (Galaxy Portal & V5.2 Obsidian Multi-Asset Console + Gate Tester).
-          3. Standalone pure-Python Pre-Trade Risk Kernel & MCP Server:
-             https://github.com/cezzv0816-max/atlas-risk-guard
-             pip install atlas-risk-guard
+          BIN_NAME="AtlasRiskCockpit-V5.2-${LABEL}"
+          mkdir -p release_out "stage/${BIN_NAME}"
+          cp "dist/${BIN_NAME}${EXT}" "stage/${BIN_NAME}/"
+          cp LICENSE README.md README_ZH.md "stage/${BIN_NAME}/"
+          cat <<'EOF' > "stage/${BIN_NAME}/QUICKSTART.txt"
+          Atlas Risk Cockpit V5.2 — MIT Open-Source Desktop Sandbox
+          =========================================================
+          Edition Notice:
+            This package is the FREE MIT Open-Source V5.2 visual console &
+            interactive Pre-Trade Gate sandbox (synthetic demo account data only;
+            contains NO exchange live-collection keys and NO commercial Pro code).
+
+          Quickstart:
+            - Windows: Double-click AtlasRiskCockpit-V5.2-Windows-x64.exe
+              (If SmartScreen prompts for an unsigned open-source binary,
+               click "More info" -> "Run anyway".)
+            - Linux / macOS:
+                chmod +x ./AtlasRiskCockpit-V5.2-*
+                ./AtlasRiskCockpit-V5.2-*
+            - Browser opens automatically at http://127.0.0.1:8899/
+
+          Related Links:
+            - Standalone zero-dep Pre-Trade Risk Kernel & MCP Server (MIT):
+                https://github.com/cezzv0816-max/atlas-risk-guard
+                pip install atlas-risk-guard
+            - Turnkey Pro Ops / Macro Editions (live read-only collection,
+              AI catalyst engine, 24/7 systemd self-healing & RSA-2048 license):
+                https://atlasrisk.top/#pricing
           EOF
-          python -c "import shutil; shutil.make_archive('release_out/AtlasRiskCockpit-V5.2-Windows-x64', 'zip', 'stage', 'AtlasRiskCockpit-V5.2-Windows-x64')"
+
+          if [[ "${ARCHIVE}" == "zip" ]]; then
+            cp "dist/${BIN_NAME}${EXT}" "release_out/${BIN_NAME}${EXT}"
+            python -c "import shutil; shutil.make_archive('release_out/${BIN_NAME}', 'zip', 'stage', '${BIN_NAME}')"
+          else
+            tar -czf "release_out/${BIN_NAME}.tar.gz" -C stage "${BIN_NAME}"
+          fi
+
           (
             cd release_out
             python - <<'PY'
@@ -132,16 +184,16 @@ jobs:
       - name: Upload workflow artifacts
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: AtlasRiskCockpit-V5.2-Windows-x64
+          name: AtlasRiskCockpit-V5.2-${{ matrix.label }}
           path: release_out/*
 
-      - name: Attach Windows desktop binaries to GitHub Release
+      - name: Attach desktop binaries to GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ steps.meta.outputs.tag }}
         shell: bash
         run: |
           if ! gh release view "$TAG" >/dev/null 2>&1; then
-            gh release create "$TAG" --title "Atlas Risk Cockpit $TAG (V5.2)" --notes "Open-source MIT V5.2 Interactive Risk Console (Windows portable .exe/.zip + Android .apk) & 90-day Forward Audit Ledger. Standalone pure-Python Pre-Trade Risk Kernel & MCP Server: https://github.com/cezzv0816-max/atlas-risk-guard" --latest || true
+            gh release create "$TAG" --title "Atlas Risk Cockpit $TAG (V5.2)" --notes "Open-source MIT V5.2 Interactive Risk Console (Windows .exe/.zip, Linux .tar.gz, macOS .tar.gz & Android .apk) + 90-day Forward Audit Ledger. Standalone pure-Python Pre-Trade Risk Kernel & MCP Server: https://github.com/cezzv0816-max/atlas-risk-guard" --latest || true
           fi
           gh release upload "$TAG" release_out/* --clobber
