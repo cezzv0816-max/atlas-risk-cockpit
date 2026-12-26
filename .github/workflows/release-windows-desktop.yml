@@ -57,7 +57,8 @@ jobs:
         shell: bash
         run: |
           python -m pip install --upgrade pip
-          python -m pip install "pyinstaller>=6.10"
+          python -m pip install "pyinstaller>=6.10" pillow
+          python -m pip install --no-deps .
           python - <<'PY'
           import pathlib, shutil
           src_web = pathlib.Path("web")
@@ -83,9 +84,12 @@ jobs:
           pyinstaller --onefile --clean \
             --name AtlasRiskCockpit-V5.2-Windows-x64 \
             --icon favicon.ico \
+            --paths . \
+            --paths adapter \
+            --collect-submodules atlas_risk_guard \
+            --hidden-import demo_server \
             --add-data "_bundle_web;web" \
             --add-data "config/branding.json;config" \
-            --hidden-import adapter.demo_server \
             adapter/desktop_launcher.py
 
       - name: Smoke-test compiled Windows executable

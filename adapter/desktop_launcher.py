@@ -23,6 +23,27 @@ import time
 import urllib.request
 import webbrowser
 
+_BOOT_ROOT = pathlib.Path(getattr(sys, "_MEIPASS", pathlib.Path(__file__).resolve().parent.parent))
+if str(_BOOT_ROOT) not in sys.path:
+    sys.path.insert(0, str(_BOOT_ROOT))
+
+import atlas_risk_guard  # noqa: E402,F401 - ensure PyInstaller bundles package
+
+
+def _load_demo_server(bundle_root: pathlib.Path):
+    for p in (bundle_root, bundle_root / "adapter"):
+        sp = str(p)
+        if sp not in sys.path:
+            sys.path.insert(0, sp)
+    try:
+        import demo_server as ds  # type: ignore[import-not-found]
+    except ImportError:
+        import adapter.demo_server as ds  # type: ignore[import-not-found]
+    ds.ROOT = bundle_root
+    ds.WEB_DIR = bundle_root / "web"
+    ds.BRANDING_PATH = bundle_root / "config" / "branding.json"
+    return ds
+
 
 def _bundle_root() -> pathlib.Path:
     meipass = getattr(sys, "_MEIPASS", None)
@@ -52,19 +73,8 @@ def _pick_loopback_port(preferred: int) -> int:
     return 0
 
 
-def _configure_demo_paths(bundle_root: pathlib.Path) -> None:
-    if str(bundle_root) not in sys.path:
-        sys.path.insert(0, str(bundle_root))
-    import adapter.demo_server as ds
-
-    ds.ROOT = bundle_root
-    ds.WEB_DIR = bundle_root / "web"
-    ds.BRANDING_PATH = bundle_root / "config" / "branding.json"
-
-
 def _run_self_test(bundle_root: pathlib.Path) -> int:
-    _configure_demo_paths(bundle_root)
-    import adapter.demo_server as ds
+    ds = _load_demo_server(bundle_root)
 
     with tempfile.TemporaryDirectory() as td:
         srv = ds.create_server(host="127.0.0.1", port=0, data_dir=td)
@@ -115,8 +125,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.self_test:
         return _run_self_test(bundle_root)
 
-    _configure_demo_paths(bundle_root)
-    import adapter.demo_server as ds
+    ds = _load_demo_server(bundle_root)
 
     data_dir = _default_data_dir()
     data_dir.mkdir(parents=True, exist_ok=True)
