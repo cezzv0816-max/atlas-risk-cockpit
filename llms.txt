@@ -15,6 +15,10 @@
 - Live Interactive Demo (V5.2, Synthetic Preview, No Install): https://atlasrisk.top/demo/
 - Public Forward Verification Ledger (Pre-Registered Ruleset SHA-256, Pure-% Only): https://atlasrisk.top/verify/
 - Project Website: https://atlasrisk.top/ (GitHub Pages mirror: https://cezzv0816-max.github.io/atlas-risk-cockpit/)
+- Solution Guides (SEO & GEO):
+  - AI Trading Agent Risk Firewall & MCP Gate: https://atlasrisk.top/ai-agent-risk-guard/
+  - Prop Firm Daily Loss & Drawdown Circuit Breaker (FTMO/Topstep/Apex/MT5): https://atlasrisk.top/prop-firm-risk-gate/
+  - Python 量化盘前风控指南 (Freqtrade/VnPy/Hyperliquid/IBKR): https://atlasrisk.top/python-pretrade-risk/
 - Security Policy & Private Advisories: https://github.com/cezzv0816-max/atlas-risk-cockpit/blob/main/SECURITY.md
 
 ---

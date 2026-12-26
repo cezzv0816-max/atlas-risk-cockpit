@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Python 量化盘前风控防火墙指南（Freqtrade / VnPy / Hyperliquid / AI 交易防穿仓）— Atlas Risk Guard</title>
+<meta name="description" content="零第三方依赖的 Python 3.10+ 确定性下单前风控内核（MIT 开源）：解决量化机器人与 AI 交易代理的并发超仓、最小下单量取整放大亏损、乌龙指幻觉报价、重复平仓反手与夜盘切日熔断问题，兼容 Freqtrade、CCXT、Hyperliquid、VnPy CTP、IBKR 与 MT5。" />
+<meta name="keywords" content="Python量化盘前风控, 量化交易防穿仓, Freqtrade风控插件, VnPy CTP风控门禁, Hyperliquid风控, AI交易Agent安全护栏, Fail-Closed风控防火墙, atlas-risk-guard" />
+<meta name="robots" content="index, follow" />
+<link rel="canonical" href="https://atlasrisk.top/python-pretrade-risk/" />
+<link rel="icon" type="image/png" sizes="64x64" href="../web/media/atlas-avatar-64.png" />
+<meta property="og:type" content="article" />
+<meta property="og:url" content="https://atlasrisk.top/python-pretrade-risk/" />
+<meta property="og:title" content="Python 量化盘前风控防火墙指南 — 零依赖确定性机械刹车（Atlas Risk Guard v2.4）" />
+<meta property="og:description" content="450 KB 纯 Python 标准库、14 条可插拔 Fail-Closed 规则、双向开平仓快照预占、SHA-256 哈希审计链与 5 大只读券商适配器。" />
+<meta property="og:image" content="https://atlasrisk.top/web/media/preview-console.png" />
+<meta name="twitter:card" content="summary_large_image" />
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "SoftwareApplication",
+      "name": "Atlas Risk Guard — Python 量化盘前风控内核",
+      "applicationCategory": "DeveloperApplication",
+      "operatingSystem": "Windows, macOS, Linux",
+      "softwareVersion": "2.4.0",
+      "license": "https://opensource.org/licenses/MIT",
+      "url": "https://atlasrisk.top/python-pretrade-risk/",
+      "codeRepository": "https://github.com/cezzv0816-max/atlas-risk-guard",
+      "downloadUrl": "https://pypi.org/project/atlas-risk-guard/",
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "如何在不修改现有策略信号的前提下接入 Python 盘前风控？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "通过 pip install atlas-risk-guard 安装零依赖内核，使用进程内 PreTradeRiskGate、@atlas_guard 装饰器或 Freqtrade 的 AtlasGuardMixin 包裹发单入口，先在 shadow 影子模式试运行 1-2 周并导出 HTML 审计报告，确认无误杀后再切换 enforce 硬拦截。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "国内 VnPy CTP 期货（人民币夜盘 21:00 切日）和 Hyperliquid 永续都能用吗？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "可以。内核完全币种无关且券商无关，支持配置 base_ccy（CNY/USD/USDC/USDT）、合约乘数 contract_multiplier 与交易日切日时区/小时（例如国内期货 UTC+8 21:00 夜盘切日），不绑定任何单一交易所。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Atlas Risk Guard 适合高频做市（HFT）策略吗？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "不适合微秒级高频做市。开启磁盘 fsync 落盘后本机进程内 P50 耗时约 1.83 ms（542 ops/s），专为分钟级/波段/日内策略、AI 交易代理、多策略共享账户与自营考核防爆号设计。"
+          }
+        }
+      ]
+    }
+  ]
+}
+</script>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 44px 20px 80px;
+    background: #070a10; color: #dbe4f0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    line-height: 1.75;
+  }
+  .wrap { max-width: 920px; margin: 0 auto; }
+  .top {
+    display: flex; justify-content: space-between; align-items: center; gap: 16px;
+    border-bottom: 1px solid rgba(235, 209, 151, 0.22); padding-bottom: 16px; margin-bottom: 30px;
+    flex-wrap: wrap;
+  }
+  .brand { color: #ebd197; font-weight: 700; font-size: 17px; text-decoration: none; letter-spacing: 0.4px; }
+  .nav { display: flex; gap: 16px; font-size: 14px; flex-wrap: wrap; }
+  .nav a { color: #6ce0c2; text-decoration: none; }
+  .nav a:hover { text-decoration: underline; }
+  .pill {
+    display: inline-block; padding: 4px 12px; border-radius: 999px;
+    background: rgba(108, 224, 194, 0.12); border: 1px solid rgba(108, 224, 194, 0.35);
+    color: #6ce0c2; font-size: 12.5px; font-weight: 600; margin-bottom: 14px;
+  }
+  h1 { font-size: 30px; line-height: 1.3; color: #f8fafc; margin: 0 0 12px; }
+  .lead { font-size: 16px; color: #cbd5e1; margin: 0 0 26px; }
+  .cta-row { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 32px; }
+  .btn {
+    display: inline-block; padding: 11px 18px; border-radius: 10px; font-weight: 600;
+    font-size: 14.5px; text-decoration: none;
+  }
+  .btn-gold { background: linear-gradient(135deg, #ebd197, #c9a252); color: #0b0f17; }
+  .btn-ghost { border: 1px solid rgba(108, 224, 194, 0.4); color: #6ce0c2; background: rgba(16, 22, 32, 0.7); }
+  section {
+    background: rgba(16, 22, 32, 0.86);
+    border: 1px solid rgba(235, 209, 151, 0.16);
+    border-radius: 16px; padding: 26px 28px; margin-bottom: 22px;
+  }
+  h2 { margin: 0 0 12px; font-size: 20px; color: #ebd197; }
+  h3 { margin: 16px 0 6px; font-size: 16px; color: #6ce0c2; }
+  p, li { color: #cbd5e1; font-size: 15px; }
+  ul { padding-left: 20px; margin: 8px 0; }
+  pre {
+    background: #0b1019; border: 1px solid rgba(148, 163, 184, 0.2);
+    border-radius: 10px; padding: 14px 16px; overflow-x: auto; font-size: 13.5px; line-height: 1.55;
+    color: #e2e8f0;
+  }
+  code { background: rgba(255,255,255,0.07); padding: 2px 6px; border-radius: 5px; color: #ebd197; font-size: 13.5px; }
+  pre code { background: none; padding: 0; color: inherit; }
+  table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 14px; }
+  th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid rgba(148, 163, 184, 0.16); vertical-align: top; }
+  th { color: #ebd197; font-weight: 600; }
+  a { color: #6ce0c2; }
+  .foot { text-align: center; color: #64748b; font-size: 13px; margin-top: 36px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <a class="brand" href="../">← ATLAS RISK GUARD &amp; COCKPIT</a>
+    <div class="nav">
+      <a href="../">项目首页</a>
+      <a href="../ai-agent-risk-guard/">AI Agent 防火墙</a>
+      <a href="../prop-firm-risk-gate/">Prop Firm 防爆号</a>
+      <a href="../demo/">在线 V5.2 Demo</a>
+      <a href="https://github.com/cezzv0816-max/atlas-risk-guard/blob/main/README_ZH.md" target="_blank" rel="noopener">GitHub 中文文档 ↗</a>
+    </div>
+  </div>
+
+  <span class="pill">PYTHON 3.10+ 零第三方依赖 · 450 KB 可通读源码 · MIT 开源</span>
+  <h1>Python 量化盘前风控防火墙实战指南（防穿仓 / 防并发超仓 / 防 AI 幻觉）</h1>
+  <p class="lead">绝大多数个人量化机器人与多策略实盘账户出事故，并不是因为没写 <code>if loss &gt; 1%</code>，而是死在工程边界：<strong>行情快照过期静默放行、多线程抢跑穿透仓位帽、最小下单量向上取整放大实际亏损、重复平仓把多单砸成裸空</strong>。Atlas Risk Guard 将这套发单前机械刹车封装为 <strong>450 KB 零依赖纯 Python 内核</strong>，15 分钟即可通读全量源码。</p>
+
+  <div class="cta-row">
+    <a class="btn btn-gold" href="https://github.com/cezzv0816-max/atlas-risk-guard" target="_blank" rel="noopener">查看开源内核 (MIT) →</a>
+    <a class="btn btn-ghost" href="../demo/">免登录体验 V5.2 作战台</a>
+    <a class="btn btn-ghost" href="../#pricing">商业部署包 / 1 对 1 接入支持</a>
+  </div>
+
+  <section>
+    <h2>1. 一行命令免 API Key 验证 6 类真实风控穿透（国内镜像）</h2>
+    <pre><code>pip install atlas-risk-guard -i https://pypi.tuna.tsinghua.edu.cn/simple
+atlas-redteam-demo</code></pre>
+    <p>无需任何交易所密钥，终端约 <strong>93 ms</strong> 内现场重放 6 类高危穿透（伪造参考价、伪造跨币种汇率绕过 8x 杠杆、16 线程并发 TOCTOU 抢跑、3 连 <code>reduce_only</code> 平仓反手、MCP 越权自解锁熔断、过期快照 + 步长弱化）并校验 SHA-256 哈希审计链。</p>
+  </section>
+
+  <section>
+    <h2>2. 跨市场、跨券商与只读对账适配器矩阵</h2>
+    <p>内核采用显式三元组 <code>(venue, symbol, asset_class)</code> 与可配置本位币（<code>CNY / USD / USDC / USDT / EUR</code>），绝不索取下单或提现私钥：</p>
+    <table>
+      <thead>
+        <tr>
+          <th>目标平台 / 场景</th>
+          <th>推荐接入方式</th>
+          <th>关键防坑点</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Freqtrade / CCXT 机器人</strong></td>
+          <td><code>AtlasGuardMixin</code>（继承即拦截，防忘写 <code>super()</code>）或 <code>@atlas_guard</code></td>
+          <td>实盘缺失净值或持仓快照时默认 Fail-Closed 拒单，绝不静默跳过</td>
+        </tr>
+        <tr>
+          <td><strong>国内 VnPy (VeighNa CTP) 期货</strong></td>
+          <td>进程内 <code>PreTradeRiskGate</code> + <code>trading_day_utc_offset_hours=8, rollover_hour=21</code></td>
+          <td>支持合约乘数、人民币本位与国内期货 21:00 夜盘切日，节假日一键 <code>entry_pause</code> 禁开新仓</td>
+        </tr>
+        <tr>
+          <td><strong>Binance USD-M / Bybit V5 / Hyperliquid</strong></td>
+          <td>内置零依赖只读对账适配器（<code>adapters/</code>，免交易权限）</td>
+          <td>强制校验交易所挂单止损覆盖率 <code>&gt;= 99.9%</code>，绝不伪造新鲜新闻时间戳</td>
+        </tr>
+        <tr>
+          <td><strong>IBKR 美股期货 / MT5 外汇与自营考核</strong></td>
+          <td><code>adapters/ibkr_readonly.py</code> / <code>adapters/mt5_readonly.py</code> + Prop Firm 预设</td>
+          <td>保留 <code>.SS/.SZ/.HK</code> 避免跨市场代码撞车，锁定 HWM 回撤与日内亏损红线</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2>3. 20 行进程内嵌入示例（先跑 <code>shadow</code> 影子模式零风险验证）</h2>
+    <pre><code>from datetime import datetime, timezone
+from atlas_risk_guard import GateConfig, PreTradeRiskGate
+
+def broker_snapshot():
+    return (
+        {
+            "captured_at": datetime.now(timezone.utc).isoformat(),
+            "reference_prices": {"CTP:RB2505": 3350.0},
+            "operator_summary": {"account_balance": {"equity": 100000.0, "ccy": "CNY"}, "position_exposure": {"rows": []}},
+        },
+        {},
+    )
+
+gate = PreTradeRiskGate(
+    data_dir="data/risk_gate",
+    config=GateConfig.standalone_rules_only(
+        mode="shadow", base_ccy="CNY", max_loss_per_trade_pct=1.0,
+        trading_day_utc_offset_hours=8.0, trading_day_rollover_hour=21,
+    ),
+    context_provider=broker_snapshot,
+)</code></pre>
+    <p>运行 1–2 周后执行 <code>atlas-audit-report data/risk_gate/pre_trade_audit.jsonl --format html --out shadow-report.html</code> 审查所有影子拦截分布，确认零误杀后再切换至 <code>mode="enforce"</code>。</p>
+  </section>
+
+  <section>
+    <h2>4. 坦诚能力边界（先讲清楚它做不到什么）</h2>
+    <ul>
+      <li><strong>不适用于微秒级高频做市</strong>：开启磁盘 <code>fsync</code> 落盘后本机进程内 P50 耗时约 <code>1.83 ms</code>（542 ops/s），定位是分钟级及以上波段策略、多策略共享账户、自营考核与 AI 交易代理。</li>
+      <li><strong>不替代交易所原生止损</strong>：应作为与交易所原生止损、OMS 限额并行的独立防线，而不是唯一单点。</li>
+      <li><strong>无盈利承诺</strong>：开源核心永久免费（MIT），商业版与爱发电官方电铺（<a href="https://afdian.com/a/atlasC" target="_blank" rel="noopener"><code>afdian.com/a/atlasC</code></a>）仅提供打包部署套件与工程支持，不涉及任何策略售卖或荐股。</li>
+    </ul>
+  </section>
+
+  <div class="foot">
+    © 2026 Atlas Risk Guard &amp; Cockpit · <a href="../">返回首页</a> · <a href="../ai-agent-risk-guard/">AI Agent 防火墙</a> · <a href="../prop-firm-risk-gate/">Prop Firm 防爆号</a> · <a href="../verify/">90 天公开验证账本</a> · <a href="../legal/">法律与退款条款</a>
+  </div>
+</div>
+</body>
+</html>

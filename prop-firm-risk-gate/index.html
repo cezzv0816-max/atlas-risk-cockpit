@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Prop Firm Daily Loss &amp; Drawdown Circuit Breaker (FTMO / Topstep / Apex / MT5) — Atlas Risk Guard</title>
+<meta name="description" content="Self-hosted Python &amp; MetaTrader 5 fail-closed pre-trade risk gate for Prop Firm evaluations (FTMO, Topstep, Apex). Enforces local daily loss buffers, latched trailing HWM drawdown halts, session rollover timezones, and post-rounding lot risk caps." />
+<meta name="keywords" content="FTMO daily loss circuit breaker, Topstep trailing drawdown guard, Apex trader risk firewall, MT5 pre-trade risk manager Python, prop firm anti-blowup SDK, stepSize min_notional risk guard, 自营考核防爆号风控" />
+<meta name="robots" content="index, follow" />
+<link rel="canonical" href="https://atlasrisk.top/prop-firm-risk-gate/" />
+<link rel="icon" type="image/png" sizes="64x64" href="../web/media/atlas-avatar-64.png" />
+<meta property="og:type" content="article" />
+<meta property="og:url" content="https://atlasrisk.top/prop-firm-risk-gate/" />
+<meta property="og:title" content="Prop Firm Anti-Blowup Risk Gate for FTMO, Topstep, Apex &amp; MT5 — Atlas Risk Guard" />
+<meta property="og:description" content="Pre-calibrated local daily loss &amp; latched trailing HWM drawdown buffers inside Prop Firm challenge rules. Zero dependencies, MIT open-source core." />
+<meta property="og:image" content="https://atlasrisk.top/web/media/preview-gate-en.png" />
+<meta name="twitter:card" content="summary_large_image" />
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "SoftwareApplication",
+      "name": "Atlas Risk Guard — Prop Firm & MT5 Pre-Trade Risk Firewall",
+      "applicationCategory": "FinanceApplication",
+      "operatingSystem": "Windows, macOS, Linux",
+      "softwareVersion": "2.4.0",
+      "license": "https://opensource.org/licenses/MIT",
+      "url": "https://atlasrisk.top/prop-firm-risk-gate/",
+      "codeRepository": "https://github.com/cezzv0816-max/atlas-risk-guard",
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "How does Atlas Risk Guard handle FTMO CET midnight and CME/Topstep daily loss resets?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "GateConfig supports explicit trading_day_utc_offset_hours and trading_day_rollover_hour so the local gateway computes daily PnL against day_start_equity aligned to FTMO CET, US EST, CME futures, or Asia night-session calendars instead of naive UTC dates."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "If my account hits the local daily loss or drawdown halt, can I still close open trades?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. Verified reduce_only=True exits intentionally bypass entry-only circuit breakers and entry_pause so you can always flatten risk, while still reserving in-flight REDUCE_ONLY exit quota so duplicate close commands cannot flip your position."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does Atlas require my broker or MT5 trading credentials?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. Atlas runs 100% locally and uses read-only snapshot reconciliation (equity, open positions, stop-loss coverage, and mark prices). Your broker account and execution scripts stay completely under your own control."
+          }
+        }
+      ]
+    }
+  ]
+}
+</script>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 44px 20px 80px;
+    background: #070a10; color: #dbe4f0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    line-height: 1.72;
+  }
+  .wrap { max-width: 920px; margin: 0 auto; }
+  .top {
+    display: flex; justify-content: space-between; align-items: center; gap: 16px;
+    border-bottom: 1px solid rgba(235, 209, 151, 0.22); padding-bottom: 16px; margin-bottom: 30px;
+    flex-wrap: wrap;
+  }
+  .brand { color: #ebd197; font-weight: 700; font-size: 17px; text-decoration: none; letter-spacing: 0.4px; }
+  .nav { display: flex; gap: 16px; font-size: 14px; flex-wrap: wrap; }
+  .nav a { color: #6ce0c2; text-decoration: none; }
+  .nav a:hover { text-decoration: underline; }
+  .pill {
+    display: inline-block; padding: 4px 12px; border-radius: 999px;
+    background: rgba(235, 209, 151, 0.12); border: 1px solid rgba(235, 209, 151, 0.35);
+    color: #ebd197; font-size: 12.5px; font-weight: 600; margin-bottom: 14px;
+  }
+  h1 { font-size: 32px; line-height: 1.25; color: #f8fafc; margin: 0 0 12px; }
+  .lead { font-size: 16.5px; color: #cbd5e1; margin: 0 0 26px; }
+  .cta-row { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 32px; }
+  .btn {
+    display: inline-block; padding: 11px 18px; border-radius: 10px; font-weight: 600;
+    font-size: 14.5px; text-decoration: none;
+  }
+  .btn-gold { background: linear-gradient(135deg, #ebd197, #c9a252); color: #0b0f17; }
+  .btn-ghost { border: 1px solid rgba(108, 224, 194, 0.4); color: #6ce0c2; background: rgba(16, 22, 32, 0.7); }
+  section {
+    background: rgba(16, 22, 32, 0.86);
+    border: 1px solid rgba(235, 209, 151, 0.16);
+    border-radius: 16px; padding: 26px 28px; margin-bottom: 22px;
+  }
+  h2 { margin: 0 0 12px; font-size: 21px; color: #ebd197; }
+  h3 { margin: 16px 0 6px; font-size: 16px; color: #6ce0c2; }
+  p, li { color: #cbd5e1; font-size: 15px; }
+  ul { padding-left: 20px; margin: 8px 0; }
+  pre {
+    background: #0b1019; border: 1px solid rgba(148, 163, 184, 0.2);
+    border-radius: 10px; padding: 14px 16px; overflow-x: auto; font-size: 13.5px; line-height: 1.55;
+    color: #e2e8f0;
+  }
+  code { background: rgba(255,255,255,0.07); padding: 2px 6px; border-radius: 5px; color: #ebd197; font-size: 13.5px; }
+  pre code { background: none; padding: 0; color: inherit; }
+  table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 14px; }
+  th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid rgba(148, 163, 184, 0.16); vertical-align: top; }
+  th { color: #ebd197; font-weight: 600; }
+  a { color: #6ce0c2; }
+  .foot { text-align: center; color: #64748b; font-size: 13px; margin-top: 36px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <a class="brand" href="../">← ATLAS RISK GUARD &amp; COCKPIT</a>
+    <div class="nav">
+      <a href="../">Home</a>
+      <a href="../ai-agent-risk-guard/">AI Agent Firewall</a>
+      <a href="../python-pretrade-risk/">中文指南</a>
+      <a href="../demo/">Live V5.2 Demo</a>
+      <a href="https://github.com/cezzv0816-max/atlas-risk-guard" target="_blank" rel="noopener">GitHub SDK ↗</a>
+    </div>
+  </div>
+
+  <span class="pill">FTMO · TOPSTEP · APEX · METATRADER 5 · IBKR FUTURES</span>
+  <h1>Prop Firm Daily Loss &amp; Trailing Drawdown Circuit Breaker</h1>
+  <p class="lead">Most funded-account evaluations fail not because a strategy lacks edge, but because one bad session, one correlated add-on, one lot-rounding mismatch, or one revenge-trade streak crosses the firm's hard daily or trailing drawdown breach line. Atlas Risk Guard enforces <strong>hard local safety buffers inside your challenge rules</strong> before orders reach MT5, IBKR, or Tradovate.</p>
+
+  <div class="cta-row">
+    <a class="btn btn-gold" href="https://github.com/cezzv0816-max/atlas-risk-guard/blob/main/integrations/prop_firm_ftmo_guard.py" target="_blank" rel="noopener">Inspect Prop Firm Presets (MIT) →</a>
+    <a class="btn btn-ghost" href="../demo/">Test 8-Layer Gate in Browser</a>
+    <a class="btn btn-ghost" href="../#pricing">Pro Ops ($199) &amp; $299 Setup</a>
+  </div>
+
+  <section>
+    <h2>1. Pre-Calibrated Challenge Safety Buffers (Built Into SDK v2.4.0)</h2>
+    <p>Atlas places deterministic local halts <em>comfortably inside</em> each firm's breach limit so slippage, commissions, and swap fees never push a borderline fill over the cliff:</p>
+    <table>
+      <thead>
+        <tr>
+          <th>Preset</th>
+          <th>Typical Firm Breach Rule</th>
+          <th>Atlas Local Hard Buffer</th>
+          <th>Session Rollover &amp; Protection</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>ftmo_100k</code></td>
+          <td>5% Daily Loss / 10% Max Loss</td>
+          <td><strong>3.5% Daily Halt</strong> · <strong>7.5% Latched HWM</strong> · 0.75% per trade</td>
+          <td>CET midnight rollover (`UTC+1`), max 3 concurrent slots, 3-loss cooldown</td>
+        </tr>
+        <tr>
+          <td><code>topstep_50k</code></td>
+          <td>$1,000 Daily / $2,000 Trailing</td>
+          <td><strong>1.5% Daily Halt</strong> · <strong>3.0% Latched HWM</strong> · 0.50% per trade</td>
+          <td>CME futures rollover (`17:00 CST`), authoritative contract multipliers (`MNQ`/`ES`/`GC`)</td>
+        </tr>
+        <tr>
+          <td><code>apex_50k</code></td>
+          <td>$2,500 Intraday Trailing</td>
+          <td><strong>2.0% Daily Halt</strong> · <strong>3.8% Latched HWM</strong> · 0.50% per trade</td>
+          <td>US EST rollover, strict <code>reduce_only</code> exit accounting while halted</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2>2. Drop-In Python Quickstart (Zero API Keys for Self-Test)</h2>
+    <pre><code>pip install atlas-risk-guard
+python integrations/prop_firm_ftmo_guard.py --self-test
+python adapters/mt5_readonly.py --self-test</code></pre>
+    <pre><code>from atlas_risk_guard import PreTradeRiskGate
+from integrations.prop_firm_ftmo_guard import build_prop_firm_config
+
+cfg = build_prop_firm_config("ftmo_100k", mode="shadow")  # validate in shadow first, then switch to enforce
+gate = PreTradeRiskGate(
+    data_dir="data/ftmo_guard",
+    config=cfg,
+    context_provider=mt5_readonly_snapshot,  # live equity, open positions &amp; verified pos.sl
+)
+
+verdict = gate.evaluate({
+    "account_id": "ftmo-100k", "strategy_id": "london-breakout", "client_order_id": "ftmo-001",
+    "venue": "MT5", "symbol": "XAUUSD", "asset_class": "commodity", "side": "LONG",
+    "entry_price": 2650.0, "stop_price": 2635.0, "notional": 50000.0, "ccy": "USD",
+})
+if verdict["allow"]:
+    # Submit to MT5, then confirm_reservation(verdict["reservation"]["reservation_id"])
+    pass</code></pre>
+  </section>
+
+  <section>
+    <h2>3. Why Generic Risk Scripts Still Fail Challenges</h2>
+    <ul>
+      <li><strong>Latched Drawdown &amp; Daily Halts</strong>: Once triggered, a positive fake callback cannot auto-unlock the gate. Lifting a latched drawdown halt requires an explicit, SHA-256 audited local CLI reset (<code>atlas-account-reset</code>) or separate <code>ATLAS_OPERATOR_TOKEN</code>.</li>
+      <li><strong>Post-Rounding Risk Recalculation</strong>: Minimum lot sizes and <code>step_size</code> upward rounding frequently inflate actual stop-out loss on smaller accounts. Atlas rounds up first, adds fee/slippage/gap buffers, and enforces the budget on the <em>real</em> post-rounding notional.</li>
+      <li><strong>Safe Flattening During Halts</strong>: Even when daily loss or <code>entry_pause</code> is active, verified <code>reduce_only=True</code> exits pass through cleanly while preventing repeated close calls from accidentally reversing into a new trade.</li>
+      <li><strong>Read-Only Broker Reconcilers</strong>: Ship with offline self-tested read-only snapshots for <a href="https://github.com/cezzv0816-max/atlas-risk-guard/blob/main/adapters/mt5_readonly.py" target="_blank" rel="noopener">MetaTrader 5</a> and <a href="https://github.com/cezzv0816-max/atlas-risk-guard/blob/main/adapters/ibkr_readonly.py" target="_blank" rel="noopener">Interactive Brokers</a>.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>4. Transparent Scope &amp; Disclaimer</h2>
+    <p>Atlas Risk Guard is a local, deterministic software guardrail — <strong>not</strong> a passing service, copy-trading service, or trading strategy. Always verify your prop firm's specific rules (news trading restrictions, weekend holds, trailing calculation method) and run in non-blocking <code>shadow</code> mode before switching to <code>enforce</code>.</p>
+  </section>
+
+  <div class="foot">
+    © 2026 Atlas Risk Guard &amp; Cockpit · <a href="../">Home</a> · <a href="../ai-agent-risk-guard/">AI Agent Firewall</a> · <a href="../python-pretrade-risk/">Python 盘前风控中文指南</a> · <a href="../verify/">90-Day Audit Ledger</a> · <a href="../legal/">Legal</a>
+  </div>
+</div>
+</body>
+</html>

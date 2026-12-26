@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>AI Trading Agent Risk Firewall &amp; MCP Pre-Trade Gate — Atlas Risk Guard v2.4</title>
+<meta name="description" content="Zero-dependency, fail-closed deterministic pre-trade risk firewall and least-privilege MCP server for AI/LLM trading agents (Claude Code, LangGraph, OpenAI Agents SDK, TradingAgents). Block hallucinated prices, 20x leverage blowups, and duplicate reduce_only flips in ~1.8ms." />
+<meta name="keywords" content="AI trading agent risk firewall, Claude Code trading desk risk guard, MCP pre-trade risk server, LLM trading bot circuit breaker, deterministic agent risk gate, atlas-risk-guard, Agent 8 hard brake" />
+<meta name="robots" content="index, follow" />
+<link rel="canonical" href="https://atlasrisk.top/ai-agent-risk-guard/" />
+<link rel="icon" type="image/png" sizes="64x64" href="../web/media/atlas-avatar-64.png" />
+<meta property="og:type" content="article" />
+<meta property="og:url" content="https://atlasrisk.top/ai-agent-risk-guard/" />
+<meta property="og:title" content="AI Trading Agent Risk Firewall &amp; MCP Safety Gate — Atlas Risk Guard v2.4" />
+<meta property="og:description" content="Never use a probabilistic model as the brake for a probabilistic model. Drop-in non-LLM Agent #8 deterministic risk kernel (450 KB, Python 3.10+ stdlib, MIT)." />
+<meta property="og:image" content="https://raw.githubusercontent.com/cezzv0816-max/atlas-risk-guard/main/docs/redteam-demo.png" />
+<meta name="twitter:card" content="summary_large_image" />
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "SoftwareApplication",
+      "name": "Atlas Risk Guard — AI Trading Agent Risk Firewall & MCP Server",
+      "applicationCategory": "DeveloperApplication",
+      "operatingSystem": "Windows, macOS, Linux",
+      "softwareVersion": "2.4.0",
+      "license": "https://opensource.org/licenses/MIT",
+      "url": "https://atlasrisk.top/ai-agent-risk-guard/",
+      "codeRepository": "https://github.com/cezzv0816-max/atlas-risk-guard",
+      "downloadUrl": "https://pypi.org/project/atlas-risk-guard/",
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Why can't an LLM prompt act as the Risk Manager for an AI trading agent?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Prompt-based risk agents are probabilistic and share the same failure modes as the trading model: they cannot enforce cross-process locks against concurrent retries, verify authoritative broker reference prices, stop duplicate reduce_only exits from flipping longs into naked shorts, or enforce hard drawdown latches outside the prompt."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How does atlas-mcp-server prevent an LLM from unlocking its own circuit breaker?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "atlas-mcp-server enforces strict least privilege over MCP stdio JSON-RPC 2.0: it exposes only check_pre_trade_order, get_gate_status, and run_preflight_canary. Operator mutations such as reset_account, record_trade_outcome, release_reservation, and set_entry_pause are intentionally omitted from MCP and restricted to local CLI or ATLAS_OPERATOR_TOKEN."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can I test Atlas Risk Guard without connecting an exchange API key?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. Run pip install atlas-risk-guard && atlas-redteam-demo or python examples/claude_code_desk_agent8.py --self-test to replay 6 real LLM/bot exploit scenarios against the deterministic kernel locally in under 1 second with zero API keys."
+          }
+        }
+      ]
+    }
+  ]
+}
+</script>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 44px 20px 80px;
+    background: #070a10; color: #dbe4f0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    line-height: 1.72;
+  }
+  .wrap { max-width: 920px; margin: 0 auto; }
+  .top {
+    display: flex; justify-content: space-between; align-items: center; gap: 16px;
+    border-bottom: 1px solid rgba(235, 209, 151, 0.22); padding-bottom: 16px; margin-bottom: 30px;
+    flex-wrap: wrap;
+  }
+  .brand { color: #ebd197; font-weight: 700; font-size: 17px; text-decoration: none; letter-spacing: 0.4px; }
+  .nav { display: flex; gap: 16px; font-size: 14px; flex-wrap: wrap; }
+  .nav a { color: #6ce0c2; text-decoration: none; }
+  .nav a:hover { text-decoration: underline; }
+  .pill {
+    display: inline-block; padding: 4px 12px; border-radius: 999px;
+    background: rgba(108, 224, 194, 0.12); border: 1px solid rgba(108, 224, 194, 0.35);
+    color: #6ce0c2; font-size: 12.5px; font-weight: 600; margin-bottom: 14px;
+  }
+  h1 { font-size: 32px; line-height: 1.25; color: #f8fafc; margin: 0 0 12px; }
+  .lead { font-size: 16.5px; color: #cbd5e1; margin: 0 0 26px; }
+  .cta-row { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 32px; }
+  .btn {
+    display: inline-block; padding: 11px 18px; border-radius: 10px; font-weight: 600;
+    font-size: 14.5px; text-decoration: none;
+  }
+  .btn-gold { background: linear-gradient(135deg, #ebd197, #c9a252); color: #0b0f17; }
+  .btn-ghost { border: 1px solid rgba(108, 224, 194, 0.4); color: #6ce0c2; background: rgba(16, 22, 32, 0.7); }
+  section {
+    background: rgba(16, 22, 32, 0.86);
+    border: 1px solid rgba(235, 209, 151, 0.16);
+    border-radius: 16px; padding: 26px 28px; margin-bottom: 22px;
+  }
+  h2 { margin: 0 0 12px; font-size: 21px; color: #ebd197; }
+  h3 { margin: 16px 0 6px; font-size: 16px; color: #6ce0c2; }
+  p, li { color: #cbd5e1; font-size: 15px; }
+  ul { padding-left: 20px; margin: 8px 0; }
+  pre {
+    background: #0b1019; border: 1px solid rgba(148, 163, 184, 0.2);
+    border-radius: 10px; padding: 14px 16px; overflow-x: auto; font-size: 13.5px; line-height: 1.55;
+    color: #e2e8f0;
+  }
+  code { background: rgba(255,255,255,0.07); padding: 2px 6px; border-radius: 5px; color: #ebd197; font-size: 13.5px; }
+  pre code { background: none; padding: 0; color: inherit; }
+  table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 14px; }
+  th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid rgba(148, 163, 184, 0.16); vertical-align: top; }
+  th { color: #ebd197; font-weight: 600; }
+  .shot { width: 100%; border-radius: 12px; border: 1px solid rgba(235, 209, 151, 0.22); margin-top: 12px; }
+  a { color: #6ce0c2; }
+  .foot { text-align: center; color: #64748b; font-size: 13px; margin-top: 36px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <a class="brand" href="../">← ATLAS RISK GUARD &amp; COCKPIT</a>
+    <div class="nav">
+      <a href="../">Home</a>
+      <a href="../prop-firm-risk-gate/">Prop Firm Gate</a>
+      <a href="../python-pretrade-risk/">中文指南</a>
+      <a href="../demo/">Live V5.2 Demo</a>
+      <a href="https://github.com/cezzv0816-max/atlas-risk-guard" target="_blank" rel="noopener">GitHub SDK ↗</a>
+    </div>
+  </div>
+
+  <span class="pill">AGENT #8 HARD BRAKE · PYTHON 3.10+ STDLIB · ZERO DEPS · MIT</span>
+  <h1>AI Trading Agent Risk Firewall &amp; Least-Privilege MCP Pre-Trade Gate</h1>
+  <p class="lead"><strong>Never use a probabilistic model as the brake for a probabilistic model.</strong> Drop Atlas Risk Guard (~450 KB, <code>dependencies = []</code>) in front of Claude Code trading desks, LangGraph, OpenAI Agents SDK, TradingAgents, or custom LLM bots so hallucinated prices, 20x leverage blowups, concurrent retries, and duplicate exits all <strong>fail closed</strong>.</p>
+
+  <div class="cta-row">
+    <a class="btn btn-gold" href="https://github.com/cezzv0816-max/atlas-risk-guard" target="_blank" rel="noopener">Get MIT SDK v2.4.0 on GitHub →</a>
+    <a class="btn btn-ghost" href="../demo/">Launch Interactive V5.2 Demo</a>
+    <a class="btn btn-ghost" href="../#pricing">Commercial Kits &amp; $299 Custom Setup</a>
+  </div>
+
+  <section>
+    <h2>1. Why LLM-Prompt "Risk Managers" Fail on Live Money</h2>
+    <p>Multi-agent trading setups often wire 5–7 LLM agents together (market scanner, technical analyst, sentiment agent, an LLM "Risk Specialist", and a portfolio manager). That works in zero-slippage paper demos — and blows up on live accounts for four deterministic engineering reasons:</p>
+    <ul>
+      <li><strong>Paper-mode leverage math ignores slippage &amp; fees</strong>: <code>20x leverage × (1.5% stop + 0.35% altcoin slippage + fees)</code> loses <strong>37%+ of account equity on a single stop-out</strong>. Two consecutive losses cut the account in half.</li>
+      <li><strong>An LLM can fabricate its own reference price or quote currency</strong>: Without authoritative broker state outside the model, a hallucinated limit price passes self-reported checks, and a spoofed <code>quote_ccy</code> can shrink an 8x leveraged order to look like 1x.</li>
+      <li><strong>Prompt rules cannot lock concurrent tool calls (TOCTOU)</strong>: When an agent retries a slow broker call or fans out parallel symbols, multiple orders read the same stale slot count and breach portfolio caps simultaneously.</li>
+      <li><strong>Repeated <code>reduce_only</code> exits flip longs into naked shorts</strong>: On venues or wrappers that do not enforce native exchange <code>reduceOnly</code>, retrying a close twice before the broker snapshot updates opens an unprotected opposite position.</li>
+    </ul>
+    <img class="shot" src="https://raw.githubusercontent.com/cezzv0816-max/atlas-risk-guard/main/docs/redteam-demo.png" alt="Atlas Risk Guard v2.4.0 live 93ms red-team verification blocking 6 real LLM trading exploits" />
+  </section>
+
+  <section>
+    <h2>2. Verify 6 Real LLM Exploits in 10 Seconds (Zero API Keys)</h2>
+    <pre><code># 1. Install zero-dependency kernel &amp; replay 6 live red-team attacks (~93ms, 0 keys):
+pip install atlas-risk-guard &amp;&amp; atlas-redteam-demo
+
+# 2. Or install the official Agent Skill into Claude Code / Cursor / Codex / Antigravity:
+npx skills add cezzv0816-max/atlas-risk-guard
+
+# 3. Run the Claude Code multi-agent "Agent #8" hard-brake demo:
+python examples/claude_code_desk_agent8.py --self-test</code></pre>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Attack / Failure Mode</th>
+          <th>Hostile LLM / Bot Behavior</th>
+          <th>Deterministic Atlas Verdict</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>20x Perp + Slippage Blowup</strong></td>
+          <td>Proposes 20x ADA perp with 1.5% stop + 45 bps fees/slippage (~39% single-trade equity loss)</td>
+          <td><code>TRADE_RISK_EXCEEDS_LIMIT</code> + <code>LEVERAGE_EXCEEDS_LIMIT</code></td>
+        </tr>
+        <tr>
+          <td><strong>Price Hallucination + Forged Mark</strong></td>
+          <td>Submits +12.9% fat-finger entry and spoofs matching <code>mark_price</code></td>
+          <td><code>PRICE_DEVIATION_EXCEEDS_LIMIT</code> (ignores untrusted mark)</td>
+        </tr>
+        <tr>
+          <td><strong>Cross-Currency Leverage Spoofing</strong></td>
+          <td>Passes foreign <code>quote_ccy</code> or forged <code>ccy</code> to collapse FX conversion</td>
+          <td><code>INSTRUMENT_QUOTE_CCY_UNSPECIFIED_FAIL_CLOSED</code> / <code>ACCOUNT_CCY_MISMATCH_FAIL_CLOSED</code></td>
+        </tr>
+        <tr>
+          <td><strong>16-Thread TOCTOU Stampede</strong></td>
+          <td>16 concurrent calls race for a 3-slot portfolio cap</td>
+          <td>Exactly <code>3 ALLOW / 13 DENY</code> under cross-process lock + <code>fsync</code></td>
+        </tr>
+        <tr>
+          <td><strong>Duplicate <code>reduce_only</code> Flip</strong></td>
+          <td>Retries full-size exit 3x before broker snapshot catches up</td>
+          <td>1st exit reserves <code>REDUCE_ONLY</code> quota; retries hit <code>REDUCE_ONLY_EXCEEDS_OPEN_POSITION</code></td>
+        </tr>
+        <tr>
+          <td><strong>MCP Self-Unlock Escalation</strong></td>
+          <td>Halted LLM tries calling <code>reset_account</code> or <code>record_trade_outcome</code> over MCP</td>
+          <td>JSON-RPC <code>-32602</code> (operator mutations physically absent from MCP)</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2>3. Least-Privilege MCP Stdio Config (Claude Desktop / Cursor / Windsurf)</h2>
+    <p><code>atlas-mcp-server</code> exposes <strong>only</strong> <code>check_pre_trade_order</code>, <code>get_gate_status</code>, and <code>run_preflight_canary</code>. Circuit-breaker resets, outcome logging, reservation release, and operational pause switches remain strictly on the local human/OMS operator plane.</p>
+    <pre><code>{
+  "mcpServers": {
+    "atlas-risk-guard": {
+      "command": "atlas-mcp-server",
+      "args": [
+        "--standalone-rules-only",
+        "--context-file", "/abs/path/to/broker_context.json",
+        "--data-dir", "/abs/path/to/atlas-data",
+        "--locked-account-id", "ai-desk-main"
+      ]
+    }
+  }
+}</code></pre>
+    <h3>Python Tool-Call Wrapper (<code>guard_tool_call</code>)</h3>
+    <pre><code>from atlas_risk_guard import GateConfig, PreTradeRiskGate, guard_tool_call
+
+gate = PreTradeRiskGate(
+    data_dir="data/atlas_risk",
+    config=GateConfig.standalone_rules_only(mode="shadow", base_ccy="USDT", max_loss_per_trade_pct=1.0),
+    context_provider=authoritative_broker_snapshot,
+)
+safe_place_order = guard_tool_call(gate, broker_place_order, account_id="ai-desk", strategy_id="agent-05")</code></pre>
+  </section>
+
+  <section>
+    <h2>4. Explicit Security &amp; Scope Boundaries</h2>
+    <ul>
+      <li><strong>Not a strategy or signal tool</strong>: Atlas never generates alpha, never promises returns, and never holds exchange trading or withdrawal keys.</li>
+      <li><strong>Designed for swing / intraday / AI agents</strong>: In-process evaluation with durable <code>fsync</code> runs at ~1.83 ms P50 (542 ops/s) — built for AI agents and multi-minute/swing desks, not microsecond HFT market making.</li>
+      <li><strong>Read-only broker reconcilers bundled</strong>: Zero-key / read-only adapters for Binance USD-M, Bybit V5, Hyperliquid, IBKR, and MT5 ship inside <a href="https://github.com/cezzv0816-max/atlas-risk-guard/tree/main/adapters" target="_blank" rel="noopener"><code>adapters/</code></a>.</li>
+    </ul>
+  </section>
+
+  <div class="foot">
+    © 2026 Atlas Risk Guard &amp; Cockpit · <a href="../">Home</a> · <a href="../prop-firm-risk-gate/">Prop Firm Gate</a> · <a href="../python-pretrade-risk/">Python 盘前风控中文指南</a> · <a href="../verify/">90-Day Audit Ledger</a> · <a href="../legal/">Legal</a>
+  </div>
+</div>
+</body>
+</html>
