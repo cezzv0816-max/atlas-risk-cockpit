@@ -1,0 +1,143 @@
+name: Build Windows Desktop App (MIT V5.2)
+
+on:
+  release:
+    types: [published]
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: "Existing GitHub Release tag to attach Windows .exe/.zip to (e.g. v1.6.1)"
+        required: true
+        default: "v1.6.1"
+
+permissions:
+  contents: read
+
+jobs:
+  build-windows-desktop:
+    name: Windows x64 Portable Desktop (.exe + .zip)
+    runs-on: windows-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Determine release tag
+        id: meta
+        env:
+          INPUT_TAG: ${{ github.event.inputs.release_tag }}
+          EVENT_RELEASE_TAG: ${{ github.event.release.tag_name }}
+        shell: bash
+        run: |
+          if [[ -n "${INPUT_TAG}" ]]; then
+            TAG="${INPUT_TAG}"
+          elif [[ "${GITHUB_REF_TYPE:-}" == "tag" && -n "${GITHUB_REF_NAME:-}" ]]; then
+            TAG="${GITHUB_REF_NAME}"
+          elif [[ -n "${EVENT_RELEASE_TAG}" ]]; then
+            TAG="${EVENT_RELEASE_TAG}"
+          else
+            TAG="v1.6.1"
+          fi
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "Target Release Tag: $TAG"
+
+      - name: Run launcher smoke test from source
+        run: python adapter/desktop_launcher.py --self-test
+
+      - name: Install build-time PyInstaller and prepare lean UI bundle
+        shell: bash
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install "pyinstaller>=6.10"
+          python - <<'PY'
+          import pathlib, shutil
+          src_web = pathlib.Path("web")
+          dst_web = pathlib.Path("_bundle_web")
+          if dst_web.exists():
+              shutil.rmtree(dst_web)
+          skip_names = {"risk-moment-demo.webp"}
+          for p in src_web.rglob("*"):
+              if p.is_file():
+                  if p.name in skip_names or p.name.startswith("preview-"):
+                      continue
+                  rel = p.relative_to(src_web)
+                  target = dst_web / rel
+                  target.parent.mkdir(parents=True, exist_ok=True)
+                  shutil.copy2(p, target)
+          total_mb = sum(f.stat().st_size for f in dst_web.rglob("*") if f.is_file()) / (1024 * 1024)
+          print(f"Prepared lean web bundle: {total_mb:.2f} MB")
+          PY
+
+      - name: Compile AtlasRiskCockpit-V5.2-Windows-x64.exe
+        shell: bash
+        run: |
+          pyinstaller --onefile --clean \
+            --name AtlasRiskCockpit-V5.2-Windows-x64 \
+            --icon favicon.ico \
+            --add-data "_bundle_web;web" \
+            --add-data "config/branding.json;config" \
+            --hidden-import adapter.demo_server \
+            adapter/desktop_launcher.py
+
+      - name: Smoke-test compiled Windows executable
+        shell: bash
+        run: |
+          ./dist/AtlasRiskCockpit-V5.2-Windows-x64.exe --self-test
+
+      - name: Package .exe, portable .zip, and SHA-256 checksums
+        shell: bash
+        run: |
+          mkdir -p release_out stage/AtlasRiskCockpit-V5.2-Windows-x64
+          cp dist/AtlasRiskCockpit-V5.2-Windows-x64.exe release_out/
+          cp dist/AtlasRiskCockpit-V5.2-Windows-x64.exe stage/AtlasRiskCockpit-V5.2-Windows-x64/
+          cp LICENSE README.md README_ZH.md stage/AtlasRiskCockpit-V5.2-Windows-x64/
+          cat <<'EOF' > stage/AtlasRiskCockpit-V5.2-Windows-x64/QUICKSTART.txt
+          Atlas Risk Cockpit V5.2 — Open-Source Portable Desktop Sandbox (MIT)
+          ====================================================================
+          1. Double-click AtlasRiskCockpit-V5.2-Windows-x64.exe
+             (If Windows SmartScreen prompts for an unsigned open-source binary,
+              click "More info" -> "Run anyway".)
+          2. Your browser will open automatically at http://127.0.0.1:8899/
+             (Galaxy Portal & V5.2 Obsidian Multi-Asset Console + Gate Tester).
+          3. Standalone pure-Python Pre-Trade Risk Kernel & MCP Server:
+             https://github.com/cezzv0816-max/atlas-risk-guard
+             pip install atlas-risk-guard
+          EOF
+          python -c "import shutil; shutil.make_archive('release_out/AtlasRiskCockpit-V5.2-Windows-x64', 'zip', 'stage', 'AtlasRiskCockpit-V5.2-Windows-x64')"
+          (
+            cd release_out
+            python - <<'PY'
+          import hashlib, pathlib
+          for p in sorted(pathlib.Path(".").iterdir()):
+              if p.is_file() and not p.name.endswith(".sha256"):
+                  h = hashlib.sha256(p.read_bytes()).hexdigest()
+                  (p.with_name(p.name + ".sha256")).write_text(f"{h}  {p.name}\n", encoding="utf-8")
+                  print(f"{h}  {p.name} ({p.stat().st_size} bytes)")
+          PY
+          )
+
+      - name: Upload workflow artifacts
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: AtlasRiskCockpit-V5.2-Windows-x64
+          path: release_out/*
+
+      - name: Attach Windows desktop binaries to GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.meta.outputs.tag }}
+        shell: bash
+        run: |
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            gh release create "$TAG" --title "Atlas Risk Cockpit $TAG (V5.2)" --notes "Open-source MIT V5.2 Interactive Risk Console (Windows portable .exe/.zip + Android .apk) & 90-day Forward Audit Ledger. Standalone pure-Python Pre-Trade Risk Kernel & MCP Server: https://github.com/cezzv0816-max/atlas-risk-guard" --latest || true
+          fi
+          gh release upload "$TAG" release_out/* --clobber
