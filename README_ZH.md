@@ -263,5 +263,5 @@ python examples/benchmark_gate.py
 ## 6. 安全边界、供应链溯源与开源协议
 
 - **可审计供应链**：零第三方运行时依赖（`dependencies = []`）、PyPI OIDC + PEP 740 来源证明、GitHub CodeQL SAST 扫描与 OpenSSF Scorecard 持续监控。完整安全边界与漏洞上报见 [`SECURITY.md`](https://github.com/cezzv0816-max/atlas-risk-cockpit/blob/main/SECURITY.md)。
-- **开源边界说明（100% 宽松 MIT 协议，非 AGPL）**：本仓库内全部内容（`v1.6.1` 风控 SDK、生产认证网关、跨市场适配器、审计与哨兵 CLI、Prometheus / Grafana 模板、V5.2 作战台前端与原生 Android 客户端）均按宽松 **MIT 协议**开源（[`LICENSE`](https://github.com/cezzv0816-max/atlas-risk-cockpit/blob/main/LICENSE)，**非 AGPL、无传染性**）。可选的预打包自托管运维套件说明单独维护在[项目官网](https://atlasrisk.top/)。
+- **开源边界说明（100% 宽松 MIT 协议，非 AGPL）**：本仓库内全部内容（`v1.6.1` 风控 SDK、生产认证网关、跨市场适配器、审计与哨兵 CLI、Prometheus / Grafana 模板、V5.2 作战台前端与原生 Android 客户端）均按宽松 **MIT 协议**开源（[`LICENSE`](https://github.com/cezzv0816-max/atlas-risk-cockpit/blob/main/LICENSE)，**非 AGPL、无传染性**）。可选的预打包自托管商业部署包与 1 对 1 工程支持见[项目官网（atlasrisk.top）](https://atlasrisk.top/)与[爱发电官方电铺（afdian.com/a/atlasC）](https://afdian.com/a/atlasC)。
 - **免责声明**：本项目仅用于本地下单前风控校验、审计留痕与只读可视化观测，不构成投资建议，不承诺任何策略盈利。
