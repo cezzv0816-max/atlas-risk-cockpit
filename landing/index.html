@@ -420,11 +420,12 @@
       </article>
     </div>
 
-    <p class="delivery-note" data-i18n="delivery_note">支持 USDT（Arbitrum One / BEP20 / ERC20）7×24 自动核验交付（弹窗内已预留 Creem 支付宝 / 国际银行卡通道），交付最新 V5.2 完整商业安装包 + RSA-2048 双设备激活码 + 双语 PDF 手册。</p>
+    <p class="delivery-note" data-i18n="delivery_note">支持海外多币种加密一键结账（NOWPayments · USDC/USDT/BTC/ETH/SOL，非托管直达 Arbitrum USDC 钱包）、0 手续费 EVM 链上直付，以及国内爱发电（微信 / 支付宝）官方收银台，交付最新 V5.2 完整商业安装包 + RSA-2048 双设备激活码 + 双语 PDF 手册。</p>
 
     <div class="presales-tg-bar">
-      <span class="ptg-txt" data-i18n="presales_tg_txt">需要 1 对 1 定制券商对账 / Prop Firm（FTMO · Topstep · Apex）防爆号防线 / TradingAgents &amp; MCP 私有部署？（一口价 $299–$799）</span>
-      <a class="ptg-btn" id="presales-tg-link" href="https://t.me/AtlasRISK" target="_blank" rel="noopener" data-i18n="presales_tg_btn">预约定制部署 / 售前直聊 (@AtlasRISK) ↗</a>
+      <span class="ptg-txt" data-i18n="presales_tg_txt">需要 1 对 1 定制券商对账 / Prop Firm（FTMO · Topstep · Apex）防爆号防线 / TradingAgents &amp; MCP 私有部署？（一口价 $299 / ¥2,100 起）</span>
+      <a class="ptg-btn" href="#checkout-custom" data-checkout-tier="custom" data-i18n="presales_pay_btn">立即在线下单 ($299 / ¥2,100) →</a>
+      <a class="ptg-btn" id="presales-tg-link" href="https://t.me/AtlasRISK" target="_blank" rel="noopener" data-i18n="presales_tg_btn">售前直聊 (@AtlasRISK) ↗</a>
     </div>
 
     <div class="compare-wrap">
@@ -488,7 +489,7 @@
       </article>
       <article class="faq-item">
         <h3 data-i18n="fq6">购买商业版后如何交付？支持哪些支付方式？</h3>
-        <p data-i18n="fa6">支持 USDT（Arbitrum One / BEP20 / ERC20）7×24 链上核验并邮件交付最新 V5.2 完整商业包、双语 PDF 部署手册与 RSA-2048 双设备授权码；弹窗内同时预留 Creem（支付宝 / 国际银行卡）通道。</p>
+        <p data-i18n="fa6">海外支持 NOWPayments 多币种自动结账（USDC / USDT / BTC / ETH / SOL，结算至 Arbitrum USDC）与 0 费率 EVM 链上直付；国内支持爱发电官方收银台（微信 / 支付宝直付）。核验到账后 24 小时内发送最新 V5.2 完整商业包、双语 PDF 部署手册与 RSA-2048 双设备授权码。</p>
       </article>
     </div>
   </section>
@@ -510,36 +511,41 @@
     </div>
 
     <div class="ck-tabs" role="tablist">
-      <button type="button" class="ck-tab active" data-ck-tab="usdt" data-i18n="ck_tab_usdt">USDT 链上直付（7×24 自动发卡）</button>
-      <button type="button" class="ck-tab" data-ck-tab="creem" data-i18n="ck_tab_creem">支付宝 / 银行卡（Creem 预留通道）</button>
+      <button type="button" class="ck-tab active" data-ck-tab="usdt" data-i18n="ck_tab_usdt">加密支付（NOWPayments / USDC·USDT）</button>
+      <button type="button" class="ck-tab" data-ck-tab="creem" data-i18n="ck_tab_creem">微信 / 支付宝（爱发电官方收银台）</button>
     </div>
 
     <div class="ck-pane active" id="ck-pane-usdt">
+      <div class="ck-block" id="ck-nowp-block">
+        <div class="ck-lbl" data-i18n="ck_nowp_lbl">推荐方式 · NOWPayments 多币种自动结账（非托管 · 支持留邮箱回执）</div>
+        <a class="btn-primary full" id="ck-nowp-btn" href="https://nowpayments.io/payment/?iid=5185397226" target="_blank" rel="noopener" data-i18n="ck_nowp_go">一键进入 NOWPayments 结账（USDC / USDT / BTC / ETH / SOL）→</a>
+        <p class="ck-note ck-note-top" data-i18n="ck_nowp_note">支持上百种主流加密资产自动换算，非托管结算至官方 Arbitrum USDC 钱包；结账时填写收件邮箱即可核验发包。</p>
+      </div>
       <div class="ck-block">
-        <div class="ck-lbl" data-i18n="ck_s1">步骤 1 · USDT 链上直付（独立 Web3 收款钱包）</div>
-        <div class="ck-net" data-i18n="ck_net">支持网络：Arbitrum One / BNB Smart Chain (BEP20) / Ethereum (ERC20) · 仅转 USDT</div>
+        <div class="ck-lbl" data-i18n="ck_s1">备选方式（0% 手续费）· EVM 链上直付（USDC / USDT）</div>
+        <div class="ck-net" data-i18n="ck_net">支持网络：Arbitrum One（推荐 USDC/USDT）/ Base / BNB Smart Chain (BEP20) / Ethereum (ERC20)</div>
         <div class="ck-code-row">
           <div class="ck-code" id="ck-usdt-addr" translate="no">0x0EE6Ce78e3f0e99b455D8050CC3a66D3C96e2ABB</div>
           <button type="button" class="ck-copy" id="ck-copy-addr" data-i18n="ck_copy">复制</button>
         </div>
       </div>
       <div class="ck-block">
-        <div class="ck-lbl" data-i18n="ck_s2">步骤 2 · 发送交易哈希 (TxID) 自动交付安装包与激活码</div>
+        <div class="ck-lbl" data-i18n="ck_s2">核验发包 · 发送订单号或交易哈希 (TxID) 获取安装包与激活码</div>
         <div class="ck-code-row">
           <div class="ck-code" id="ck-email-addr" translate="no">cezzv0816@gmail.com</div>
           <button type="button" class="ck-copy" id="ck-copy-email" data-i18n="ck_copy">复制</button>
         </div>
-        <p class="ck-note" data-i18n="ck_note">转账后将「版本 + 交易哈希 (TxID) + 可选本机指纹」发至上方邮箱，核验到账后发送最新 V5.2 完整商业包（国内夸克网盘 + 全球 Google Drive）+ RSA-2048 双设备激活码 + 双语 PDF 手册。</p>
+        <p class="ck-note" data-i18n="ck_note">付款后将「版本 + 订单号 / 交易哈希 (TxID) + 可选本机指纹」发至上方邮箱或官方 Telegram @AtlasRISK，核验到账后 24h 内交付最新 V5.2 完整商业包（国内夸克网盘 + 全球 Google Drive）+ RSA-2048 双设备激活码 + 双语 PDF 手册。</p>
       </div>
       <div class="ck-actions">
-        <a class="btn-primary full" id="ck-tg-btn" href="https://t.me/AtlasRISK" target="_blank" rel="noopener" data-i18n="ck_tg_usdt">Telegram 极速发 TxID 核验 (@AtlasRISK) ↗</a>
+        <a class="btn-ghost full" id="ck-tg-btn" href="https://t.me/AtlasRISK" target="_blank" rel="noopener" data-i18n="ck_tg_usdt">Telegram 极速发凭证核验 (@AtlasRISK) ↗</a>
         <a class="btn-ghost full" id="ck-mailto" href="mailto:cezzv0816@gmail.com" data-i18n="ck_mailto">一键打开邮件发送凭证 →</a>
       </div>
     </div>
 
     <div class="ck-pane" id="ck-pane-creem">
       <div class="ck-block">
-        <span class="ck-creem-pill">CREEM · ALIPAY / VISA / MASTERCARD</span>
+        <span class="ck-creem-pill">AFDIAN · WECHAT PAY / ALIPAY (RMB)</span>
         <p class="ck-note ck-note-top" id="ck-creem-desc"></p>
       </div>
       <div class="ck-actions" id="ck-creem-actions"></div>
@@ -552,11 +558,11 @@
 <footer class="site-footer">
   <div class="footer-inner">
     <p data-i18n-html="disclaimer"><strong>免责声明：</strong>本软件仅用于本地交易前风控参数校验、行情可视化与只读运维观测，不构成任何投资、财务或交易建议，亦不保证任何策略盈利。所有实盘操作均由用户自有账户与自有代码独立执行，风险自担。</p>
-    <p data-i18n-html="official_notice"><strong>官方唯一声明：</strong>本项目官方唯一地址为 <a href="https://atlasrisk.top/" rel="noopener"><code>atlasrisk.top</code></a>、<a href="https://github.com/cezzv0816-max/atlas-risk-guard" target="_blank" rel="noopener"><code>github.com/cezzv0816-max/atlas-risk-guard</code></a>（独立 SDK / MCP / Skill v2.4）、<a href="https://github.com/cezzv0816-max/atlas-risk-cockpit" target="_blank" rel="noopener"><code>github.com/cezzv0816-max/atlas-risk-cockpit</code></a>（V5.2 面板、四平台安装包与验证账本）、<a href="https://pypi.org/project/atlas-risk-guard/" target="_blank" rel="noopener"><code>pypi.org/project/atlas-risk-guard</code></a> 与唯一官方 Telegram <code>t.me/AtlasRISK</code>（绝不主动私聊，绝不索要 API Secret 或助记词），与任何第三方喊单或代操网站无关。</p>
+    <p data-i18n-html="official_notice"><strong>官方唯一声明：</strong>本项目官方唯一地址为 <a href="https://atlasrisk.top/" rel="noopener"><code>atlasrisk.top</code></a>、<a href="https://github.com/cezzv0816-max/atlas-risk-guard" target="_blank" rel="noopener"><code>github.com/cezzv0816-max/atlas-risk-guard</code></a>（独立 SDK / MCP / Skill v2.4）、<a href="https://github.com/cezzv0816-max/atlas-risk-cockpit" target="_blank" rel="noopener"><code>github.com/cezzv0816-max/atlas-risk-cockpit</code></a>（V5.2 面板、四平台安装包与验证账本）、<a href="https://pypi.org/project/atlas-risk-guard/" target="_blank" rel="noopener"><code>pypi.org/project/atlas-risk-guard</code></a>、<a href="https://afdian.com/a/atlasC" target="_blank" rel="noopener"><code>afdian.com/a/atlasC</code></a>（国内爱发电官方电铺）与唯一官方 Telegram <code>t.me/AtlasRISK</code>（绝不主动私聊，绝不索要 API Secret 或助记词），与任何第三方喊单或代操网站无关。</p>
     <small translate="no">© 2026 Atlas Risk Guard &amp; Cockpit · Self-Hosted Pre-Trade Risk Gate &amp; Market Intelligence · <a href="/legal/#terms">Terms</a> · <a href="/legal/#privacy">Privacy</a> · <a href="/legal/#refund">Refund Policy</a></small>
   </div>
 </footer>
 
-<script src="/landing.js?v=5.2.5" defer></script>
+<script src="/landing.js?v=5.2.6" defer></script>
 </body>
 </html>

@@ -6,16 +6,29 @@
   var bodyEl = document.body;
   var MEDIA_PREFIX = (bodyEl && bodyEl.getAttribute('data-media-prefix')) || '/media/';
   var ASSET_VER = '?v=5.2.0';
-  var CREEM_LINKS = { pro: '', macro: '', whitelabel: '' };
+  var NOWPAYMENTS_LINKS = {
+    pro: 'https://nowpayments.io/payment/?iid=6007289760',
+    macro: 'https://nowpayments.io/payment/?iid=5185397226',
+    custom: 'https://nowpayments.io/payment/?iid=4776297082',
+    whitelabel: ''
+  };
+  var AFDIAN_HOME = 'https://afdian.com/a/atlasC';
+  var AFDIAN_LINKS = {
+    pro: 'https://afdian.com/item/d656adc8011711f2952a52540083324c',
+    macro: 'https://afdian.com/item/f3db5f10011711f298c2525400c8052f',
+    custom: 'https://afdian.com/item/055372aa011811f2b34952540083324c',
+    whitelabel: ''
+  };
   var TG_BASE = 'https://t.me/AtlasRISK';
   function tgLink(msg) {
     return TG_BASE + '?text=' + encodeURIComponent(msg);
   }
 
   var TIERS = {
-    pro: { zh: 'Pro Ops 专业版', en: 'Pro Ops Edition', price: '$199 USD', usdt: '$199 USDT' },
-    macro: { zh: 'Macro 无人值守完整版', en: 'Macro Unattended Edition', price: '$349 USD', usdt: '$349 USDT' },
-    whitelabel: { zh: 'White-Label 白标版', en: 'White-Label Edition', price: '$999 USD', usdt: '$999 USDT' }
+    pro: { zh: 'Pro Ops 商业部署版', en: 'Pro Ops Edition', price: '$199 USD / ¥1,399', usdt: '$199 USDC/USDT' },
+    macro: { zh: 'Macro 无人值守完整版', en: 'Macro Unattended Edition', price: '$349 USD / ¥2,499', usdt: '$349 USDC/USDT' },
+    custom: { zh: '1 对 1 本地部署与工程集成支持', en: '1-on-1 Custom Setup & Integration', price: '$299 USD / ¥2,100', usdt: '$299 USDC/USDT' },
+    whitelabel: { zh: 'White-Label 白标版', en: 'White-Label Edition', price: '$999 USD / ¥7,200', usdt: '$999 USDC/USDT' }
   };
 
   var SHOT_ORDER = ['console', 'wallpaper', 'intel', 'gate', 'portal'];
@@ -327,9 +340,10 @@
       t3_3: '完整私有化部署手册、多租户配置模板与团队交付支持',
       t3_4: '1 对 1 远程 VPS 部署协助与私有策略门禁接入指导',
       t3_btn: '获取白标定制版 ($999)',
-      delivery_note: '支持 USDT（Arbitrum One / BEP20 / ERC20）7×24 自动核验交付（弹窗内已预留 Creem 支付宝 / 国际银行卡通道），交付最新 V5.2 完整商业安装包 + RSA-2048 双设备激活码 + 双语 PDF 手册。',
-      presales_tg_txt: '需要 1 对 1 定制券商对账 / Prop Firm（FTMO · Topstep · Apex）防爆号防线 / TradingAgents & MCP 私有部署？（一口价 $299–$799）',
-      presales_tg_btn: '预约定制部署 / 售前直聊 (@AtlasRISK) ↗',
+      delivery_note: '支持海外多币种加密一键结账（NOWPayments · USDC/USDT/BTC/ETH/SOL，非托管直达 Arbitrum USDC 钱包）、0 手续费 EVM 链上直付，以及国内爱发电（微信 / 支付宝）官方收银台，交付最新 V5.2 完整商业安装包 + RSA-2048 双设备激活码 + 双语 PDF 手册。',
+      presales_tg_txt: '需要 1 对 1 定制券商对账 / Prop Firm（FTMO · Topstep · Apex）防爆号防线 / TradingAgents & MCP 私有部署？（一口价 $299 / ¥2,100 起）',
+      presales_pay_btn: '立即在线下单 ($299 / ¥2,100) →',
+      presales_tg_btn: '售前直聊 (@AtlasRISK) ↗',
       cmp_col0: 'SDK v2.4 · Cockpit V5.2 真实代码交付模块', cmp_col1: '开源版 ($0)', cmp_col2: 'Pro ($199)', cmp_col3: 'Macro ($349)', cmp_col4: 'White-Label ($999)',
       r1: '本地 8 层 Fail-Closed 门禁 API（enforce/shadow + 节假日 entry_pause + params_by）',
       r2: 'Pre-Flight Canary 盘前哨兵 + AtlasGuardMixin + @atlas_guard + 零依赖 SDK',
@@ -356,27 +370,31 @@
       fq5: '需要把交易所 API 密钥上传到任何云端服务器吗？',
       fa5: '完全不需要。Atlas 100% 运行在你的 Windows 电脑、Mac 或私有 Linux VPS 上，零云端托管。商业版仅需只读 API 权限，本机硬件指纹加密落盘且前端永不回显。',
       fq6: '购买商业版后如何交付？支持哪些支付方式？',
-      fa6: '支持 USDT（Arbitrum One / BEP20 / ERC20）7×24 链上核验并邮件交付最新 V5.2 完整商业包、双语 PDF 部署手册与 RSA-2048 双设备授权码；弹窗内同时预留 Creem（支付宝 / 国际银行卡）通道。',
+      fa6: '海外支持 NOWPayments 多币种自动结账（USDC / USDT / BTC / ETH / SOL，结算至 Arbitrum USDC）与 0 费率 EVM 链上直付；国内支持爱发电官方收银台（微信 / 支付宝直付）。核验到账后 24 小时内发送最新 V5.2 完整商业包、双语 PDF 部署手册与 RSA-2048 双设备授权码。',
       ck_title: '获取正版自托管授权（SDK v2.4 · V5.2）',
-      ck_tab_usdt: 'USDT 链上直付（7×24 自动发卡）',
-      ck_tab_creem: '支付宝 / 银行卡（Creem 预留通道）',
-      ck_s1: '步骤 1 · USDT 链上直付（独立 Web3 收款钱包）',
-      ck_net: '支持网络：Arbitrum One / BNB Smart Chain (BEP20) / Ethereum (ERC20) · 仅转 USDT',
-      ck_s2: '步骤 2 · 发送交易哈希 (TxID) 自动交付安装包与激活码',
+      ck_tab_usdt: '加密支付（NOWPayments / USDC·USDT）',
+      ck_tab_creem: '微信 / 支付宝（爱发电官方收银台）',
+      ck_nowp_lbl: '推荐方式 · NOWPayments 多币种自动结账（非托管 · 支持留邮箱回执）',
+      ck_nowp_go: '一键进入 NOWPayments 结账（USDC / USDT / BTC / ETH / SOL）→',
+      ck_nowp_note: '支持上百种主流加密资产自动换算，非托管结算至官方 Arbitrum USDC 钱包；结账时填写收件邮箱即可核验发包。',
+      ck_s1: '备选方式（0% 手续费）· EVM 链上直付（USDC / USDT）',
+      ck_net: '支持网络：Arbitrum One（推荐 USDC/USDT）/ Base / BNB Smart Chain (BEP20) / Ethereum (ERC20)',
+      ck_s2: '核验发包 · 发送订单号或交易哈希 (TxID) 获取安装包与激活码',
       ck_copy: '复制',
-      ck_note: '转账后将「版本 + 交易哈希 (TxID) + 可选本机指纹」发至上方邮箱或直接发送给官方 Telegram @AtlasRISK，核验到账后立即交付最新 V5.2 完整商业包（国内夸克网盘 + 全球 Google Drive）+ RSA-2048 双设备激活码 + 双语 PDF 手册。',
-      ck_tg_usdt: 'Telegram 极速发 TxID 核验 (@AtlasRISK) ↗',
+      ck_note: '付款后将「版本 + 订单号 / 交易哈希 (TxID) + 可选本机指纹」发至上方邮箱或官方 Telegram @AtlasRISK，核验到账后 24h 内交付最新 V5.2 完整商业包（国内夸克网盘 + 全球 Google Drive）+ RSA-2048 双设备激活码 + 双语 PDF 手册。',
+      ck_tg_usdt: 'Telegram 极速发凭证核验 (@AtlasRISK) ↗',
       ck_mailto: '一键打开邮件发送凭证 →',
-      ck_copied_addr: 'USDT 地址已复制，请核对 Arbitrum / BEP20 / ERC20 网络',
+      ck_copied_addr: '钱包地址已复制，请核对 Arbitrum / Base / BEP20 / ERC20 网络',
       ck_copied_email: '邮箱已复制：cezzv0816@gmail.com',
-      ck_creem_ready: 'Creem 托管收银台已启用：支持支付宝、Visa / Mastercard 与 Apple Pay 付款并自动交付最新 V5.2 商业包与 RSA-2048 双设备授权码。',
-      ck_creem_wait: 'Creem（支付宝 / Visa / Mastercard）直付通道已预接线，待商户审核完成后立即启用。当前可直接使用左侧 7×24 USDT 通道极速交付，或私聊官方 Telegram @AtlasRISK 咨询法币/发票。',
-      ck_creem_go: '前往 Creem 安全支付 →',
-      ck_creem_switch: '切换至 7×24 USDT 自动发卡',
-      ck_creem_tg: 'Telegram 咨询法币 / 极速核验 (@AtlasRISK) ↗',
-      ck_creem_mail: '邮件申请法币 / 对公发票',
+      ck_creem_ready: '国内用户推荐通过爱发电官方收银台支付（支持微信支付 / 支付宝，人民币一次性买断）。付款后将「爱发电订单号 + 收件邮箱」发送至 cezzv0816@gmail.com 或 Telegram @AtlasRISK，24 小时内交付最新 V5.2 商业包与授权说明。',
+      ck_creem_wait: 'White-Label 白标版包含 1 对 1 品牌定制与远程部署排期，建议先通过 Telegram @AtlasRISK 或邮件沟通交付范围，支持人民币对公/扫码与链上 USDC/USDT 结算。',
+      ck_creem_go: '前往爱发电支付（支持微信 / 支付宝）→',
+      ck_afdian_home: '访问爱发电官方电铺主页 (afdian.com/a/atlasC) ↗',
+      ck_creem_switch: '切换至加密支付（NOWPayments / USDC·USDT）',
+      ck_creem_tg: 'Telegram 沟通交付细节 (@AtlasRISK) ↗',
+      ck_creem_mail: '邮件联系 / 申请交付单据',
       disclaimer: '<strong>免责声明：</strong>本软件仅用于本地交易前风控参数校验、行情可视化与只读运维观测，不构成任何投资、财务或交易建议，亦不保证任何策略盈利。所有实盘操作均由用户自有账户与自有代码独立执行，风险自担。',
-      official_notice: '<strong>官方唯一声明：</strong>本项目官方唯一地址为 <a href="https://atlasrisk.top/" rel="noopener"><code>atlasrisk.top</code></a>、<a href="https://github.com/cezzv0816-max/atlas-risk-guard" target="_blank" rel="noopener"><code>github.com/cezzv0816-max/atlas-risk-guard</code></a>（独立 SDK / MCP / Skill v2.4）、<a href="https://github.com/cezzv0816-max/atlas-risk-cockpit" target="_blank" rel="noopener"><code>github.com/cezzv0816-max/atlas-risk-cockpit</code></a>（V5.2 面板、四平台安装包与验证账本）、<a href="https://pypi.org/project/atlas-risk-guard/" target="_blank" rel="noopener"><code>pypi.org/project/atlas-risk-guard</code></a> 与唯一官方 Telegram <code>t.me/AtlasRISK</code>（绝不主动私聊，绝不索要 API Secret 或助记词），与任何第三方喊单或代操网站无关。'
+      official_notice: '<strong>官方唯一声明：</strong>本项目官方唯一地址为 <a href="https://atlasrisk.top/" rel="noopener"><code>atlasrisk.top</code></a>、<a href="https://github.com/cezzv0816-max/atlas-risk-guard" target="_blank" rel="noopener"><code>github.com/cezzv0816-max/atlas-risk-guard</code></a>（独立 SDK / MCP / Skill v2.4）、<a href="https://github.com/cezzv0816-max/atlas-risk-cockpit" target="_blank" rel="noopener"><code>github.com/cezzv0816-max/atlas-risk-cockpit</code></a>（V5.2 面板、四平台安装包与验证账本）、<a href="https://pypi.org/project/atlas-risk-guard/" target="_blank" rel="noopener"><code>pypi.org/project/atlas-risk-guard</code></a>、<a href="https://afdian.com/a/atlasC" target="_blank" rel="noopener"><code>afdian.com/a/atlasC</code></a>（国内爱发电官方电铺）与唯一官方 Telegram <code>t.me/AtlasRISK</code>（绝不主动私聊，绝不索要 API Secret 或助记词），与任何第三方喊单或代操网站无关。'
     },
     en: {
       title: 'Atlas Risk Guard & Cockpit — Local Fail-Closed Pre-Trade Risk Firewall',
@@ -472,9 +490,10 @@
       t3_3: 'Private deployment runbook & multi-tenant configuration templates',
       t3_4: '1-on-1 remote VPS onboarding & private strategy gate integration support',
       t3_btn: 'Get White-Label ($999)',
-      delivery_note: 'Supports 24/7 automated USDT on-chain delivery (Arbitrum One / BEP20 / ERC20) with Creem Alipay / Visa / Mastercard checkout pre-wired. Delivers latest V5.2 commercial bundle + RSA-2048 2-device key + bilingual PDF guide.',
-      presales_tg_txt: 'Need a custom broker reconciler (MT5 / Hyperliquid / IBKR), Prop Firm anti-blowup desk, or TradingAgents/MCP setup? Fixed-price onboarding ($299–$799):',
-      presales_tg_btn: 'Book Custom Setup on Telegram (@AtlasRISK) ↗',
+      delivery_note: 'Supports 24/7 non-custodial multi-crypto checkout via NOWPayments (USDC / USDT / BTC / ETH / SOL settling to Arbitrum USDC), 0%-fee direct EVM wallet transfer, and Afdian RMB checkout (WeChat Pay / Alipay). Delivers latest V5.2 commercial bundle + RSA-2048 2-device key + bilingual PDF guide.',
+      presales_tg_txt: 'Need a custom broker reconciler (MT5 / Hyperliquid / IBKR), Prop Firm anti-blowup desk, or TradingAgents/MCP setup? Fixed-price onboarding ($299 / ¥2,100+):',
+      presales_pay_btn: 'Book & Pay Online ($299 / ¥2,100) →',
+      presales_tg_btn: 'Pre-Sales Chat (@AtlasRISK) ↗',
       cmp_col0: 'Shipped SDK v2.4 · Cockpit V5.2 Deliverable Module', cmp_col1: 'MIT ($0)', cmp_col2: 'Pro ($199)', cmp_col3: 'Macro ($349)', cmp_col4: 'White-Label ($999)',
       r1: 'Local 8-Layer Fail-Closed Gate API (enforce/shadow + holiday entry_pause + params_by)',
       r2: 'Pre-Flight Canary Probe + Freqtrade AtlasGuardMixin + @atlas_guard Zero-Dep SDK',
@@ -501,27 +520,31 @@
       fq5: 'Do I ever upload exchange API keys to any cloud server?',
       fa5: 'Never. Atlas runs 100% locally on your Windows PC, Mac, or private Linux VPS with zero cloud custody. Commercial live sync requires read-only API permissions only, encrypted at rest using your local machine fingerprint.',
       fq6: 'How are commercial editions delivered and what payment methods work?',
-      fa6: 'Instant 24/7 automated delivery via USDT (Arbitrum One / BEP20 / ERC20) emails your latest V5.2 bundle, bilingual PDF guide, and RSA-2048 2-device key upon on-chain verification. Creem (Alipay / Visa / Mastercard) checkout is also pre-wired in the checkout modal.',
+      fa6: 'Global buyers can pay 24/7 via NOWPayments (USDC / USDT / BTC / ETH / SOL, non-custodial settling to Arbitrum USDC) or 0%-fee direct EVM USDC/USDT transfer; mainland China buyers can use our official Afdian storefront (WeChat Pay / Alipay). We deliver the latest V5.2 commercial bundle, bilingual PDF guide, and RSA-2048 2-device key within 24h.',
       ck_title: 'Get Your Self-Hosted License (SDK v2.4 · V5.2)',
-      ck_tab_usdt: 'USDT On-Chain (24/7 Auto-Delivery)',
-      ck_tab_creem: 'Alipay / Card (Creem Reserved)',
-      ck_s1: 'Step 1 · Pay via USDT (Dedicated Web3 Wallet)',
-      ck_net: 'Networks: Arbitrum One / BNB Smart Chain (BEP20) / Ethereum (ERC20) · USDT Only',
-      ck_s2: 'Step 2 · Email TxID for Automated Bundle & Key Delivery',
+      ck_tab_usdt: 'Crypto (NOWPayments / USDC·USDT)',
+      ck_tab_creem: 'WeChat / Alipay (Afdian RMB)',
+      ck_nowp_lbl: 'Recommended · NOWPayments Hosted Crypto Checkout (Non-Custodial)',
+      ck_nowp_go: 'Pay via NOWPayments (USDC / USDT / BTC / ETH / SOL) →',
+      ck_nowp_note: 'Pay with 100+ cryptocurrencies; settles directly to our Arbitrum USDC wallet. Enter your delivery email at checkout.',
+      ck_s1: 'Alternative (0% Fee) · Direct EVM Wallet Transfer (USDC / USDT)',
+      ck_net: 'Networks: Arbitrum One (USDC/USDT recommended) / Base / BNB Smart Chain (BEP20) / Ethereum (ERC20)',
+      ck_s2: 'Delivery · Send Payment ID or TxID for Bundle & License Key',
       ck_copy: 'Copy',
-      ck_note: 'Send your edition + TxID (+ optional Machine ID) via Telegram @AtlasRISK for fastest verification or to the email above. Once confirmed on-chain, we deliver the latest V5.2 bundle (Google Drive + Quark) + RSA-2048 2-device key + bilingual PDF guide.',
-      ck_tg_usdt: 'Send TxID on Telegram (@AtlasRISK) ↗',
+      ck_note: 'Send your edition + payment ID / TxID (+ optional Machine ID) via Telegram @AtlasRISK or the email above. Once verified, we deliver the latest V5.2 bundle (Google Drive + Quark) + RSA-2048 2-device key + bilingual PDF guide within 24h.',
+      ck_tg_usdt: 'Send Proof on Telegram (@AtlasRISK) ↗',
       ck_mailto: 'Open Pre-Filled Email →',
-      ck_copied_addr: 'USDT address copied — verify Arbitrum / BEP20 / ERC20 network',
+      ck_copied_addr: 'EVM wallet copied — verify Arbitrum / Base / BEP20 / ERC20 network',
       ck_copied_email: 'Email copied: cezzv0816@gmail.com',
-      ck_creem_ready: 'Creem hosted checkout is active: pay securely with Alipay, Visa / Mastercard, or Apple Pay to receive your latest V5.2 bundle and RSA-2048 2-device license key.',
-      ck_creem_wait: 'Creem (Alipay / Visa / Mastercard) checkout is pre-wired and activates as soon as merchant onboarding completes. Use the 24/7 automated USDT tab on the left or message @AtlasRISK on Telegram for instant support.',
-      ck_creem_go: 'Continue to Creem Secure Checkout →',
-      ck_creem_switch: 'Switch to 24/7 USDT Auto-Delivery',
-      ck_creem_tg: 'Chat on Telegram for Fiat / Setup (@AtlasRISK) ↗',
-      ck_creem_mail: 'Email for Fiat / Manual Invoice',
+      ck_creem_ready: 'Pay in RMB with WeChat Pay or Alipay via our official Afdian storefront (one-time purchase). After paying, send your Afdian Order ID + delivery email to cezzv0816@gmail.com or Telegram @AtlasRISK to receive your V5.2 bundle & license within 24h.',
+      ck_creem_wait: 'White-Label ($999 / ¥7,200) includes 1-on-1 branding & remote VPS onboarding. Message @AtlasRISK on Telegram or email us to scope delivery — direct USDC/USDT or RMB checkout supported.',
+      ck_creem_go: 'Continue to Afdian Checkout (WeChat / Alipay) →',
+      ck_afdian_home: 'Open Official Afdian Storefront (afdian.com/a/atlasC) ↗',
+      ck_creem_switch: 'Switch to Crypto Checkout (NOWPayments / USDC·USDT)',
+      ck_creem_tg: 'Chat on Telegram (@AtlasRISK) ↗',
+      ck_creem_mail: 'Email for Onboarding / Invoice',
       disclaimer: '<strong>Disclaimer:</strong> This software is strictly for local pre-trade risk validation, market visualization, and read-only operational monitoring. It does not constitute financial or investment advice and makes no profitability guarantees. All trades are executed independently by the user at their own risk.',
-      official_notice: '<strong>Official Channels Notice:</strong> The only official channels are <a href="https://atlasrisk.top/" rel="noopener"><code>atlasrisk.top</code></a>, <a href="https://github.com/cezzv0816-max/atlas-risk-guard" target="_blank" rel="noopener"><code>github.com/cezzv0816-max/atlas-risk-guard</code></a> (Standalone SDK / MCP / Skill v2.4), <a href="https://github.com/cezzv0816-max/atlas-risk-cockpit" target="_blank" rel="noopener"><code>github.com/cezzv0816-max/atlas-risk-cockpit</code></a> (V5.2 Console, 4-OS Releases & Audit Ledger), <a href="https://pypi.org/project/atlas-risk-guard/" target="_blank" rel="noopener"><code>pypi.org/project/atlas-risk-guard</code></a>, and official Telegram <code>t.me/AtlasRISK</code> (never DMs first; never asks for API secrets or seed phrases). Not affiliated with any third-party advisory or copy-trading website.'
+      official_notice: '<strong>Official Channels Notice:</strong> The only official channels are <a href="https://atlasrisk.top/" rel="noopener"><code>atlasrisk.top</code></a>, <a href="https://github.com/cezzv0816-max/atlas-risk-guard" target="_blank" rel="noopener"><code>github.com/cezzv0816-max/atlas-risk-guard</code></a> (Standalone SDK / MCP / Skill v2.4), <a href="https://github.com/cezzv0816-max/atlas-risk-cockpit" target="_blank" rel="noopener"><code>github.com/cezzv0816-max/atlas-risk-cockpit</code></a> (V5.2 Console, 4-OS Releases & Audit Ledger), <a href="https://pypi.org/project/atlas-risk-guard/" target="_blank" rel="noopener"><code>pypi.org/project/atlas-risk-guard</code></a>, <a href="https://afdian.com/a/atlasC" target="_blank" rel="noopener"><code>afdian.com/a/atlasC</code></a> (Official Afdian RMB Storefront), and official Telegram <code>t.me/AtlasRISK</code> (never DMs first; never asks for API secrets or seed phrases). Not affiliated with any third-party advisory or copy-trading website.'
     }
   };
 
@@ -719,27 +742,43 @@
     if (pC) pC.classList.toggle('active', tab === 'creem');
   }
 
-  function renderCreemPane() {
+  function renderPaymentPanes() {
     var d = DICT[curLang] || DICT.zh;
-    var url = (CREEM_LINKS[curTierKey] || '').trim();
+    var nowpUrl = (NOWPAYMENTS_LINKS[curTierKey] || '').trim();
+    var nowpBox = document.getElementById('ck-nowp-block');
+    var nowpBtn = document.getElementById('ck-nowp-btn');
+    if (nowpBox && nowpBtn) {
+      if (nowpUrl) {
+        nowpBox.hidden = false;
+        nowpBtn.href = nowpUrl;
+      } else {
+        nowpBox.hidden = true;
+      }
+    }
+
+    var afdianUrl = (AFDIAN_LINKS[curTierKey] || '').trim();
     var descEl = document.getElementById('ck-creem-desc');
     var actEl = document.getElementById('ck-creem-actions');
     var t = TIERS[curTierKey] || TIERS.macro;
-    var subj = encodeURIComponent('[Atlas V5.2 Fiat/Creem Inquiry] ' + t.en + ' (' + t.price + ')');
+    var subj = encodeURIComponent('[Atlas V5.2 Order / Onboarding] ' + t.en + ' (' + t.price + ')');
     var mailHref = 'mailto:cezzv0816@gmail.com?subject=' + subj;
     var tgInquiry = tgLink(
       curLang === 'en'
-        ? 'Hi @AtlasRISK, I am interested in Atlas Risk Cockpit V5.2 (' + t.en + ' - ' + t.price + '). Question about fiat/setup:'
+        ? 'Hi @AtlasRISK, I am interested in Atlas Risk Cockpit V5.2 (' + t.en + ' - ' + t.price + '). Question about checkout/setup:'
         : '你好，我想咨询 Atlas Risk Cockpit V5.2（' + t.zh + ' - ' + t.price + '）的付款/部署细节：'
     );
     if (!descEl || !actEl) return;
-    if (url) {
+    if (afdianUrl) {
       descEl.textContent = d.ck_creem_ready;
-      actEl.innerHTML = '<a class="btn-primary full" href="' + url + '" target="_blank" rel="noopener">' + d.ck_creem_go + '</a>';
+      actEl.innerHTML =
+        '<a class="btn-primary full" href="' + afdianUrl + '" target="_blank" rel="noopener">' + d.ck_creem_go + '</a>' +
+        '<a class="btn-ghost full" href="' + AFDIAN_HOME + '" target="_blank" rel="noopener">' + d.ck_afdian_home + '</a>' +
+        '<a class="btn-ghost full" href="' + tgInquiry + '" target="_blank" rel="noopener">' + d.ck_creem_tg + '</a>';
     } else {
       descEl.textContent = d.ck_creem_wait;
       actEl.innerHTML =
         '<button type="button" class="btn-primary full" id="ck-switch-usdt">' + d.ck_creem_switch + '</button>' +
+        '<a class="btn-ghost full" href="' + AFDIAN_HOME + '" target="_blank" rel="noopener">' + d.ck_afdian_home + '</a>' +
         '<a class="btn-ghost full" href="' + tgInquiry + '" target="_blank" rel="noopener">' + d.ck_creem_tg + '</a>' +
         '<a class="btn-ghost full" href="' + mailHref + '">' + d.ck_creem_mail + '</a>';
       var sw = document.getElementById('ck-switch-usdt');
@@ -756,14 +795,14 @@
     if (tp) tp.textContent = t.price;
     var subj = encodeURIComponent('[Atlas Risk Cockpit V5.2 License] ' + t.en + ' (' + t.usdt + ')');
     var rawMsg = curLang === 'en'
-      ? 'Atlas Risk Cockpit V5.2 (' + t.en + ' - ' + t.usdt + ')\nNetwork (Arbitrum / BEP20 / ERC20): \nTxID: \nMachine ID (optional): '
-      : 'Atlas Risk Cockpit V5.2 购买核验\n版本：' + t.zh + '（' + t.usdt + '）\n转账网络（Arbitrum / BEP20 / ERC20）：\n交易哈希 (TxID)：\n本机硬件指纹（可选）：';
+      ? 'Atlas Risk Cockpit V5.2 (' + t.en + ' - ' + t.usdt + ')\nChannel (NOWPayments / Direct Arbitrum / Afdian): \nPayment ID or TxID: \nMachine ID (optional): '
+      : 'Atlas Risk Cockpit V5.2 购买核验\n版本：' + t.zh + '（' + t.price + '）\n支付方式（NOWPayments / Arbitrum直付 / 爱发电）：\n订单号或交易哈希 (TxID)：\n本机硬件指纹（可选）：';
     var ml = document.getElementById('ck-mailto');
     if (ml) ml.href = 'mailto:cezzv0816@gmail.com?subject=' + subj + '&body=' + encodeURIComponent(rawMsg + '\n');
     var tgb = document.getElementById('ck-tg-btn');
     if (tgb) tgb.href = tgLink(rawMsg);
-    renderCreemPane();
-    selectCkTab('usdt');
+    renderPaymentPanes();
+    selectCkTab(curLang === 'zh' && AFDIAN_LINKS[curTierKey] ? 'creem' : 'usdt');
     if (ckToast) ckToast.textContent = '';
     if (ckMask) ckMask.classList.add('open');
   }
@@ -813,7 +852,7 @@
     if (lb && lb.classList.contains('open') && lbImg) lbImg.src = shotSrc(curShot);
     renderSdkSnippet();
     renderGateCase();
-    renderCreemPane();
+    renderPaymentPanes();
     var ptg = document.getElementById('presales-tg-link');
     if (ptg) {
       ptg.href = tgLink(
