@@ -17,7 +17,6 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlsplit
 import copy
 import json
-import mimetypes
 import os
 import pathlib
 import random
@@ -51,6 +50,62 @@ from atlas_risk_guard.server import (
 
 WEB_DIR = ROOT / 'web'
 BRANDING_PATH = ROOT / 'config' / 'branding.json'
+
+STATIC_MIME_TYPES: dict[str, str] = {
+    '.html': 'text/html; charset=utf-8',
+    '.htm': 'text/html; charset=utf-8',
+    '.js': 'application/javascript; charset=utf-8',
+    '.mjs': 'application/javascript; charset=utf-8',
+    '.css': 'text/css; charset=utf-8',
+    '.json': 'application/json; charset=utf-8',
+    '.webmanifest': 'application/manifest+json; charset=utf-8',
+    '.svg': 'image/svg+xml',
+    '.png': 'image/png',
+    '.jpg': 'image/jpeg',
+    '.jpeg': 'image/jpeg',
+    '.webp': 'image/webp',
+    '.gif': 'image/gif',
+    '.ico': 'image/x-icon',
+    '.mp4': 'video/mp4',
+    '.webm': 'video/webm',
+    '.woff': 'font/woff',
+    '.woff2': 'font/woff2',
+    '.txt': 'text/plain; charset=utf-8',
+    '.xml': 'application/xml; charset=utf-8',
+    '.pdf': 'application/pdf',
+}
+
+
+def _lookup_allowed_static_file(base_dir: pathlib.Path, rel_posix: str) -> pathlib.Path | None:
+    """Resolve `rel_posix` strictly via a filesystem-derived allowlist inside `base_dir`."""
+    base_resolved = base_dir.resolve()
+    if not base_resolved.is_dir():
+        return None
+    for item in base_resolved.rglob('*'):
+        if item.is_file():
+            try:
+                resolved = item.resolve()
+                if resolved.relative_to(base_resolved).as_posix() == rel_posix:
+                    return resolved
+            except ValueError:
+                continue
+    return None
+
+
+def _lookup_allowed_child_file(base_dir: pathlib.Path, filename: str) -> pathlib.Path | None:
+    """Resolve a direct child file inside `base_dir` strictly via directory listing allowlist."""
+    base_resolved = base_dir.resolve()
+    if not base_resolved.is_dir():
+        return None
+    for item in base_resolved.iterdir():
+        if item.is_file() and item.name == filename:
+            try:
+                resolved = item.resolve()
+                resolved.relative_to(base_resolved)
+            except ValueError:
+                return None
+            return resolved
+    return None
 
 DEMO_PAIRS = [
     ('BTC/USDT:USDT', 94200.0, 91800.0, 'WATCH_LONG'),
@@ -713,9 +768,9 @@ class DemoHandler(BaseHTTPRequestHandler):
 
     def _send_file(self, target: pathlib.Path, cache_control: str = 'public, max-age=300'):
         size = target.stat().st_size
-        ctype, _ = mimetypes.guess_type(str(target))
-        if not ctype:
-            ctype = WALLPAPER_EXTS.get(target.suffix.lower(), ('', 'application/octet-stream'))[1]
+        ext = target.suffix.lower()
+        ctype = STATIC_MIME_TYPES.get(ext) or WALLPAPER_EXTS.get(ext, ('', 'application/octet-stream'))[1]
+        safe_cache = 'no-cache' if cache_control == 'no-cache' else 'public, max-age=300'
         range_hdr = self.headers.get('Range') or ''
         import re as _re
         m = _re.match(r'^bytes=(\d*)-(\d*)$', range_hdr.strip())
@@ -734,7 +789,8 @@ class DemoHandler(BaseHTTPRequestHandler):
             self.send_header('Accept-Ranges', 'bytes')
             self.send_header('Content-Range', f'bytes {start}-{end}/{size}')
             self.send_header('Content-Length', str(len(chunk)))
-            self.send_header('Cache-Control', cache_control)
+            self.send_header('Cache-Control', safe_cache)
+            self.send_header('X-Content-Type-Options', 'nosniff')
             self.end_headers()
             self.wfile.write(chunk)
             return
@@ -743,7 +799,8 @@ class DemoHandler(BaseHTTPRequestHandler):
         self.send_header('Content-Type', ctype)
         self.send_header('Accept-Ranges', 'bytes')
         self.send_header('Content-Length', str(len(data)))
-        self.send_header('Cache-Control', cache_control)
+        self.send_header('Cache-Control', safe_cache)
+        self.send_header('X-Content-Type-Options', 'nosniff')
         self.end_headers()
         self.wfile.write(data)
 
@@ -776,13 +833,15 @@ class DemoHandler(BaseHTTPRequestHandler):
         sp = urlsplit(self.path)
         qs = parse_qs(sp.query)
         if sp.path == '/api/settings/wallpaper/upload':
-            tgt = str((qs.get('target') or ['portal'])[0]).strip().lower()
-            if tgt not in ('portal', 'console'):
+            raw_tgt = str((qs.get('target') or ['portal'])[0]).strip().lower()
+            tgt = {'portal': 'portal', 'console': 'console'}.get(raw_tgt)
+            if tgt is None:
                 return self._send_json({'ok': False, 'error': 'INVALID_TARGET'}, code=400)
             raw_ext = str((qs.get('ext') or [''])[0]).strip().lower()
             if not raw_ext.startswith('.'):
                 raw_ext = '.' + raw_ext
-            if raw_ext not in WALLPAPER_EXTS:
+            safe_ext = {k: k for k in WALLPAPER_EXTS}.get(raw_ext)
+            if safe_ext is None:
                 return self._send_json({'ok': False, 'error': 'UNSUPPORTED_FORMAT'}, code=400)
             try:
                 length = int(self.headers.get('Content-Length') or '0')
@@ -791,7 +850,7 @@ class DemoHandler(BaseHTTPRequestHandler):
             if length <= 0 or length > MAX_WALLPAPER_BYTES:
                 return self._send_json({'ok': False, 'error': 'FILE_SIZE_INVALID'}, code=400)
             blob = self.rfile.read(length)
-            if not _verify_media_magic(raw_ext, blob):
+            if not _verify_media_magic(safe_ext, blob):
                 return self._send_json({'ok': False, 'error': 'INVALID_FILE_MAGIC_BYTES'}, code=400)
             wp_dir = self._wp_dir()
             wp_dir.mkdir(parents=True, exist_ok=True)
@@ -800,13 +859,13 @@ class DemoHandler(BaseHTTPRequestHandler):
                     old.unlink()
                 except OSError:
                     pass
-            fname = f'custom_{tgt}{raw_ext}'
+            fname = f'custom_{tgt}{safe_ext}'
             (wp_dir / fname).write_bytes(blob)
             disp = str((qs.get('name') or [fname])[0]).strip()[:80] or fname
             prefs = self._read_wp_prefs()
             prefs[tgt] = {
                 'preset': 'custom',
-                'kind': WALLPAPER_EXTS[raw_ext][0],
+                'kind': WALLPAPER_EXTS[safe_ext][0],
                 'file': fname,
                 'name': disp,
                 'url': f'/api/wallpapers/{fname}?t={int(datetime.now(timezone.utc).timestamp())}',
@@ -971,12 +1030,12 @@ class DemoHandler(BaseHTTPRequestHandler):
             return self._send_json(self._read_wp_prefs())
         if path.startswith('/api/wallpapers/'):
             import re as _re
-            fname = pathlib.Path(path[len('/api/wallpapers/'):]).name
+            fname = path[len('/api/wallpapers/'):].strip('/')
             if not _re.match(r'^[A-Za-z0-9_.-]+$', fname):
                 self.send_error(400)
                 return
-            wp_file = (self._wp_dir() / fname).resolve()
-            if not str(wp_file).startswith(str(self._wp_dir().resolve())) or not wp_file.is_file():
+            wp_file = _lookup_allowed_child_file(self._wp_dir(), fname)
+            if wp_file is None:
                 self.send_error(404)
                 return
             return self._send_file(wp_file, cache_control='no-cache')
@@ -1002,8 +1061,8 @@ class DemoHandler(BaseHTTPRequestHandler):
             return self._send_json({'commission_coverage': {'status': 'COMPLETE', 'complete': True, 'covered': n, 'requested': n, 'total': n, 'completed_at': datetime.now(timezone.utc).isoformat()}})
 
         rel = 'index.html' if path == '/' else path.lstrip('/')
-        target = (WEB_DIR / rel).resolve()
-        if not str(target).startswith(str(WEB_DIR.resolve())) or not target.is_file():
+        target = _lookup_allowed_static_file(WEB_DIR, rel)
+        if target is None:
             self.send_error(404)
             return
         return self._send_file(target, cache_control='no-cache' if target.suffix.lower() in ('.html', '.js', '.css') else 'public, max-age=300')
