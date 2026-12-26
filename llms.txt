@@ -1,6 +1,6 @@
-# Atlas Risk Guard (`v2.4.0`) & Cockpit (`V5.2`) — AI Agent Auto-Deploy & Reference Spec
+# Atlas Risk Guard (`v2.5.0`) & Cockpit (`V5.2`) — AI Agent Auto-Deploy & Reference Spec
 
-> **Standalone Core SDK, MCP Server & Agent Skill Repo (`v2.4.0`)**: https://github.com/cezzv0816-max/atlas-risk-guard (`llms.txt`: https://raw.githubusercontent.com/cezzv0816-max/atlas-risk-guard/main/llms.txt · Agent Skill: `npx skills add cezzv0816-max/atlas-risk-guard`)
+> **Standalone Core SDK, Transparent MCP Proxy & Claude Code Plugin Repo (`v2.5.0`)**: https://github.com/cezzv0816-max/atlas-risk-guard (`llms.txt`: https://raw.githubusercontent.com/cezzv0816-max/atlas-risk-guard/main/llms.txt · Claude Plugin: `claude plugin marketplace add cezzv0816-max/atlas-risk-guard` · Agent Skill: `npx skills add cezzv0816-max/atlas-risk-guard`)
 > **Visual Cockpit, 4-Platform MIT Releases & 90-Day Audit Ledger Repo (`v1.6.1` frozen ledger baseline / `V5.2` UI)**: https://github.com/cezzv0816-max/atlas-risk-cockpit
 
 > Local 8-Layer Strict Fail-Closed Pre-Trade Risk Firewall SDK (`pip install atlas-risk-guard`, Python 3.10+ stdlib only, `dependencies = []`, MIT) + clean authenticated production gateway (`atlas-gate-server`).
@@ -46,6 +46,8 @@ npx skills add cezzv0816-max/atlas-risk-guard    # optional: install official Ag
 Verify CLI entry points are available:
 ```bash
 atlas-mcp-server --self-test
+atlas-mcp-proxy --self-test
+atlas-claude-hook --self-test
 atlas-gate-server --help
 atlas-preflight-canary --help
 atlas-entry-pause --help

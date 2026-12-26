@@ -16,7 +16,7 @@
   <a href="https://github.com/cezzv0816-max/atlas-risk-cockpit/actions/workflows/codeql.yml"><img src="https://github.com/cezzv0816-max/atlas-risk-cockpit/actions/workflows/codeql.yml/badge.svg" alt="CodeQL SAST" /></a>
   <a href="https://securityscorecards.dev/viewer/?uri=github.com/cezzv0816-max/atlas-risk-cockpit"><img src="https://api.securityscorecards.dev/projects/github.com/cezzv0816-max/atlas-risk-cockpit/badge" alt="OpenSSF Scorecard" /></a>
   <a href="https://pypi.org/project/atlas-risk-guard/"><img src="https://img.shields.io/pypi/v/atlas-risk-guard?style=flat-square&amp;color=6ce0c2&amp;label=PyPI%20SDK" alt="PyPI SDK Version" /></a>
-  <a href="https://github.com/cezzv0816-max/atlas-risk-guard"><img src="https://img.shields.io/badge/独立核心%20SDK-atlas--risk--guard%20v2.4.0-2ea043?style=flat-square" alt="Core SDK Repo" /></a>
+  <a href="https://github.com/cezzv0816-max/atlas-risk-guard"><img src="https://img.shields.io/badge/独立核心%20SDK-atlas--risk--guard%20v2.5.0-2ea043?style=flat-square" alt="Core SDK Repo" /></a>
   <a href="https://deepwiki.com/cezzv0816-max/atlas-risk-cockpit"><img src="https://img.shields.io/badge/DeepWiki-Ask%20AI-4c9aff?style=flat-square" alt="Ask DeepWiki" /></a>
   <br />
   <a href="https://atlasrisk.top/demo/"><img src="https://img.shields.io/badge/在线体验-V5.2%20Demo-ebd197?style=flat-square" alt="Interactive Demo" /></a>
@@ -26,7 +26,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/cezzv0816-max/atlas-risk-guard"><strong>独立瘦身 SDK &amp; MCP 仓（<code>v2.4.0</code>）</strong></a>
+  <a href="https://github.com/cezzv0816-max/atlas-risk-guard"><strong>独立瘦身 SDK &amp; MCP 代理仓（<code>v2.5.0</code>）</strong></a>
   &nbsp;·&nbsp;
   <a href="https://atlasrisk.top/demo/"><strong>免登录在线 Demo（V5.2）</strong></a>
   &nbsp;·&nbsp;
@@ -37,8 +37,8 @@
   <a href="https://atlasrisk.top/"><strong>项目官网</strong></a>
 </p>
 
-> **仅寻找纯 Python 零依赖风控 SDK、MCP 服务与 Agent Skill（`v2.4.0`）？**
-> 核心引擎已独立迁至零媒体杂物的专业 SDK 仓库：**[`cezzv0816-max/atlas-risk-guard`](https://github.com/cezzv0816-max/atlas-risk-guard)**（14 条可插拔规则、双向开平仓快照闭环预占、账户级熔断、双角色 Token 隔离、防伪造币种/汇率/参考价、最小权限 **`atlas-mcp-server`**、标准 **Agent Skill `npx skills add cezzv0816-max/atlas-risk-guard`**、免密钥 10 秒终端红队演示 **`atlas-redteam-demo`**、5 大只读券商适配器与 60+ 项零依赖单测，已发布至 PyPI `v2.4.0`）。
+> **仅寻找纯 Python 零依赖风控 SDK、透明 MCP 防火墙代理与 Claude Code 插件（`v2.5.0`）？**
+> 核心引擎已独立迁至零媒体杂物的专业 SDK 仓库：**[`cezzv0816-max/atlas-risk-guard`](https://github.com/cezzv0816-max/atlas-risk-guard)**（14 条可插拔规则、双向开平仓快照闭环预占、账户级熔断、双角色 Token 隔离、防伪造币种/汇率/参考价、无侵入包住任意下游券商 MCP 的透明代理 **`atlas-mcp-proxy`**、原生 **Claude Code `PreToolUse` 硬拦截插件（`claude plugin marketplace add cezzv0816-max/atlas-risk-guard`）**、标准 **Agent Skill `npx skills add cezzv0816-max/atlas-risk-guard`**、免密钥 10 秒终端红队演示 **`atlas-redteam-demo`**、5 大只读券商适配器与 66+ 项零依赖单测，已发布至 PyPI `v2.5.0`）。
 > **本仓库（`atlas-risk-cockpit`）** 定位为配套的 **V5.2 可视化作战台、在线演示站、四平台 MIT 安装包（Windows / Linux / macOS / 197 KB 原生 Android APK）以及 90 天公开前向验证账本的 `v1.6.1` 冻结基线**（规则集哈希 `1b63bf01...7c96` 保持冻结不可篡改）。
 
 > **项目定位（`v1.6.1`）**：一套**券商无关、币种无关、严格 Fail-Closed（故障/缺失输入/过期快照均默认拒单）**的本地下单前风控防火墙（**不是**黑盒交易策略，也**不是** AI 信号生成器）。历经两轮逐行对抗性源码审计加固（**36/36** 零依赖安全回归测试，纯 Python 3.10+ 标准库 `dependencies = []`，绝不触碰下单密钥）：兼容 **Hyperliquid、IBKR 盈透 / Alpaca、MT5 外汇与 FTMO / Topstep 自营考核、国内 VnPy CTP 期货、Freqtrade / CCXT 与清华 Kronos / LLM 机器人**，**无需币安账户**。亚毫秒级规则判定（含 `O_APPEND + fsync` 落盘与环回 HTTP 端到端约 `1.5–4ms`），跨进程锁追加审计链 + 可选 `HMAC-SHA256` 签名校验。

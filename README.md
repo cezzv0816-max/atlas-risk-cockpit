@@ -16,7 +16,7 @@
   <a href="https://github.com/cezzv0816-max/atlas-risk-cockpit/actions/workflows/codeql.yml"><img src="https://github.com/cezzv0816-max/atlas-risk-cockpit/actions/workflows/codeql.yml/badge.svg" alt="CodeQL SAST" /></a>
   <a href="https://securityscorecards.dev/viewer/?uri=github.com/cezzv0816-max/atlas-risk-cockpit"><img src="https://api.securityscorecards.dev/projects/github.com/cezzv0816-max/atlas-risk-cockpit/badge" alt="OpenSSF Scorecard" /></a>
   <a href="https://pypi.org/project/atlas-risk-guard/"><img src="https://img.shields.io/pypi/v/atlas-risk-guard?style=flat-square&amp;color=6ce0c2&amp;label=PyPI%20SDK" alt="PyPI SDK Version" /></a>
-  <a href="https://github.com/cezzv0816-max/atlas-risk-guard"><img src="https://img.shields.io/badge/Core%20SDK%20Repo-atlas--risk--guard%20v2.4.0-2ea043?style=flat-square" alt="Core SDK Repo" /></a>
+  <a href="https://github.com/cezzv0816-max/atlas-risk-guard"><img src="https://img.shields.io/badge/Core%20SDK%20Repo-atlas--risk--guard%20v2.5.0-2ea043?style=flat-square" alt="Core SDK Repo" /></a>
   <a href="https://deepwiki.com/cezzv0816-max/atlas-risk-cockpit"><img src="https://img.shields.io/badge/DeepWiki-Ask%20AI-4c9aff?style=flat-square" alt="Ask DeepWiki" /></a>
   <br />
   <a href="https://atlasrisk.top/demo/"><img src="https://img.shields.io/badge/Interactive%20Demo-V5.2-ebd197?style=flat-square" alt="Interactive Demo" /></a>
@@ -26,7 +26,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/cezzv0816-max/atlas-risk-guard"><strong>Standalone SDK &amp; MCP Repo (<code>v2.4.0</code>)</strong></a>
+  <a href="https://github.com/cezzv0816-max/atlas-risk-guard"><strong>Standalone SDK &amp; MCP Proxy Repo (<code>v2.5.0</code>)</strong></a>
   &nbsp;·&nbsp;
   <a href="https://atlasrisk.top/demo/"><strong>Interactive Browser Demo (V5.2)</strong></a>
   &nbsp;·&nbsp;
@@ -37,8 +37,8 @@
   <a href="https://atlasrisk.top/"><strong>Project Website</strong></a>
 </p>
 
-> **Looking for the lean pure-Python Pre-Trade Risk SDK, MCP Server &amp; Agent Skill (`v2.4.0`)?**
-> The core SDK now lives in its dedicated zero-bloat repository: **[`cezzv0816-max/atlas-risk-guard`](https://github.com/cezzv0816-max/atlas-risk-guard)** (14 pluggable rules, bidirectional `ENTRY`/`REDUCE_ONLY` snapshot-gated reservations, account circuit breakers, two-role HTTP auth, locked `ccy`/`quote_ccy`/`fx_rates`, least-privilege **`atlas-mcp-server`**, official **Agent Skill `npx skills add cezzv0816-max/atlas-risk-guard`**, 10-second zero-key **`atlas-redteam-demo`**, 5 read-only broker adapters, and 60+ zero-dep tests on PyPI `v2.4.0`).
+> **Looking for the lean pure-Python Pre-Trade Risk SDK, Transparent MCP Proxy &amp; Claude Code Plugin (`v2.5.0`)?**
+> The core SDK now lives in its dedicated zero-bloat repository: **[`cezzv0816-max/atlas-risk-guard`](https://github.com/cezzv0816-max/atlas-risk-guard)** (14 pluggable rules, bidirectional `ENTRY`/`REDUCE_ONLY` snapshot-gated reservations, account circuit breakers, two-role HTTP auth, locked `ccy`/`quote_ccy`/`fx_rates`, transparent **`atlas-mcp-proxy`** wrapping `alpaca-mcp-server` or any broker MCP in-band, native **Claude Code Plugin + `PreToolUse` hard wall (`claude plugin marketplace add cezzv0816-max/atlas-risk-guard`)**, portable **Agent Skill `npx skills add cezzv0816-max/atlas-risk-guard`**, 10-second zero-key **`atlas-redteam-demo`**, 5 read-only broker adapters, and 66+ zero-dep tests on PyPI `v2.5.0`).
 > **This repository (`atlas-risk-cockpit`)** serves as the **V5.2 Visual Cockpit, Online Demo, 4-Platform MIT Releases (Windows / Linux / macOS / 197 KB Android APK), and the frozen `v1.6.1` baseline for the 90-Day Public Forward Audit Ledger** (`1b63bf01...7c96`).
 
 > **What it is (`v1.6.1`)**: A **broker-agnostic, currency-agnostic, strict Fail-Closed pre-trade risk firewall** running locally in-process or via the clean authenticated `atlas-gate-server` on `127.0.0.1:8899` (**not** a black-box strategy and **not** an AI signal generator). Hardened through multi-round adversarial source audits (`36/36` stdlib tests, zero third-party runtime dependencies `dependencies = []`, zero custody of trade keys): works with **Hyperliquid, Interactive Brokers (IBKR), MetaTrader 5 (FTMO / Topstep), Alpaca, VnPy, Freqtrade, CCXT, and AI bots (`shiyu-coder/Kronos`, LLMs)** — **no Binance account required**. Sub-millisecond rule evaluation (`~1.5–4ms` end-to-end with `fsync` audit append &amp; loopback HTTP), cross-process locked append-only SHA-256 / optional HMAC-SHA256 audit log, and Prometheus `/metrics`.
